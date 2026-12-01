@@ -143,3 +143,9 @@
 .summary-block h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .summary-block h2 small { font-size: 12px; font-weight: 400; color: var(--ink-3); }
 .summary-text { field-sizing: content; min-height: 160px; font-size: 15px; line-height: 1.8; }
+
+/* 命主页：流年年份切换 */
+.year-switch { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; }
+.year-switch .btn { min-height: 38px; min-width: 42px; padding: 4px 10px; font-size: 20px; line-height: 1; }
+.year-label { font-size: 15px; color: var(--ink-2); padding: 0 4px; }
+.year-label strong { font-family: var(--kai); font-weight: 400; font-size: 22px; color: var(--ink); font-variant-numeric: tabular-nums; }

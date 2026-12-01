@@ -7,7 +7,7 @@ import type { ZiweiInput } from '../ziwei/input';
 import './ziwei.css';
 
 // react-iztro 体积大，这个组件由 ClientPage 懒加载。
-export default function ZiweiView({ input, onHint }: { input: ZiweiInput; onHint: (h: Hint) => void }) {
+export default function ZiweiView({ input, horoscopeDate, onHint }: { input: ZiweiInput; horoscopeDate: Date; onHint: (h: Hint) => void }) {
   const key = JSON.stringify(input);
   const rels = useMemo(() => {
     try {
@@ -27,7 +27,7 @@ export default function ZiweiView({ input, onHint }: { input: ZiweiInput; onHint
           }}
         >
           <Boundary key={key}>
-            <Iztrolabe width="100%" lang="zh-CN" horoscopeDate={new Date()} {...input} />
+            <Iztrolabe width="100%" lang="zh-CN" horoscopeDate={horoscopeDate} {...input} />
           </Boundary>
         </div>
       </section>

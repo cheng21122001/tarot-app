@@ -25,11 +25,19 @@ export function ClientPage(props: {
   onHome: () => void;
 }) {
   const { value: c, change, discard, status } = useAutosave(props.initial, props.onSave, isClientBlank);
-  const chart = buildChart(c.birth, new Date().getFullYear());
+  // 看哪一年的流年；三套盘一起跟着这个年份走。
+  const thisYear = new Date().getFullYear();
+  const [year, setYear] = useState(thisYear);
+  const chart = buildChart(c.birth, year);
   const birthKey = JSON.stringify(c.birth);
-  const vedic = useMemo(() => buildVedicChart(c.birth, new Date().getFullYear()), [birthKey]);
+  const vedic = useMemo(() => buildVedicChart(c.birth, year), [birthKey, year]);
   const ziwei = useMemo(() => toZiweiInput(c.birth), [birthKey]);
-  const baziRels = useMemo(() => (chart ? baziRelations(chart) : []), [birthKey, Boolean(chart)]);
+  // 紫微的运限日期：今年用今天，别的年份用那一年的同月同日。
+  const horoDate = useMemo(() => {
+    const now = new Date();
+    return year === thisYear ? now : new Date(year, now.getMonth(), Math.min(now.getDate(), 28));
+  }, [year]);
+  const baziRels = useMemo(() => (chart ? baziRelations(chart) : []), [birthKey, Boolean(chart), year]);
   const vedicRels = useMemo(() => (vedic ? vedicRelations(vedic) : []), [vedic]);
   // 性格概括草稿：生成要用 iztro，懒加载，免得拖慢首屏。
   const [draft, setDraft] = useState('');
@@ -111,12 +119,22 @@ export function ClientPage(props: {
           ))}
         </div>
       )}
+      {chart && (
+        <div className="year-switch">
+          <button type="button" className="btn" aria-label="上一年" onClick={() => { setYear(year - 1); setHint(null); }}>‹</button>
+          <span className="year-label">
+            <strong>{year}</strong> 年流年
+          </span>
+          <button type="button" className="btn" aria-label="下一年" onClick={() => { setYear(year + 1); setHint(null); }}>›</button>
+          {year !== thisYear && <button type="button" className="link" onClick={() => { setYear(thisYear); setHint(null); }}>回到今年</button>}
+        </div>
+      )}
       {chart && <p className="hint-tip">点盘上的字，下面会出解释。</p>}
 
       {chart && view === 'ziwei' ? (
         ziwei ? (
           <Suspense fallback={<p className="hint">载入紫微盘…</p>}>
-            <ZiweiView input={ziwei} onHint={setHint} />
+            <ZiweiView input={ziwei} horoscopeDate={horoDate} onHint={setHint} />
           </Suspense>
         ) : (
           <p className="hint">
@@ -128,7 +146,7 @@ export function ClientPage(props: {
         vedic ? (
           <>
             <section className="block chart-block" onClick={onChartClick}>
-              <VedicView chart={vedic} />
+              <VedicView chart={vedic} showYear />
             </section>
             <RelationList items={vedicRels} />
           </>
@@ -141,7 +159,7 @@ export function ClientPage(props: {
       ) : chart ? (
         <>
           <section className="block chart-block" onClick={onChartClick}>
-            <ChartView chart={chart} />
+            <ChartView chart={chart} showYear />
           </section>
           <RelationList items={baziRels} />
         </>
