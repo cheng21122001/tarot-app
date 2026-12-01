@@ -39,7 +39,7 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
 
       <table className="v-table">
         <thead>
-          <tr><th>星</th><th>星座</th><th>宫</th><th data-hint="vd-term|星宿">星宿</th><th /></tr>
+          <tr><th>星</th><th>星座</th><th>宫</th><th>星宿</th><th /></tr>
         </thead>
         <tbody>
           {c.lagna && (
@@ -66,7 +66,7 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
         </tbody>
       </table>
 
-      <h3 className="chart-h" data-hint="vd-term|大运">大运 <small>{c.dashaBalance}</small></h3>
+      <h3 className="chart-h">大运 <small>{c.dashaBalance}</small></h3>
       <div className="dayun" data-hscroll>
         {c.mahadashas.map((d) => (
           <div key={d.start.getTime()} className={d === c.currentMd ? 'now' : ''} data-hint={`vd-dasha|${PLANET_NAMES[d.lord]}`}>
@@ -79,7 +79,7 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
 
       {!showYear && c.currentMd && (
         <>
-          <h3 className="chart-h" data-hint="vd-term|小运">{PLANET_NAMES[c.currentMd.lord]}大运里的小运</h3>
+          <h3 className="chart-h">{PLANET_NAMES[c.currentMd.lord]}大运里的小运</h3>
           <ul className="v-list">
             {c.antardashas.map((d) => (
               <li key={d.start.getTime()} className={d === c.currentAd ? 'now' : ''}>

@@ -11,14 +11,14 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
     <div className="chart">
       <div className="pillars" style={{ gridTemplateColumns: `2.6em repeat(${c.pillars.length}, 1fr)` }}>
         <span className="rl" />
-        {c.pillars.map((p) => <span key={p.label} className="col-head" data-hint={`bz-fact|${p.label}`}>{p.label.slice(0, 1)}</span>)}
-        <span className="rl" data-hint="bz-fact|十神">十神</span>
+        {c.pillars.map((p) => <span key={p.label} className="col-head">{p.label.slice(0, 1)}</span>)}
+        <span className="rl">十神</span>
         {c.pillars.map((p) => <span key={p.label} className={`ss${p.ganShiShen === '日主' ? ' me' : ''}`} data-hint={`bz-ss|${p.ganShiShen}|${p.label}`}>{p.ganShiShen}</span>)}
-        <span className="rl" data-hint="bz-fact|天干">天干</span>
+        <span className="rl">天干</span>
         {c.pillars.map((p) => <Gz key={p.label} text={p.gan} className="glyph" hint={`bz-gan|${p.gan}|${p.label}/${p.ganShiShen === '日主' ? '' : p.ganShiShen}`} />)}
-        <span className="rl" data-hint="bz-fact|地支">地支</span>
+        <span className="rl">地支</span>
         {c.pillars.map((p) => <Gz key={p.label} text={p.zhi} className="glyph" hint={`bz-zhi|${p.zhi}|${p.label}`} />)}
-        <span className="rl" data-hint="bz-fact|藏干">藏干</span>
+        <span className="rl">藏干</span>
         {c.pillars.map((p) => (
           <span key={p.label} className="hidden">
             {p.hidden.map((h) => (
@@ -29,9 +29,9 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
             ))}
           </span>
         ))}
-        <span className="rl" data-hint="bz-fact|纳音">纳音</span>
-        {c.pillars.map((p) => <span key={p.label} className="minor" data-hint={`bz-nayin|${p.naYin}`}>{p.naYin}</span>)}
-        <span className="rl" data-hint="bz-fact|星运">星运</span>
+        <span className="rl">纳音</span>
+        {c.pillars.map((p) => <span key={p.label} className="minor">{p.naYin}</span>)}
+        <span className="rl">星运</span>
         {c.pillars.map((p) => <span key={p.label} className="minor" data-hint={`bz-dishi|${p.diShi}`}>{p.diShi}</span>)}
       </div>
 
@@ -57,7 +57,7 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
         <div data-hint="bz-fact|起运"><dt>起运</dt><dd>{c.startYun.replace('起运', '')}</dd></div>
       </dl>
 
-      <h3 className="chart-h" data-hint="bz-fact|大运">大运</h3>
+      <h3 className="chart-h">大运</h3>
       <div className="dayun" data-hscroll>
         {c.daYun.map((d) => (
           <div key={d.startYear} className={d === c.currentDaYun ? 'now' : ''} data-hint={`bz-dayun|${d.ganZhi}|${d.shiShen}`}>

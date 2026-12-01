@@ -27,15 +27,13 @@ export function lookup(spec: string): Hint | null {
     case 'bz-zhi':
       return ZHI[term] ? { title: term, lines: [ZHI[term], ...(at === '日柱' ? ['日柱的地支是配偶宫，看婚姻感情。'] : atPillar)] } : null;
     case 'bz-dishi':
-      return DI_SHI[term] ? { title: `星运 · ${term}`, lines: [DI_SHI[term], FACTS.星运] } : null;
-    case 'bz-nayin':
-      return { title: `纳音 · ${term}`, lines: [FACTS.纳音] };
+      return DI_SHI[term] ? { title: `星运 · ${term}`, lines: [DI_SHI[term]] } : null;
     case 'bz-fact':
       return FACTS[term] ? { title: term, lines: [FACTS[term]] } : PILLAR[term] ? { title: term, lines: [PILLAR[term]] } : null;
     case 'bz-wx':
-      return WU_XING[term] ? { title: `五行 · ${term}`, lines: [WU_XING[term], FACTS.五行] } : null;
+      return WU_XING[term] ? { title: `五行 · ${term}`, lines: [WU_XING[term]] } : null;
     case 'bz-dayun':
-      return { title: `大运 · ${term}`, lines: [FACTS.大运, ...(SHI_SHEN[at] ? [`这步运天干对日主是${at}：${SHI_SHEN[at]}`] : [])] };
+      return SHI_SHEN[at] ? { title: `大运 · ${term}`, lines: [`这步运天干对日主是${at}：${SHI_SHEN[at]}`] } : null;
 
     case 'vd-planet': {
       const name = PLANETS[term] ? term : PLANET_SHORT[term];
@@ -56,7 +54,7 @@ export function lookup(spec: string): Hint | null {
       return TERMS[term] ? { title: term === 'R' ? '逆行' : term === '升' ? '上升' : term, lines: [TERMS[term]] } : null;
     case 'vd-dasha': {
       const name = PLANETS[term] ? term : PLANET_SHORT[term];
-      return name ? { title: `${name}大运`, lines: [TERMS.大运, `${name}：${PLANETS[name]}`] } : null;
+      return name ? { title: `${name}大运`, lines: [PLANETS[name]] } : null;
     }
   }
   return null;
@@ -82,7 +80,7 @@ export function ziweiLookup(target: HTMLElement): Hint | null {
   const bright = target.closest('.iztro-star-brightness');
   if (bright) {
     const t = bright.textContent?.trim() ?? '';
-    return BRIGHTNESS[t] ? { title: `亮度 · ${t}`, lines: [BRIGHTNESS[t], '亮度是星在这个宫位的状态，从强到弱：庙、旺、得、利、平、不、陷。'] } : null;
+    return BRIGHTNESS[t] ? { title: `亮度 · ${t}`, lines: [BRIGHTNESS[t]] } : null;
   }
   const star = target.closest('.iztro-star');
   if (star) {
@@ -107,14 +105,14 @@ export function ziweiLookup(target: HTMLElement): Hint | null {
   const decadal = target.closest('.iztro-palace-scope-decadal');
   if (decadal) {
     const [a, b] = (decadal.textContent ?? '').split('-').map((x) => x.trim());
-    return { title: `大限 ${a}–${b} 岁`, lines: [`虚岁 ${a} 到 ${b} 岁这十年的大限走${palaceKey(palaceName)}，这十年把它当命宫来看。`, SCOPES.大限] };
+    return { title: `大限 ${a}–${b} 岁`, lines: [`虚岁 ${a} 到 ${b} 岁这十年的大限走${palaceKey(palaceName)}，这十年把它当命宫来看。`] };
   }
   const age = target.closest('.iztro-palace-scope-age');
-  if (age) return { title: '小限岁数', lines: [`虚岁 ${age.textContent?.trim().split(/\s+/).join('、')} 岁那一年，小限走到${palaceKey(palaceName)}。`, SCOPES.小限] };
+  if (age) return { title: '小限岁数', lines: [`虚岁 ${age.textContent?.trim().split(/\s+/).join('、')} 岁那一年，小限走到${palaceKey(palaceName)}。`] };
   // 宫格下面一行的小字：长生十二神和三组神煞。
   const t = target.textContent?.trim() ?? '';
   if (target.children.length === 0 && t.length <= 3) {
-    if (DI_SHI[t]) return { title: `长生十二神 · ${t}`, lines: [DI_SHI[t], '紫微盘里的长生十二神，看这个宫的气势起落，作参考。'] };
+    if (DI_SHI[t]) return { title: `长生十二神 · ${t}`, lines: [DI_SHI[t]] };
     const g = GROUPS.find((x) => x.names.includes(t));
     if (g) return { title: `${g.title} · ${t}`, lines: [g.body] };
     if (ADJ[t]) return { title: t, lines: [ADJ[t]] };
