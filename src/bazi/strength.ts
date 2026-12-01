@@ -3,14 +3,15 @@ import { GAN_HE, pair, WX } from './relations';
 import { tiaoHou as tiaoHouOf } from './tiaohou';
 
 // 日主身强身弱与喜忌：扶抑为主、调候为辅。
-// 计分：天干每字 1 分；地支按藏干本气 0.6、中气 0.3、余气 0.1 分摊，月支整体乘 3（月令最重），其余地支乘 1.5。
-// 生我、同我的算帮扶，其余算克泄耗。
+// 按《滴天髓》的三得判断：得令（月令本气生我或同我，最重，3 分）、得地（地支本气是同类或印 1.5 分，中气余气 0.5 分）、
+// 得势（天干每个印比 1 分）。对面只算月令本气（3 分）、其余地支本气（1.5 分）和天干（1 分）里克泄耗的字，
+// 地支里的中气余气不算对面——它们是杂质，不该把人往弱里拉。
+// 旧算法把中气余气也算进对面、月令按比例拆，帮扶只占五行里的两类，结果几乎每张盘都偏弱。
 
 const SHENG: Record<string, string> = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
 const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
 const shengMe = (wx: string) => Object.keys(SHENG).find((k) => SHENG[k] === wx)!;
 const keMe = (wx: string) => Object.keys(KE).find((k) => KE[k] === wx)!;
-const HID_W = [0.6, 0.3, 0.1];
 
 export interface Strength {
   level: '身强' | '偏强' | '偏弱' | '身弱';
@@ -31,25 +32,24 @@ export function riZhuStrength(c: BaziChart): Strength {
   const yin = shengMe(me);
   const helps = (wx: string) => wx === me || wx === yin;
   let help = 0;
-  let total = 0;
+  let against = 0;
   const helpers: string[] = [];
   for (const p of c.pillars) {
     if (p.label !== '日柱') {
-      total += 1;
       if (helps(WX[p.gan])) {
         help += 1;
         helpers.push(`${p.label.replace('柱', '干')}${p.gan}`);
-      }
+      } else against += 1;
     }
-    const zw = p.label === '月柱' ? 3 : 1.5;
-    const ws = HID_W.slice(0, p.hidden.length);
-    const sum = ws.reduce((a, b) => a + b, 0);
+    const main = p.label === '月柱' ? 3 : 1.5;
     p.hidden.forEach((h, k) => {
-      const w = (zw * ws[k]) / sum;
-      total += w;
-      if (helps(WX[h.gan])) help += w;
+      if (k === 0) {
+        if (helps(WX[h.gan])) help += main;
+        else against += main;
+      } else if (helps(WX[h.gan])) help += 0.5;
     });
   }
+  const total = help + against;
   const ratio = help / total;
   const month = c.pillars[1];
   const monthWx = WX[month.hidden[0].gan];
@@ -77,15 +77,12 @@ export function riZhuStrength(c: BaziChart): Strength {
     roots.length ? `得地（在${roots.join('、')}有根）` : '不得地（地支无根）',
     helpers.length ? `得势（天干有${helpers.join('、')}帮扶）` : '不得势（天干无印比帮扶）',
   ];
-  // 各类十神的力量（同样按天干 1、地支藏干分摊、月支加重）
+  // 各类十神的力量（和强弱同一套计分：天干 1，地支本气 1.5、月令本气 3，中气余气 0.5）
   const roleOf = (wx: string) => (wx === me ? '比劫' : wx === yin ? '印' : wx === SHENG[me] ? '食伤' : wx === KE[me] ? '财' : '官杀');
   const score: Record<string, number> = { 比劫: 0, 印: 0, 食伤: 0, 财: 0, 官杀: 0 };
   for (const p of c.pillars) {
     if (p.label !== '日柱') score[roleOf(WX[p.gan])] += 1;
-    const zw = p.label === '月柱' ? 3 : 1.5;
-    const ws = HID_W.slice(0, p.hidden.length);
-    const sum = ws.reduce((a, b) => a + b, 0);
-    p.hidden.forEach((h, k) => (score[roleOf(WX[h.gan])] += (zw * ws[k]) / sum));
+    p.hidden.forEach((h, k) => (score[roleOf(WX[h.gan])] += k === 0 ? (p.label === '月柱' ? 3 : 1.5) : 0.5));
   }
   const top = (keys: string[]) => keys.slice().sort((a, b) => score[b] - score[a])[0];
   let yongRole: string;
