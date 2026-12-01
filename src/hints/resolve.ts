@@ -54,19 +54,19 @@ export function lookup(spec: string): Hint | null {
       const lines = [PLANETS[name]];
       if (sign && SIGNS[sign]) lines.push(`落在${sign}：${SIGNS[sign]}`);
       if (house && HOUSES[Number(house)]) lines.push(`在${HOUSES[Number(house)]}`);
-      return { title: name, lines };
+      return { title: name, lines, keys: [`vd:planet:${name}`] };
     }
     case 'vd-sign': {
       if (!SIGNS[term]) return null;
       const lines = [SIGNS[term]];
       if (at && HOUSES[Number(at)]) lines.push(`这张盘里它是${HOUSES[Number(at)]}`);
-      return { title: term, lines };
+      return { title: term, lines, keys: at ? [`vd:house:${at}`] : [] };
     }
     case 'vd-term':
       return TERMS[term] ? { title: term === 'R' ? '逆行' : term === '升' ? '上升' : term, lines: [TERMS[term]] } : null;
     case 'vd-dasha': {
       const name = PLANETS[term] ? term : PLANET_SHORT[term];
-      return name ? { title: `${name}大运`, lines: [PLANETS[name]] } : null;
+      return name ? { title: `${name}大运`, lines: [PLANETS[name]], keys: [`vd:planet:${name}`] } : null;
     }
   }
   return null;

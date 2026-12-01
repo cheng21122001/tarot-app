@@ -7,6 +7,7 @@ import { PageBar } from '../components/PageBar';
 import { VedicView } from '../components/VedicView';
 import { isClientBlank, type Client } from '../domain/types';
 import { baziRelations } from '../bazi/relations';
+import { vedicRelations } from '../vedic/relations';
 import { RelationList } from '../components/RelationList';
 import { lookup, withRelated, type Hint } from '../hints/resolve';
 import { useAutosave } from '../lib/useAutosave';
@@ -29,13 +30,14 @@ export function ClientPage(props: {
   const vedic = useMemo(() => buildVedicChart(c.birth, new Date().getFullYear()), [birthKey]);
   const ziwei = useMemo(() => toZiweiInput(c.birth), [birthKey]);
   const baziRels = useMemo(() => (chart ? baziRelations(chart) : []), [birthKey, Boolean(chart)]);
+  const vedicRels = useMemo(() => (vedic ? vedicRelations(vedic) : []), [vedic]);
   const [view, setView] = useState<View>('bazi');
   const [hint, setHint] = useState<Hint | null>(null);
   const closeHint = useCallback(() => setHint(null), []);
   // 八字、吠陀盘上可点的字带 data-hint，点到就查解释。
   const onChartClick = (e: React.MouseEvent) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-hint]');
-    const h = el?.dataset.hint ? withRelated(lookup(el.dataset.hint), view === 'bazi' ? baziRels : []) : null;
+    const h = el?.dataset.hint ? withRelated(lookup(el.dataset.hint), view === 'bazi' ? baziRels : view === 'vedic' ? vedicRels : []) : null;
     if (h) setHint(h);
   };
   // 出生信息已经能排盘的默认收起表单，新建或信息不全时展开。
@@ -99,9 +101,12 @@ export function ClientPage(props: {
         )
       ) : chart && view === 'vedic' ? (
         vedic ? (
-          <section className="block chart-block" onClick={onChartClick}>
-            <VedicView chart={vedic} />
-          </section>
+          <>
+            <section className="block chart-block" onClick={onChartClick}>
+              <VedicView chart={vedic} />
+            </section>
+            <RelationList items={vedicRels} />
+          </>
         ) : (
           <p className="hint">
             吠陀星盘要用出生地来定上升和宫位。
