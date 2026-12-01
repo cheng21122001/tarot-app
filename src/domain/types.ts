@@ -24,6 +24,7 @@ export interface Client {
   name: string;
   birth: BirthInfo;
   note: string;
+  summary: string; // 性格概括；空字符串表示还没改过，界面上显示按盘面生成的草稿
 }
 
 export type ReadingKind = 'natal' | 'year';
@@ -82,6 +83,7 @@ export function newClient(now: Date = new Date()): Client {
     name: '',
     birth: { calendar: 'solar', date: '', leapMonth: false, time: null, gender: 'female' },
     note: '',
+    summary: '',
   };
 }
 

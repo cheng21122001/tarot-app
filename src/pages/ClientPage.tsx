@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { buildChart } from '../bazi/chart';
 import { BirthEditor } from '../components/BirthEditor';
 import { ChartView } from '../components/ChartView';
@@ -31,6 +31,20 @@ export function ClientPage(props: {
   const ziwei = useMemo(() => toZiweiInput(c.birth), [birthKey]);
   const baziRels = useMemo(() => (chart ? baziRelations(chart) : []), [birthKey, Boolean(chart)]);
   const vedicRels = useMemo(() => (vedic ? vedicRelations(vedic) : []), [vedic]);
+  // 性格概括草稿：生成要用 iztro，懒加载，免得拖慢首屏。
+  const [draft, setDraft] = useState('');
+  useEffect(() => {
+    if (!chart) return;
+    let alive = true;
+    void import('../summary/generate').then((m) => alive && setDraft(m.draftSummary({ bazi: chart, ziwei, vedic })));
+    return () => {
+      alive = false;
+    };
+  }, [birthKey, Boolean(chart)]);
+  const mine = (c.summary ?? '').trim() !== '';
+  const regenerate = () => {
+    if (window.confirm('按盘面重新生成会替换掉你改过的性格概括，确定吗？')) change({ summary: '' });
+  };
   const [view, setView] = useState<View>('bazi');
   const [hint, setHint] = useState<Hint | null>(null);
   const closeHint = useCallback(() => setHint(null), []);
@@ -77,6 +91,17 @@ export function ClientPage(props: {
           {c.note.trim() && <p className="note">{c.note.trim()}</p>}
           <button type="button" className="link" onClick={() => setEditing(true)}>修改资料</button>
         </header>
+      )}
+
+      {chart && !editing && (
+        <section className="block summary-block">
+          <h2>
+            性格概括
+            <small>{mine ? '你的版本' : '按盘面生成的草稿，改了就存成你的版本'}</small>
+          </h2>
+          <textarea className="summary-text" value={mine ? c.summary : draft} placeholder="正在按盘面生成…" onChange={(e) => change({ summary: e.target.value })} />
+          {mine && <button type="button" className="link" onClick={regenerate}>按盘面重新生成</button>}
+        </section>
       )}
 
       {chart && (

@@ -32,7 +32,8 @@ export function toRow(d: Doc): Row {
     return { ...common, spread_preset: KIND.settings, client_name: d.signature, question: '', cards: {}, interpretation: '', export_theme: null };
   }
   if (d.type === 'client') {
-    return { ...common, spread_preset: KIND.client, client_name: d.name, question: d.note, cards: { birth: d.birth }, interpretation: '', export_theme: null };
+    // 命主的性格概括借用 interpretation 列存，不改表结构。
+    return { ...common, spread_preset: KIND.client, client_name: d.name, question: d.note, cards: { birth: d.birth }, interpretation: d.summary ?? '', export_theme: null };
   }
   return {
     ...common,
@@ -54,7 +55,7 @@ export function fromRow(row: Row): Doc | null {
   if (row.spread_preset === KIND.client) {
     const birth = normaliseBirth(data.birth);
     if (!birth) return null;
-    return { ...common, type: 'client', name: row.client_name ?? '', birth, note: row.question ?? '' } satisfies Client;
+    return { ...common, type: 'client', name: row.client_name ?? '', birth, note: row.question ?? '', summary: row.interpretation ?? '' } satisfies Client;
   }
   if (row.spread_preset === KIND.settings) {
     return { ...common, type: 'settings', signature: row.client_name ?? '' } satisfies Settings;
