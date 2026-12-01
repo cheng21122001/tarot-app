@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { findTerms } from '../hints/glossary';
 import type { Hint } from '../hints/resolve';
 import './hint.css';
 
@@ -24,6 +25,7 @@ export function HintCard({ hint, onClose }: { hint: Hint | null; onClose: () => 
           <RelationItems items={hint.related} />
         </section>
       )}
+      <Terms texts={[hint.title, ...hint.lines, ...(hint.related ?? []).flatMap((r) => [r.title, r.text])]} />
     </aside>
   );
 }
@@ -38,5 +40,24 @@ export function RelationItems({ items }: { items: { title: string; text: string 
         </li>
       ))}
     </ul>
+  );
+}
+
+// 看不懂的词：文字里出现的术语，各给一句白话。
+export function Terms({ texts, limit = 8 }: { texts: string[]; limit?: number }) {
+  const terms = findTerms(texts, limit);
+  if (!terms.length) return null;
+  return (
+    <details className="terms">
+      <summary>看不懂的词（{terms.length}）</summary>
+      <dl>
+        {terms.map((t) => (
+          <div key={t.term}>
+            <dt>{t.term}</dt>
+            <dd>{t.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

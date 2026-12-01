@@ -29,3 +29,20 @@ body:has(.hint-card) .page { padding-bottom: 64vh; }
 .chart-block + .rel-block { margin-top: -12px; }
 .rel-block { margin-top: 8px; }
 .rel-block h2 { font-size: 15px; color: var(--ink); letter-spacing: 0; margin-bottom: 2px; }
+
+/* 看不懂的词 */
+.terms { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--rule); }
+.terms summary { cursor: pointer; font-size: 13px; color: var(--ink-2); list-style: none; }
+.terms summary::-webkit-details-marker { display: none; }
+.terms summary::before { content: '＋ '; color: var(--ink-3); }
+.terms[open] summary::before { content: '－ '; }
+.terms dl { margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.terms dl div { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; }
+.terms dt { font-family: var(--kai); font-size: 16px; color: var(--ink); }
+.terms dd { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+
+/* 简单说 */
+.plain { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--cinnabar); border-radius: 0 10px 10px 0; padding: 10px 14px 12px; margin: 0 0 16px; }
+.plain h3 { margin: 0 0 4px; font-family: var(--kai); font-weight: 400; font-size: 18px; }
+.plain p { margin: 0; font-size: 15px; line-height: 1.85; color: var(--ink); }
+.rel-block > .terms { margin: 0 0 6px; border-top: 0; padding-top: 0; }

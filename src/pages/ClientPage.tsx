@@ -12,6 +12,7 @@ import { SIGNS } from '../vedic/chart';
 import { sunMonths } from '../vedic/months';
 import { vedicRelations } from '../vedic/relations';
 import { RelationList } from '../components/RelationList';
+import { baziPlain, vedicPlain } from '../summary/plain';
 import { lookup, withRelated, type Hint } from '../hints/resolve';
 import { useAutosave } from '../lib/useAutosave';
 import { buildVedicChart } from '../vedic/chart';
@@ -169,7 +170,7 @@ export function ClientPage(props: {
             <section className="block chart-block" onClick={onChartClick}>
               <VedicView chart={vedic} showYear />
             </section>
-            <RelationList items={vedicRels} />
+            <RelationList items={vedicRels} plain={vedicPlain(vedic)} />
           </>
         ) : (
           <p className="hint">
@@ -182,7 +183,7 @@ export function ClientPage(props: {
           <section className="block chart-block" onClick={onChartClick}>
             <ChartView chart={chart} showYear />
           </section>
-          <RelationList items={baziRels} />
+          <RelationList items={baziRels} plain={baziPlain(chart)} />
         </>
       ) : (
         <p className="hint">{c.birth.date.replace(/-/g, '') ? '这个日期不存在，请检查（农历注意闰月和小月）。' : '填好出生日期，这里会自动排出命盘。'}</p>
