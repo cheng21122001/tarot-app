@@ -10,8 +10,8 @@
   --on-cinnabar: #fbf7f4;
   --wood: #2e7a57;
   --fire: #c94a2a;
-  --earth: #966b1f;
-  --metal: #6c7580;
+  --earth: #8b5a2b;
+  --metal: #c99a10;
   --water: #2b4c7c;
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --kai: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
@@ -30,8 +30,8 @@
     --on-cinnabar: #1a1110;
     --wood: #63b48e;
     --fire: #ef7b5c;
-    --earth: #d3a85a;
-    --metal: #aab3bd;
+    --earth: #c08a5a;
+    --metal: #f0c43c;
     --water: #7fa5dc;
     color-scheme: dark;
   }
