@@ -23,6 +23,8 @@ export function ClientPage(props: {
   onSave: (c: Client) => void;
   onDelete: () => void;
   onHome: () => void;
+  others: Client[];
+  onCompat: (otherId: string) => void;
 }) {
   const { value: c, change, discard, status } = useAutosave(props.initial, props.onSave, isClientBlank);
   // 看哪一年的流年；三套盘一起跟着这个年份走。
@@ -54,6 +56,7 @@ export function ClientPage(props: {
     if (window.confirm('按盘面重新生成会替换掉你改过的性格概括，确定吗？')) change({ summary: '' });
   };
   const [view, setView] = useState<View>('bazi');
+  const [pickingCompat, setPickingCompat] = useState(false);
   const [hint, setHint] = useState<Hint | null>(null);
   const closeHint = useCallback(() => setHint(null), []);
   // 八字、吠陀盘上可点的字带 data-hint，点到就查解释。
@@ -97,7 +100,10 @@ export function ClientPage(props: {
           </p>
           {c.birth.place && <p className="place">出生地：{c.birth.place.name || '手填坐标'}</p>}
           {c.note.trim() && <p className="note">{c.note.trim()}</p>}
-          <button type="button" className="link" onClick={() => setEditing(true)}>修改资料</button>
+          <div className="client-actions">
+            <button type="button" className="link" onClick={() => setEditing(true)}>修改资料</button>
+            {props.others.length > 0 && <button type="button" className="link" onClick={() => setPickingCompat(true)}>和别人合盘</button>}
+          </div>
         </header>
       )}
 
@@ -171,6 +177,27 @@ export function ClientPage(props: {
         <button type="button" className="link danger" onClick={remove}>删除这位命主</button>
       )}
       <HintCard hint={hint} onClose={closeHint} />
+      {pickingCompat && (
+        <div className="modal-backdrop" onClick={() => setPickingCompat(false)}>
+          <div className="modal sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <strong>和谁合盘</strong>
+              <button type="button" className="link" onClick={() => setPickingCompat(false)}>取消</button>
+            </div>
+            <div className="sheet-body">
+              <ul className="rows">
+                {props.others.map((o) => (
+                  <li key={o.id}>
+                    <button type="button" className="row" onClick={() => props.onCompat(o.id)}>
+                      <span className="row-title kai">{o.name || '未填称呼'}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

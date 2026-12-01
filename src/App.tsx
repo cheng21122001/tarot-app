@@ -12,6 +12,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { TarotPage } from './pages/TarotPage';
 
 const QimenPage = lazy(() => import('./pages/QimenPage'));
+const CompatPage = lazy(() => import('./pages/CompatPage'));
 import './pages/pages.css';
 
 export default function App() {
@@ -43,6 +44,7 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
   const [hash, go] = useHashRoute();
   const drafts = useRef(new Map<string, Client>());
   const route = hash.match(/^#\/c\/([0-9a-f-]+)$/);
+  const heRoute = hash.match(/^#\/he\/([0-9a-f-]+)\/([0-9a-f-]+)$/);
   const tab: Tab = TABS.find((t) => t.hash === hash && t.id !== 'clients')?.id ?? 'clients';
   // 塔罗、奇门打开过就一直挂着（切走时隐藏），切回来抽的牌、选的时间都还在。
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set([tab]));
@@ -53,7 +55,7 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
     if (window.history.length > 1) window.history.back();
     else go('#/');
   }, [go]);
-  useSwipeBack(Boolean(route), back);
+  useSwipeBack(Boolean(route || heRoute), back);
 
   // 换页时：命主列表回到离开时的位置，其他页从顶部开始。
   const scrollMemory = useRef(new Map<string, number>());
@@ -72,7 +74,19 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
   };
 
   let clientsPage = null;
-  if (route) {
+  if (heRoute) {
+    const [a, b] = [clients.find((x) => x.id === heRoute[1]), clients.find((x) => x.id === heRoute[2])];
+    clientsPage = a && b ? (
+      <Suspense fallback={<p className="empty">载入合盘…</p>}>
+        <CompatPage a={a} b={b} onBack={back} />
+      </Suspense>
+    ) : loaded ? (
+      <div className="page">
+        <p className="empty">找不到这两位命主</p>
+        <button type="button" className="link" onClick={() => go('#/')}>返回命主列表</button>
+      </div>
+    ) : null;
+  } else if (route) {
     const c = clients.find((x) => x.id === route[1]) ?? drafts.current.get(route[1]);
     if (c) {
       clientsPage = (
@@ -87,6 +101,8 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
             go('#/');
           }}
           onHome={() => go('#/')}
+          others={clients.filter((x) => x.id !== c.id)}
+          onCompat={(otherId) => go(`#/he/${c.id}/${otherId}`)}
         />
       );
     } else if (loaded) {

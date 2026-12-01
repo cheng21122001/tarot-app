@@ -12,23 +12,23 @@ export interface Relation {
 
 type Slot = { key: string; label: string; ch: string; idx: number }; // idx 为柱的位置，用来判断相邻
 
-const WX: Record<string, string> = {
+export const WX: Record<string, string> = {
   甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水',
   寅: '木', 卯: '木', 巳: '火', 午: '火', 辰: '土', 戌: '土', 丑: '土', 未: '土', 申: '金', 酉: '金', 亥: '水', 子: '水',
 };
 
-const GAN_HE: [string, string, string][] = [['甲', '己', '土'], ['乙', '庚', '金'], ['丙', '辛', '水'], ['丁', '壬', '木'], ['戊', '癸', '火']];
-const GAN_CHONG: [string, string][] = [['甲', '庚'], ['乙', '辛'], ['丙', '壬'], ['丁', '癸']];
-const ZHI_HE: [string, string, string][] = [['子', '丑', '土'], ['寅', '亥', '木'], ['卯', '戌', '火'], ['辰', '酉', '金'], ['巳', '申', '水'], ['午', '未', '火']];
-const SAN_HE: [string, string, string, string][] = [['申', '子', '辰', '水'], ['亥', '卯', '未', '木'], ['寅', '午', '戌', '火'], ['巳', '酉', '丑', '金']];
+export const GAN_HE: [string, string, string][] = [['甲', '己', '土'], ['乙', '庚', '金'], ['丙', '辛', '水'], ['丁', '壬', '木'], ['戊', '癸', '火']];
+export const GAN_CHONG: [string, string][] = [['甲', '庚'], ['乙', '辛'], ['丙', '壬'], ['丁', '癸']];
+export const ZHI_HE: [string, string, string][] = [['子', '丑', '土'], ['寅', '亥', '木'], ['卯', '戌', '火'], ['辰', '酉', '金'], ['巳', '申', '水'], ['午', '未', '火']];
+export const SAN_HE: [string, string, string, string][] = [['申', '子', '辰', '水'], ['亥', '卯', '未', '木'], ['寅', '午', '戌', '火'], ['巳', '酉', '丑', '金']];
 const SAN_HUI: [string, string, string, string][] = [['寅', '卯', '辰', '木'], ['巳', '午', '未', '火'], ['申', '酉', '戌', '金'], ['亥', '子', '丑', '水']];
-const CHONG: [string, string][] = [['子', '午'], ['丑', '未'], ['寅', '申'], ['卯', '酉'], ['辰', '戌'], ['巳', '亥']];
-const HAI: [string, string][] = [['子', '未'], ['丑', '午'], ['寅', '巳'], ['卯', '辰'], ['申', '亥'], ['酉', '戌']];
+export const CHONG: [string, string][] = [['子', '午'], ['丑', '未'], ['寅', '申'], ['卯', '酉'], ['辰', '戌'], ['巳', '亥']];
+export const HAI: [string, string][] = [['子', '未'], ['丑', '午'], ['寅', '巳'], ['卯', '辰'], ['申', '亥'], ['酉', '戌']];
 const PO: [string, string][] = [['子', '酉'], ['卯', '午'], ['辰', '丑'], ['未', '戌'], ['寅', '亥'], ['巳', '申']];
 const AN_HE: [string, string][] = [['卯', '申'], ['午', '亥'], ['寅', '丑']];
 const SELF_XING = ['辰', '午', '酉', '亥'];
 
-const pair = (a: string, b: string, list: [string, string, ...string[]][]) => list.find(([x, y]) => (x === a && y === b) || (x === b && y === a));
+export const pair = (a: string, b: string, list: [string, string, ...string[]][]) => list.find(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
 // 月令当令的五行。辰戌丑未月土旺。
 function seasonWx(monthZhi: string): string {
