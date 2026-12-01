@@ -1,3 +1,56 @@
-/* 命盘用组件自带样式；固定白底黑字，夜间模式下也看得清，窄屏横向滚动 */
-.ziwei-wrap { overflow-x: auto; background: #fff; color: #000; border-radius: var(--radius); padding: 4px; }
-.ziwei-wrap > * { min-width: 760px; }
+/* 紫微盘：把 react-iztro 的颜色、字体换成「觀」的宣纸墨色，白天夜间跟着 tokens 走；窄屏横向滚动 */
+.ziwei-wrap { overflow-x: auto; margin: -8px; padding: 2px; scrollbar-width: none; }
+.ziwei-wrap > .iztro-astrolabe { min-width: 660px; }
+
+.ziwei-wrap .iztro-astrolabe-theme-default {
+  --iztro-star-font-size-big: 14px;
+  --iztro-star-font-size-small: 12px;
+  --iztro-color-major: var(--ink);
+  --iztro-color-focus: var(--ink);
+  --iztro-color-quan: var(--water);
+  --iztro-color-tough: var(--earth);
+  --iztro-color-awesome: var(--cinnabar);
+  --iztro-color-active: var(--water);
+  --iztro-color-happy: var(--fire);
+  --iztro-color-nice: var(--wood);
+  --iztro-color-decorator-1: var(--earth);
+  --iztro-color-decorator-2: var(--metal);
+  --iztro-color-text: var(--ink-3);
+  --iztro-color-border: var(--rule);
+  --iztro-color-decadal: var(--water);
+  --iztro-color-yearly: var(--cinnabar);
+  --iztro-color-monthly: var(--wood);
+  --iztro-color-daily: var(--earth);
+  --iztro-color-hourly: var(--metal);
+  font-family: var(--sans);
+  color: var(--ink);
+  grid-gap: 0;
+  border: 1px solid var(--ink-3);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ziwei-wrap .iztro-palace { border: 0.5px solid var(--rule); background: var(--sheet); padding: 4px 5px; }
+.ziwei-wrap .iztro-palace.focused-palace { background: color-mix(in srgb, var(--cinnabar) 9%, var(--sheet)); }
+.ziwei-wrap .iztro-palace.opposite-palace,
+.ziwei-wrap .iztro-palace.surrounded-palace { background: color-mix(in srgb, var(--ink) 5%, var(--sheet)); }
+
+/* 主星、宫名、宫干用楷体，和八字盘的字一致 */
+.ziwei-wrap .iztro-star-major,
+.ziwei-wrap .iztro-palace-name,
+.ziwei-wrap .iztro-palace-gz { font-family: var(--kai); font-weight: 400; }
+.ziwei-wrap .iztro-star-major { font-size: 15px; white-space: nowrap; }
+
+/* 四化、太极点的小底牌：字用底色，深浅模式都看得清 */
+.ziwei-wrap .iztro-star-mutagen,
+.ziwei-wrap .iztro-palace-name-taichi,
+.ziwei-wrap .iztro-palace-fate span { color: var(--paper); }
+.ziwei-wrap .iztro-palace-fate span { border-radius: 4px; padding: 0 4px; }
+
+/* 中宫：挡住 app 全局的输入框样式，用回小号 */
+.ziwei-wrap .iztro-center-palace { background: var(--paper); }
+.ziwei-wrap .iztro-center-palace .center-title { font-family: var(--kai); font-weight: 400; font-size: 17px; }
+.ziwei-wrap .iztro-center-palace select { width: auto; min-height: 0; padding: 2px 6px; font-size: 12px; border-radius: 4px; background: var(--sheet); color: var(--ink-2); box-shadow: none; }
+.ziwei-wrap .horo-buttons .center-button { border-radius: 6px; color: var(--ink-2); }
+.ziwei-wrap .today { padding: 0 5px; border-radius: 4px; }
+.ziwei-wrap .iztro-copyright { color: var(--ink-3); text-shadow: none; opacity: .5; }
