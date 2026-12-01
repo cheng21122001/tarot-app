@@ -71,29 +71,59 @@ export function searchCities(q: string): BirthPlace[] {
   return CITIES.filter((c) => c.name.includes(s) || s.includes(c.name)).slice(0, 6);
 }
 
-interface GeoResult {
-  name: string;
-  latitude: number;
-  longitude: number;
-  timezone?: string;
-  country?: string;
-  country_code?: string;
-  admin1?: string;
+export interface PlaceHit extends BirthPlace {
+  kind: string; // 市、区、县、镇、村、街道……
+  path: string; // 上级行政区，如「安徽省 黄山市」
 }
 
-// 联网搜小地方（县、镇、国外城市）：Open-Meteo 的免费地名服务，不用密钥，支持中文。
-export async function searchOnline(q: string, signal?: AbortSignal): Promise<BirthPlace[]> {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=8&language=zh&format=json`;
+interface NomResult {
+  name: string;
+  lat: string;
+  lon: string;
+  category: string;
+  type: string;
+  addresstype?: string;
+  place_rank: number;
+  display_name: string;
+  address?: Record<string, string>;
+}
+
+const KIND: Record<string, string> = {
+  country: '国家', state: '省', province: '省', city: '市', county: '县', district: '区', town: '镇', township: '乡',
+  village: '村', suburb: '街道', quarter: '街道', neighbourhood: '社区', hamlet: '村', municipality: '市', borough: '区', city_district: '区',
+};
+
+// 联网搜地名：OpenStreetMap 的 Nominatim，免费、不用密钥，中国能搜到区县乡镇。
+// 只留行政区和居民点，山、景点、机场不要；同一个地方既有行政边界又有中心点时，取中心点的坐标（人住的地方）。
+export async function searchOnline(q: string, signal?: AbortSignal): Promise<PlaceHit[]> {
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q.trim())}&format=jsonv2&addressdetails=1&limit=15&accept-language=zh-CN`;
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`geocoding ${res.status}`);
-  const data = (await res.json()) as { results?: GeoResult[] };
-  return (data.results ?? [])
-    .filter((r) => r.timezone)
-    .map((r) => ({
-      name: [r.name, r.admin1 && r.admin1 !== r.name ? r.admin1 : '', r.country && r.country !== '中国' ? r.country : ''].filter(Boolean).join('，'),
-      lat: Math.round(r.latitude * 100) / 100,
-      lon: Math.round(r.longitude * 100) / 100,
-      // 新疆在时区库里是 UTC+6，但出生证明按北京时间记。
-      tz: r.country_code === 'CN' ? CN : r.timezone!,
-    }));
+  const data = (await res.json()) as NomResult[];
+  const { default: tzlookup } = await import('tz-lookup');
+  const hits: (PlaceHit & { rank: number; isPlace: boolean })[] = [];
+  for (const r of data) {
+    const isPlace = r.category === 'place';
+    if (!isPlace && !(r.category === 'boundary' && r.type === 'administrative')) continue;
+    const lat = Number(r.lat);
+    const lon = Number(r.lon);
+    const parts = r.display_name.split(/,\s*/).filter((x) => !/^\d+$/.test(x));
+    const cn = r.address?.country_code === 'cn';
+    const upper = parts.slice(1).filter((x) => !(cn && x === '中国'));
+    const name = r.name || parts[0];
+    const path = upper.reverse().join(' ');
+    let tz: string;
+    try {
+      tz = cn ? CN : tzlookup(lat, lon);
+    } catch {
+      continue;
+    }
+    const hit = { name, path, kind: KIND[r.addresstype ?? r.type] ?? '', lat: Math.round(lat * 10000) / 10000, lon: Math.round(lon * 10000) / 10000, tz, rank: r.place_rank, isPlace };
+    const same = hits.findIndex((h) => h.name === hit.name && h.path === hit.path);
+    if (same < 0) hits.push(hit);
+    else if (isPlace && !hits[same].isPlace) hits[same] = { ...hit, kind: hits[same].kind || hit.kind };
+  }
+  // 名字和输入一致的排前面（「汉旺镇」别被「汉王镇」挤下去），再按行政级别从大到小。
+  const exact = (h: PlaceHit) => (h.name.startsWith(q.trim()) ? 0 : 1);
+  return hits.sort((a, b) => exact(a) - exact(b) || a.rank - b.rank).slice(0, 10).map(({ rank: _r, isPlace: _p, ...h }) => h);
 }

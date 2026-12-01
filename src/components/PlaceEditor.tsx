@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { BirthPlace } from '../domain/types';
-import { COMMON_TIMEZONES, searchCities, searchOnline } from '../vedic/cities';
+import { COMMON_TIMEZONES, searchCities, searchOnline, type PlaceHit } from '../vedic/cities';
 
 const coordText = (p: BirthPlace) =>
-  `${p.lat >= 0 ? '北纬' : '南纬'}${Math.abs(p.lat).toFixed(2)}° ${p.lon >= 0 ? '东经' : '西经'}${Math.abs(p.lon).toFixed(2)}°`;
+  `${p.lat >= 0 ? '北纬' : '南纬'}${Math.abs(p.lat).toFixed(3)}° ${p.lon >= 0 ? '东经' : '西经'}${Math.abs(p.lon).toFixed(3)}°`;
 
-// 出生地：先在内置城市里找，找不到再联网搜；都不行可以手填经纬度。
+// 出生地：联网搜到区县乡镇；没网时退回内置的大城市；都不行可以手填经纬度。
 export function PlaceEditor({ place, onChange }: { place: BirthPlace | null | undefined; onChange: (p: BirthPlace | null) => void }) {
   const [editing, setEditing] = useState(!place);
   const [q, setQ] = useState('');
-  const [online, setOnline] = useState<{ q: string; list: BirthPlace[] | null; error: boolean }>({ q: '', list: null, error: false });
+  const [online, setOnline] = useState<{ q: string; list: PlaceHit[] | null; error: boolean }>({ q: '', list: null, error: false });
   const [manual, setManual] = useState(false);
   const [m, setM] = useState({ name: '', lat: '', lon: '', tz: 'Asia/Shanghai' });
 
@@ -25,7 +25,7 @@ export function PlaceEditor({ place, onChange }: { place: BirthPlace | null | un
         .catch((e) => {
           if ((e as Error).name !== 'AbortError') setOnline({ q: query, list: null, error: true });
         });
-    }, 450);
+    }, 700); // Nominatim 要求每秒不超过一次请求
     return () => {
       ctl.abort();
       window.clearTimeout(timer);
@@ -62,31 +62,37 @@ export function PlaceEditor({ place, onChange }: { place: BirthPlace | null | un
       <span>出生地（吠陀占星排上升要用，八字用不到）</span>
       {!manual ? (
         <>
-          <input type="search" placeholder="搜城市或县名，如 成都、绵竹、Singapore" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input type="search" placeholder="搜到区县乡镇，如 屯溪区、汉旺镇、Singapore" value={q} onChange={(e) => setQ(e.target.value)} />
           {query && (
             <ul className="place-results">
-              {local.map((p) => (
-                <li key={`l-${p.name}`}>
-                  <button type="button" onClick={() => pick(p)}>
-                    <strong>{p.name}</strong>
+              {shownOnline?.list?.map((p) => (
+                <li key={`o-${p.name}-${p.lat}-${p.lon}`}>
+                  <button type="button" onClick={() => pick({ name: p.path ? `${p.name}（${p.path}）` : p.name, lat: p.lat, lon: p.lon, tz: p.tz })}>
+                    <span className="place-main">
+                      <span className="place-title">
+                        <strong>{p.name}</strong>
+                        {p.kind && <em className="place-kind">{p.kind}</em>}
+                      </span>
+                      {p.path && <span className="place-path">{p.path}</span>}
+                    </span>
                     <small>{coordText(p)}</small>
                   </button>
                 </li>
               ))}
-              {shownOnline?.list
-                ?.filter((p) => !local.some((l) => l.name === p.name))
-                .map((p) => (
-                  <li key={`o-${p.name}-${p.lat}-${p.lon}`}>
+              {(!shownOnline?.list || shownOnline.list.length === 0) &&
+                local.map((p) => (
+                  <li key={`l-${p.name}`}>
                     <button type="button" onClick={() => pick(p)}>
-                      <strong>{p.name}</strong>
+                      <span className="place-main"><strong>{p.name}</strong><span className="place-path">内置城市（市中心）</span></span>
                       <small>{coordText(p)}</small>
                     </button>
                   </li>
                 ))}
             </ul>
           )}
-          {query && shownOnline?.error && !local.length && <p className="hint">联网搜索没连上，可以搜附近的大城市，或手填经纬度。</p>}
-          {query && shownOnline?.list?.length === 0 && !local.length && <p className="hint">没找到这个地方，换个写法试试，或手填经纬度。</p>}
+          {query && !shownOnline && <p className="hint">正在搜索…可以直接搜到区、县、镇，如 屯溪、汉旺镇。</p>}
+          {query && shownOnline?.error && <p className="hint">联网搜索没连上，{local.length ? '先列出内置的大城市，' : ''}也可以手填经纬度。</p>}
+          {query && shownOnline?.list?.length === 0 && <p className="hint">没找到这个地方，换个写法（如加上「镇」「县」）试试，或手填经纬度。</p>}
           <div className="place-actions">
             <button type="button" className="link" onClick={() => setManual(true)}>手填经纬度</button>
             {place && <button type="button" className="link" onClick={() => setEditing(false)}>取消</button>}

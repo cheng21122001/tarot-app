@@ -130,3 +130,11 @@
 /* 设置页 */
 .settings .settings-row { margin: 0 0 10px; font-size: 15px; color: var(--ink-2); line-height: 1.7; }
 .settings .btn { margin-top: 4px; }
+
+/* 出生地搜索结果：名字、类型、上级行政区 */
+.place-results button { align-items: center; }
+.place-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.place-main strong { font-weight: 500; }
+.place-kind { font-style: normal; font-size: 11px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; align-self: flex-start; }
+.place-title { display: flex; align-items: center; gap: 6px; }
+.place-path { font-size: 12px; color: var(--ink-3); }

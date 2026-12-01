@@ -20,7 +20,8 @@
     "qimen-dunjia": "^3.1.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-iztro": "^1.5.1"
+    "react-iztro": "^1.5.1",
+    "tz-lookup": "^6.1.25"
   },
   "devDependencies": {
     "@types/node": "^26.5.1",
