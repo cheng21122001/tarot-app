@@ -1,3 +1,4 @@
+import type { Relation } from '../bazi/relations';
 import { DI_SHI, FACTS, GAN, PILLAR, SHI_SHEN, WU_XING, ZHI } from './bazi';
 import { HOUSES, PLANETS, PLANET_SHORT, SIGNS, TERMS } from './vedic';
 import { ADJ, BRIGHTNESS, GROUPS, horoStar, MAJOR, MINOR, MUTAGEN, PALACES, SCOPES } from './ziwei';
@@ -5,15 +6,25 @@ import { ADJ, BRIGHTNESS, GROUPS, horoStar, MAJOR, MINOR, MUTAGEN, PALACES, SCOP
 export interface Hint {
   title: string;
   lines: string[];
+  keys?: string[]; // 这个字在关系表里的标识，用来找「牵连」
+  related?: Relation[];
+}
+
+// 把和这个字有关的关系挂到卡片上。
+export function withRelated(h: Hint | null, rels: Relation[]): Hint | null {
+  if (!h?.keys?.length) return h;
+  return { ...h, related: rels.filter((r) => r.keys.some((k) => h.keys!.includes(k))) };
 }
 
 // 盘上可点的元素带 data-hint="类别|字|位置"，这里按类别查解释。
 export function lookup(spec: string): Hint | null {
-  const [kind, term = '', at = ''] = spec.split('|');
+  const [kind, term = '', at = '', flag = ''] = spec.split('|');
   const atPillar = at && PILLAR[at] ? [PILLAR[at]] : [];
   switch (kind) {
     case 'bz-ss':
-      return SHI_SHEN[term] ? { title: term, lines: [SHI_SHEN[term], ...atPillar] } : null;
+      return SHI_SHEN[term] ? { title: term, lines: [SHI_SHEN[term], ...atPillar], keys: [`bz:${at}:gan`] } : null;
+    case 'bz-hid':
+      return lookup(spec.replace(/^bz-hid/, 'bz-gan') + '|hid');
     case 'bz-gan': {
       const [gan, ss] = [term, at.split('/')[1]];
       const pillar = at.split('/')[0];
@@ -21,19 +32,20 @@ export function lookup(spec: string): Hint | null {
         ? {
             title: ss ? `${gan} · ${ss}` : pillar === '日柱' ? `${gan} · 日主` : gan,
             lines: [GAN[gan], ...(ss && SHI_SHEN[ss] ? [`对日主来说是${ss}：${SHI_SHEN[ss]}`] : pillar === '日柱' ? [SHI_SHEN.日主] : []), ...(PILLAR[pillar] ? [PILLAR[pillar]] : [])],
+            keys: flag === 'hid' ? [] : [`bz:${pillar}:gan`],
           }
         : null;
     }
     case 'bz-zhi':
-      return ZHI[term] ? { title: term, lines: [ZHI[term], ...(at === '日柱' ? ['日柱的地支是配偶宫，看婚姻感情。'] : atPillar)] } : null;
+      return ZHI[term] ? { title: term, lines: [ZHI[term], ...(at === '日柱' ? ['日柱的地支是配偶宫，看婚姻感情。'] : atPillar)], keys: [`bz:${at}:zhi`] } : null;
     case 'bz-dishi':
       return DI_SHI[term] ? { title: `星运 · ${term}`, lines: [DI_SHI[term]] } : null;
     case 'bz-fact':
-      return FACTS[term] ? { title: term, lines: [FACTS[term]] } : PILLAR[term] ? { title: term, lines: [PILLAR[term]] } : null;
+      return FACTS[term] ? { title: term, lines: [FACTS[term]], keys: term === '日主' ? ['bz:日柱:gan'] : [] } : PILLAR[term] ? { title: term, lines: [PILLAR[term]] } : null;
     case 'bz-wx':
       return WU_XING[term] ? { title: `五行 · ${term}`, lines: [WU_XING[term]] } : null;
     case 'bz-dayun':
-      return SHI_SHEN[at] ? { title: `大运 · ${term}`, lines: [`这步运天干对日主是${at}：${SHI_SHEN[at]}`] } : null;
+      return SHI_SHEN[at] ? { title: `大运 · ${term}`, lines: [`这步运天干对日主是${at}：${SHI_SHEN[at]}`], keys: flag === 'now' ? ['bz:大运'] : [] } : null;
 
     case 'vd-planet': {
       const name = PLANETS[term] ? term : PLANET_SHORT[term];
@@ -86,7 +98,7 @@ export function ziweiLookup(target: HTMLElement): Hint | null {
   if (star) {
     const name = star.querySelector('.star-with-mutagen')?.textContent?.trim() ?? star.textContent?.trim() ?? '';
     const text = MAJOR[name] ?? MINOR[name] ?? ADJ[name];
-    if (text) return { title: name, lines: [text, ...where] };
+    if (text) return { title: name, lines: [text, ...where], keys: [`zw:star:${name}`] };
     const horo = horoStar(name);
     if (horo) return { title: horo.title, lines: [horo.body] };
     return name ? { title: name, lines: ['杂曜，影响较小，看盘以主星为主。', ...where] } : null;
@@ -99,8 +111,9 @@ export function ziweiLookup(target: HTMLElement): Hint | null {
   const name = target.closest('.iztro-palace-name');
   if (name) {
     const t = name.textContent?.trim() ?? '';
-    if (t.includes('身宫')) return { title: `${palaceKey(palaceName)} · 身宫`, lines: [inPalace ?? '', PALACES.身宫].filter(Boolean) };
-    return inPalace ? { title: palaceKey(palaceName), lines: [inPalace] } : null;
+    const keys = [`zw:palace:${palaceName}`];
+    if (t.includes('身宫')) return { title: `${palaceKey(palaceName)} · 身宫`, lines: [inPalace ?? '', PALACES.身宫].filter(Boolean), keys };
+    return inPalace ? { title: palaceKey(palaceName), lines: [inPalace], keys } : null;
   }
   const decadal = target.closest('.iztro-palace-scope-decadal');
   if (decadal) {

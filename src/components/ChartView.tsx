@@ -22,7 +22,7 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
         {c.pillars.map((p) => (
           <span key={p.label} className="hidden">
             {p.hidden.map((h) => (
-              <span key={h.gan} data-hint={`bz-gan|${h.gan}|${p.label}/${h.shiShen}`}>
+              <span key={h.gan} data-hint={`bz-hid|${h.gan}|${p.label}/${h.shiShen}`}>
                 <Gz text={h.gan} />
                 <small>{h.shiShen}</small>
               </span>
@@ -60,7 +60,7 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
       <h3 className="chart-h">大运</h3>
       <div className="dayun" data-hscroll>
         {c.daYun.map((d) => (
-          <div key={d.startYear} className={d === c.currentDaYun ? 'now' : ''} data-hint={`bz-dayun|${d.ganZhi}|${d.shiShen}`}>
+          <div key={d.startYear} className={d === c.currentDaYun ? 'now' : ''} data-hint={`bz-dayun|${d.ganZhi}|${d.shiShen}|${d === c.currentDaYun ? 'now' : ''}`}>
             <small>{d.shiShen}</small>
             <Gz text={d.ganZhi[0]} className="g" />
             <Gz text={d.ganZhi[1]} className="g" />

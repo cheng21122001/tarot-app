@@ -6,7 +6,9 @@ import { HintCard } from '../components/HintCard';
 import { PageBar } from '../components/PageBar';
 import { VedicView } from '../components/VedicView';
 import { isClientBlank, type Client } from '../domain/types';
-import { lookup, type Hint } from '../hints/resolve';
+import { baziRelations } from '../bazi/relations';
+import { RelationList } from '../components/RelationList';
+import { lookup, withRelated, type Hint } from '../hints/resolve';
 import { useAutosave } from '../lib/useAutosave';
 import { buildVedicChart } from '../vedic/chart';
 import { toZiweiInput } from '../ziwei/input';
@@ -26,13 +28,14 @@ export function ClientPage(props: {
   const birthKey = JSON.stringify(c.birth);
   const vedic = useMemo(() => buildVedicChart(c.birth, new Date().getFullYear()), [birthKey]);
   const ziwei = useMemo(() => toZiweiInput(c.birth), [birthKey]);
+  const baziRels = useMemo(() => (chart ? baziRelations(chart) : []), [birthKey, Boolean(chart)]);
   const [view, setView] = useState<View>('bazi');
   const [hint, setHint] = useState<Hint | null>(null);
   const closeHint = useCallback(() => setHint(null), []);
   // 八字、吠陀盘上可点的字带 data-hint，点到就查解释。
   const onChartClick = (e: React.MouseEvent) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-hint]');
-    const h = el?.dataset.hint ? lookup(el.dataset.hint) : null;
+    const h = el?.dataset.hint ? withRelated(lookup(el.dataset.hint), view === 'bazi' ? baziRels : []) : null;
     if (h) setHint(h);
   };
   // 出生信息已经能排盘的默认收起表单，新建或信息不全时展开。
@@ -85,11 +88,9 @@ export function ClientPage(props: {
 
       {chart && view === 'ziwei' ? (
         ziwei ? (
-          <section className="block chart-block">
-            <Suspense fallback={<p className="hint">载入紫微盘…</p>}>
-              <ZiweiView input={ziwei} onHint={setHint} />
-            </Suspense>
-          </section>
+          <Suspense fallback={<p className="hint">载入紫微盘…</p>}>
+            <ZiweiView input={ziwei} onHint={setHint} />
+          </Suspense>
         ) : (
           <p className="hint">
             紫微要用出生时辰来排命宫。
@@ -108,9 +109,12 @@ export function ClientPage(props: {
           </p>
         )
       ) : chart ? (
-        <section className="block chart-block" onClick={onChartClick}>
-          <ChartView chart={chart} />
-        </section>
+        <>
+          <section className="block chart-block" onClick={onChartClick}>
+            <ChartView chart={chart} />
+          </section>
+          <RelationList items={baziRels} />
+        </>
       ) : (
         <p className="hint">{c.birth.date.replace(/-/g, '') ? '这个日期不存在，请检查（农历注意闰月和小月）。' : '填好出生日期，这里会自动排出命盘。'}</p>
       )}
