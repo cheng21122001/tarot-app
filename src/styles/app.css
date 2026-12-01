@@ -56,3 +56,13 @@ button, .row { transition: background-color .15s ease, color .15s ease, border-c
   .btn.go:hover:not(:disabled), .fab:hover { filter: brightness(1.06); }
   .row:hover .row-title, .crumb:hover, .link:hover, .seg button:not(.on):hover { color: var(--ink); }
 }
+
+/* 底部导航：命主 / 塔罗 / 奇门 / 设置。其他浮在底部的东西都让出它的高度。 */
+:root { --nav-h: calc(56px + env(safe-area-inset-bottom)); }
+.tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: var(--nav-h); padding-bottom: env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(4, 1fr); background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--rule); }
+.tab-bar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink-3); font-size: 11px; letter-spacing: .04em; min-height: 56px; }
+.tab-bar button.on { color: var(--ink); font-weight: 600; }
+.tab-bar button.on svg { stroke-width: 2; }
+.tab-bar button:active { opacity: .55; }
+.page { padding-bottom: calc(var(--nav-h) + 96px); }
+.sync-badge { bottom: calc(var(--nav-h) + 12px); }

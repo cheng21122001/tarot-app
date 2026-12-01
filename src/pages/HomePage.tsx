@@ -8,12 +8,9 @@ export function HomePage(props: {
   clients: Client[];
   onOpenClient: (id: string) => void;
   onNewClient: () => void;
-  onOpenTool: (t: 'tarot' | 'qimen') => void;
-  onSignOut: () => void;
 }) {
   const { clients } = props;
   const [query, setQuery] = useState('');
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const day = useMemo(() => today(), []);
   const q = query.trim().toLowerCase();
   const shown = q ? clients.filter((c) => c.name.toLowerCase().includes(q) || c.note.toLowerCase().includes(q)) : clients;
@@ -24,7 +21,6 @@ export function HomePage(props: {
       <header className="today">
         <div className="today-top">
           <span>今天 {day.lunar}</span>
-          <button type="button" className="link" onClick={() => setSettingsOpen(true)}>设置</button>
         </div>
         <div className="today-gz">
           {day.ganZhi.map((g, i) => (
@@ -35,17 +31,6 @@ export function HomePage(props: {
           ))}
         </div>
       </header>
-
-      <nav className="home-entries" aria-label="工具">
-        <button type="button" className="entry" onClick={() => props.onOpenTool('tarot')}>
-          <strong>塔罗</strong>
-          <span>选牌阵，录入抽到的牌</span>
-        </button>
-        <button type="button" className="entry" onClick={() => props.onOpenTool('qimen')}>
-          <strong>奇门</strong>
-          <span>按时间起局，选问事看用神</span>
-        </button>
-      </nav>
 
       <div className="home-tools">
         <input type="search" placeholder={`搜称呼或备注${clients.length ? `（共 ${clients.length} 位）` : ''}`} value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -64,7 +49,6 @@ export function HomePage(props: {
       ))}
 
       <button type="button" className="fab" onClick={props.onNewClient}>添加命主</button>
-      {settingsOpen && <SettingsSheet onSignOut={props.onSignOut} onClose={() => setSettingsOpen(false)} />}
     </div>
   );
 }
@@ -86,21 +70,5 @@ function ClientRow({ client: c, onOpen }: { client: Client; onOpen: () => void }
         </span>
       </button>
     </li>
-  );
-}
-
-function SettingsSheet({ onSignOut, onClose }: { onSignOut: () => void; onClose: () => void }) {
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-head">
-          <strong>设置</strong>
-          <button type="button" className="link" onClick={onClose}>完成</button>
-        </div>
-        <div className="sheet-body">
-          <button type="button" className="btn" onClick={onSignOut}>退出登录</button>
-        </div>
-      </div>
-    </div>
   );
 }

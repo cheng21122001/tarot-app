@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
 import { HintCard } from '../components/HintCard';
-import { PageBar } from '../components/PageBar';
 import { RelationList } from '../components/RelationList';
 import { withRelated, type Hint } from '../hints/resolve';
 import { buildQimen, METHOD_LABELS, type Method, type QimenChart, type QPalace } from '../qimen/chart';
@@ -14,7 +13,7 @@ const toInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(
 const gong = (p: string) => (p === '中' ? '中宫' : `${p}宫`);
 
 // 由 App 懒加载：奇门库和繁简转换只在打开奇门时下载。
-export default function QimenPage({ onHome }: { onHome: () => void }) {
+export default function QimenPage() {
   const [when, setWhen] = useState(() => toInput(new Date()));
   const [method, setMethod] = useState<Method>('拆補');
   const [question, setQuestion] = useState<Q>('general');
@@ -49,7 +48,6 @@ export default function QimenPage({ onHome }: { onHome: () => void }) {
 
   return (
     <div className="page">
-      <PageBar crumbs={[{ label: '首页', onClick: onHome }]} status={null} />
       <h1 className="tool-title">奇门</h1>
 
       <div className="qm-controls">

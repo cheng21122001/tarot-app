@@ -8,6 +8,7 @@ import { useSwipeBack } from './lib/useSwipeBack';
 import { ClientPage } from './pages/ClientPage';
 import { HomePage } from './pages/HomePage';
 import { Login } from './pages/Login';
+import { SettingsPage } from './pages/SettingsPage';
 import { TarotPage } from './pages/TarotPage';
 
 const QimenPage = lazy(() => import('./pages/QimenPage'));
@@ -26,31 +27,43 @@ export default function App() {
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('local')) return <Shell userId="local-dev" />;
   if (session === undefined) return null;
   if (!session) return <Login />;
-  return <Shell userId={session.user.id} />;
+  return <Shell userId={session.user.id} email={session.user.email} />;
 }
 
-function Shell({ userId }: { userId: string }) {
+type Tab = 'clients' | 'tarot' | 'qimen' | 'settings';
+const TABS: { id: Tab; label: string; hash: string }[] = [
+  { id: 'clients', label: '命主', hash: '#/' },
+  { id: 'tarot', label: '塔罗', hash: '#/tarot' },
+  { id: 'qimen', label: '奇门', hash: '#/qimen' },
+  { id: 'settings', label: '设置', hash: '#/settings' },
+];
+
+function Shell({ userId, email }: { userId: string; email?: string }) {
   const { clients, readings, loaded, synced, saveDoc, deleteDocs } = useDocs(userId);
   const [hash, go] = useHashRoute();
   const drafts = useRef(new Map<string, Client>());
   const route = hash.match(/^#\/c\/([0-9a-f-]+)$/);
-  // 返回上一页；直接打开深层链接没有上一页时回首页。
+  const tab: Tab = TABS.find((t) => t.hash === hash && t.id !== 'clients')?.id ?? 'clients';
+  // 塔罗、奇门打开过就一直挂着（切走时隐藏），切回来抽的牌、选的时间都还在。
+  const [visited, setVisited] = useState<Set<Tab>>(() => new Set([tab]));
+  useEffect(() => setVisited((v) => (v.has(tab) ? v : new Set([...v, tab]))), [tab]);
+
+  // 命主页可以右滑或点左上角返回列表；直接打开深层链接没有上一页时回列表。
   const back = useCallback(() => {
     if (window.history.length > 1) window.history.back();
     else go('#/');
   }, [go]);
-  const tool = hash === '#/tarot' ? 'tarot' : hash === '#/qimen' ? 'qimen' : null;
-  useSwipeBack(Boolean(route) || Boolean(tool), back);
+  useSwipeBack(Boolean(route), back);
 
-  // 换页时：首页回到离开时的位置，命主页从顶部开始。
+  // 换页时：命主列表回到离开时的位置，其他页从顶部开始。
   const scrollMemory = useRef(new Map<string, number>());
   const lastHash = useRef(hash);
   useLayoutEffect(() => {
     if (lastHash.current === hash) return;
     scrollMemory.current.set(lastHash.current, window.scrollY);
     lastHash.current = hash;
-    window.scrollTo(0, route || tool ? 0 : (scrollMemory.current.get(hash) ?? 0));
-  }, [hash, route, tool]);
+    window.scrollTo(0, scrollMemory.current.get(hash) ?? 0);
+  }, [hash]);
 
   const createClient = () => {
     const c = newClient();
@@ -58,19 +71,11 @@ function Shell({ userId }: { userId: string }) {
     go(`#/c/${c.id}`);
   };
 
-  let page = null;
-  if (tool === 'tarot') {
-    page = <TarotPage onHome={() => go('#/')} />;
-  } else if (tool === 'qimen') {
-    page = (
-      <Suspense fallback={<p className="empty">载入奇门…</p>}>
-        <QimenPage onHome={() => go('#/')} />
-      </Suspense>
-    );
-  } else if (route) {
+  let clientsPage = null;
+  if (route) {
     const c = clients.find((x) => x.id === route[1]) ?? drafts.current.get(route[1]);
     if (c) {
-      page = (
+      clientsPage = (
         <ClientPage
           key={c.id}
           initial={c}
@@ -85,21 +90,52 @@ function Shell({ userId }: { userId: string }) {
         />
       );
     } else if (loaded) {
-      page = (
+      clientsPage = (
         <div className="page">
           <p className="empty">找不到这位命主</p>
-          <button type="button" className="link" onClick={() => go('#/')}>返回首页</button>
+          <button type="button" className="link" onClick={() => go('#/')}>返回命主列表</button>
         </div>
       );
     }
   } else {
-    page = <HomePage clients={clients} onOpenClient={(id) => go(`#/c/${id}`)} onNewClient={createClient} onOpenTool={(t) => go(`#/${t}`)} onSignOut={() => void supabase.auth.signOut()} />;
+    clientsPage = <HomePage clients={clients} onOpenClient={(id) => go(`#/c/${id}`)} onNewClient={createClient} />;
   }
 
   return (
     <>
       {!synced && <div className="sync-badge">未同步</div>}
-      {page}
+      {tab === 'clients' && clientsPage}
+      {visited.has('tarot') && (
+        <div hidden={tab !== 'tarot'}>
+          <TarotPage />
+        </div>
+      )}
+      {visited.has('qimen') && (
+        <div hidden={tab !== 'qimen'}>
+          <Suspense fallback={<p className="empty">载入奇门…</p>}>
+            <QimenPage />
+          </Suspense>
+        </div>
+      )}
+      {tab === 'settings' && <SettingsPage email={email} onSignOut={() => void supabase.auth.signOut()} />}
+
+      <nav className="tab-bar" aria-label="主导航">
+        {TABS.map((t) => (
+          <button type="button" key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.hash)}>
+            <TabIcon id={t.id} />
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
     </>
   );
+}
+
+// 底部导航的小图标：线条画，和字一起用 currentColor。
+function TabIcon({ id }: { id: Tab }) {
+  const common = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+  if (id === 'clients') return <svg {...common}><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" /></svg>;
+  if (id === 'tarot') return <svg {...common}><rect x="6" y="3.5" width="12" height="17" rx="1.8" /><path d="M12 8.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" /></svg>;
+  if (id === 'qimen') return <svg {...common}><rect x="4" y="4" width="16" height="16" rx="1.5" /><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" /></svg>;
+  return <svg {...common}><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6" /></svg>;
 }

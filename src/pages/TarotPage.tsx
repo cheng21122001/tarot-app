@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { cardImageUrl, getCard, GROUP_LABELS, searchCards } from '../cards/deck';
 import { HintCard } from '../components/HintCard';
-import { PageBar } from '../components/PageBar';
 import { RelationList } from '../components/RelationList';
 import { withRelated, type Hint } from '../hints/resolve';
 import { COURT_INFO, MEANINGS, NUMBER_INFO, SUIT_INFO } from '../tarot/meanings';
@@ -26,7 +25,7 @@ function load(): State {
   return { spreadId: 'three', draws: [null, null, null] };
 }
 
-export function TarotPage({ onHome }: { onHome: () => void }) {
+export function TarotPage() {
   const [state, setState] = useState<State>(load);
   const [picking, setPicking] = useState<number | null>(null);
   const [hint, setHint] = useState<Hint | null>(null);
@@ -62,7 +61,6 @@ export function TarotPage({ onHome }: { onHome: () => void }) {
 
   return (
     <div className="page">
-      <PageBar crumbs={[{ label: '首页', onClick: onHome }]} status={null} />
       <h1 className="tool-title">塔罗</h1>
 
       <div className="seg spread-tabs" data-hscroll>
