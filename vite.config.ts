@@ -25,6 +25,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
         maximumFileSizeToCacheInBytes: 3_000_000,
+        // 牌图 78 张约 6MB，不预缓存；看过的牌存起来，离线也能看。
+        runtimeCaching: [{ urlPattern: /\/cards\/.*\.webp$/, handler: 'CacheFirst', options: { cacheName: 'tarot-cards', expiration: { maxEntries: 100 } } }],
       },
     }),
   ],

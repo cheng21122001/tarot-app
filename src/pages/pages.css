@@ -119,3 +119,10 @@
 
 /* 首页命主按首字母分组 */
 .letter-group h2.letter { position: sticky; top: 64px; z-index: 4; background: var(--paper); font-size: 13px; font-weight: 600; letter-spacing: .08em; color: var(--ink-3); margin: 14px 0 0; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+
+/* 首页工具入口 */
+.home-entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.entry { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; }
+.entry strong { font-family: var(--kai); font-weight: 400; font-size: 21px; }
+.entry span { font-size: 13px; color: var(--ink-2); }
+.tool-title { margin: 4px 0 14px; }

@@ -8,6 +8,7 @@ import { useSwipeBack } from './lib/useSwipeBack';
 import { ClientPage } from './pages/ClientPage';
 import { HomePage } from './pages/HomePage';
 import { Login } from './pages/Login';
+import { TarotPage } from './pages/TarotPage';
 import './pages/pages.css';
 
 export default function App() {
@@ -36,7 +37,8 @@ function Shell({ userId }: { userId: string }) {
     if (window.history.length > 1) window.history.back();
     else go('#/');
   }, [go]);
-  useSwipeBack(Boolean(route), back);
+  const tool = hash === '#/tarot' ? 'tarot' : null;
+  useSwipeBack(Boolean(route) || Boolean(tool), back);
 
   // 换页时：首页回到离开时的位置，命主页从顶部开始。
   const scrollMemory = useRef(new Map<string, number>());
@@ -45,8 +47,8 @@ function Shell({ userId }: { userId: string }) {
     if (lastHash.current === hash) return;
     scrollMemory.current.set(lastHash.current, window.scrollY);
     lastHash.current = hash;
-    window.scrollTo(0, route ? 0 : (scrollMemory.current.get(hash) ?? 0));
-  }, [hash, route]);
+    window.scrollTo(0, route || tool ? 0 : (scrollMemory.current.get(hash) ?? 0));
+  }, [hash, route, tool]);
 
   const createClient = () => {
     const c = newClient();
@@ -55,7 +57,9 @@ function Shell({ userId }: { userId: string }) {
   };
 
   let page = null;
-  if (route) {
+  if (tool === 'tarot') {
+    page = <TarotPage onHome={() => go('#/')} />;
+  } else if (route) {
     const c = clients.find((x) => x.id === route[1]) ?? drafts.current.get(route[1]);
     if (c) {
       page = (
@@ -81,7 +85,7 @@ function Shell({ userId }: { userId: string }) {
       );
     }
   } else {
-    page = <HomePage clients={clients} onOpenClient={(id) => go(`#/c/${id}`)} onNewClient={createClient} onSignOut={() => void supabase.auth.signOut()} />;
+    page = <HomePage clients={clients} onOpenClient={(id) => go(`#/c/${id}`)} onNewClient={createClient} onOpenTool={(t) => go(`#/${t}`)} onSignOut={() => void supabase.auth.signOut()} />;
   }
 
   return (

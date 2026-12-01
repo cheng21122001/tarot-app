@@ -8,6 +8,7 @@ export function HomePage(props: {
   clients: Client[];
   onOpenClient: (id: string) => void;
   onNewClient: () => void;
+  onOpenTool: (t: 'tarot') => void;
   onSignOut: () => void;
 }) {
   const { clients } = props;
@@ -34,6 +35,13 @@ export function HomePage(props: {
           ))}
         </div>
       </header>
+
+      <nav className="home-entries" aria-label="工具">
+        <button type="button" className="entry" onClick={() => props.onOpenTool('tarot')}>
+          <strong>塔罗</strong>
+          <span>选牌阵，录入抽到的牌</span>
+        </button>
+      </nav>
 
       <div className="home-tools">
         <input type="search" placeholder={`搜称呼或备注${clients.length ? `（共 ${clients.length} 位）` : ''}`} value={query} onChange={(e) => setQuery(e.target.value)} />
