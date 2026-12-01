@@ -6,6 +6,7 @@ import { HintCard } from '../components/HintCard';
 import { PageBar } from '../components/PageBar';
 import { VedicView } from '../components/VedicView';
 import { isClientBlank, type Client } from '../domain/types';
+import { monthRelations } from '../bazi/months';
 import { baziRelations } from '../bazi/relations';
 import { vedicRelations } from '../vedic/relations';
 import { RelationList } from '../components/RelationList';
@@ -62,7 +63,11 @@ export function ClientPage(props: {
   // 八字、吠陀盘上可点的字带 data-hint，点到就查解释。
   const onChartClick = (e: React.MouseEvent) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-hint]');
-    const h = el?.dataset.hint ? withRelated(lookup(el.dataset.hint), view === 'bazi' ? baziRels : view === 'vedic' ? vedicRels : []) : null;
+    const spec = el?.dataset.hint;
+    // 流月的牵连按这个月现算，不在全盘要点里。
+    const yue = spec?.startsWith('bz-yue|') && chart ? chart.liuYue.find((m) => m.ganZhi === spec.split('|')[1]) : undefined;
+    const rels = yue && chart ? monthRelations(chart, yue) : view === 'bazi' ? baziRels : view === 'vedic' ? vedicRels : [];
+    const h = spec ? withRelated(lookup(spec), rels) : null;
     if (h) setHint(h);
   };
   // 出生信息已经能排盘的默认收起表单，新建或信息不全时展开。

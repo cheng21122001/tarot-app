@@ -1,4 +1,5 @@
 import { WU_XING_ORDER, type BaziChart } from '../bazi/chart';
+import { monthTags } from '../bazi/months';
 import { Gz } from './Gz';
 import './chart.css';
 
@@ -76,13 +77,17 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
             {c.year} 年流年 <Gz text={c.liuNian.ganZhi} className="ln" /> <small>{c.liuNian.shiShen}</small>
           </h3>
           <div className="liuyue">
-            {c.liuYue.map((m) => (
-              <div key={m.ganZhi + m.start}>
-                <Gz text={m.ganZhi} className="g" />
-                <small>{m.jie} {m.start}</small>
-                <small>{m.shiShen}</small>
-              </div>
-            ))}
+            {c.liuYue.map((m) => {
+              const tags = monthTags(c, m);
+              return (
+                <div key={m.ganZhi + m.start} className={tags.length ? 'marked' : ''} data-hint={`bz-yue|${m.ganZhi}|${m.shiShen}|${m.jie}`}>
+                  <Gz text={m.ganZhi} className="g" />
+                  <small>{m.jie} {m.start}</small>
+                  <small>{m.shiShen}</small>
+                  {tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
+                </div>
+              );
+            })}
           </div>
         </>
       )}

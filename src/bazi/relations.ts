@@ -39,6 +39,11 @@ const PILLAR_ROLE: Record<string, string> = { 年柱: '年柱（祖上、早年�
 const role = (s: Slot) => PILLAR_ROLE[s.label] ?? s.label;
 const name = (s: Slot, kind: 'gan' | 'zhi') => `${s.label.replace('柱', '')}${kind === 'gan' ? '干' : '支'}${s.ch}`;
 
+const xingSets: [string[], string, string][] = [
+  [['寅', '巳', '申'], '寅巳申三刑', '无恩之刑：主恩将仇报、好心没好报，也主官非和意外，宜谨慎行事。'],
+  [['丑', '戌', '未'], '丑戌未三刑', '恃势之刑：主仗势、固执和与人硬碰，亲人之间也易生嫌隙。'],
+];
+
 export function baziRelations(c: BaziChart): Relation[] {
   const out: Relation[] = [];
   const gans: Slot[] = c.pillars.map((p, i) => ({ key: `bz:${p.label}:gan`, label: p.label, ch: p.gan, idx: i }));
@@ -126,10 +131,6 @@ export function baziRelations(c: BaziChart): Relation[] {
   }
 
   // 三刑（三字齐全才成，两字论半刑）
-  const xingSets: [string[], string, string][] = [
-    [['寅', '巳', '申'], '寅巳申三刑', '无恩之刑：主恩将仇报、好心没好报，也主官非和意外，宜谨慎行事。'],
-    [['丑', '戌', '未'], '丑戌未三刑', '恃势之刑：主仗势、固执和与人硬碰，亲人之间也易生嫌隙。'],
-  ];
   for (const [set, title, body] of xingSets) {
     const hit = zhis.filter((z) => set.includes(z.ch));
     const kinds = new Set(hit.map((z) => z.ch));
@@ -196,36 +197,51 @@ export function baziRelations(c: BaziChart): Relation[] {
   const moves: { label: string; key: string; gz: string; ss: string }[] = [];
   if (c.currentDaYun) moves.push({ label: '大运', key: 'bz:大运', gz: c.currentDaYun.ganZhi, ss: c.currentDaYun.shiShen });
   moves.push({ label: `${c.year}流年`, key: 'bz:流年', gz: c.liuNian.ganZhi, ss: c.liuNian.shiShen });
-  for (const m of moves) {
-    const [g, z] = [...m.gz];
-    for (const s of gans) {
-      const he = pair(g, s.ch, GAN_HE);
-      if (he) out.push({ title: `${m.label}${g}合${name(s, 'gan')}`, text: `${m.label}${m.gz}的天干${g}（${m.ss}）合住${name(s, 'gan')}，${s.label === '日柱' ? '日主被合，这段时间心思容易被人或事牵住。' : `${role(s)}相关的人事在这段时间被牵动。`}`, weight: s.label === '日柱' ? 7 : 5, keys: [m.key, s.key] });
-      if (pair(g, s.ch, GAN_CHONG)) out.push({ title: `${m.label}${g}冲${name(s, 'gan')}`, text: `${m.label}${m.gz}的天干${g}冲${name(s, 'gan')}，${role(s)}相关的想法和事务有冲突、变动。`, weight: 5, keys: [m.key, s.key] });
-    }
-    for (const s of zhis) {
-      if (pair(z, s.ch, CHONG)) out.push({ title: `${m.label}${z}冲${name(s, 'zhi')}`, text: `${m.label}${m.gz}的地支${z}冲${name(s, 'zhi')}。${s.label === '日柱' ? '冲日支（配偶宫），感情、居所多变动。' : s.label === '月柱' ? '冲月令，工作环境和根基有变动。' : `${role(s)}相关的人事有变动。`}${kong.includes(s.ch) ? '这一支原在空亡，被冲填实，原本落空的事会显现。' : ''}`, weight: s.label === '日柱' || s.label === '月柱' ? 8 : 6, keys: [m.key, s.key] });
-      const he = pair(z, s.ch, ZHI_HE);
-      if (he) out.push({ title: `${m.label}${z}合${name(s, 'zhi')}`, text: `${m.label}${m.gz}的地支${z}合${name(s, 'zhi')}，${s.label === '日柱' ? '合到配偶宫，感情上有新的牵绊或进展。' : `${role(s)}相关的人事有合作、牵绊。`}`, weight: s.label === '日柱' ? 6 : 4, keys: [m.key, s.key] });
-    }
-    // 伏吟（干支与原局某柱完全相同）、反吟（天克地冲）、自刑
-    for (let i = 0; i < c.pillars.length; i++) {
-      const p = c.pillars[i];
-      if (p.gan + p.zhi === m.gz) out.push({ title: `${m.label}伏吟${p.label}`, text: `${m.label}${m.gz}和${p.label}一模一样，叫伏吟。主同样的事重复出现、停滞、心里烦闷，${role(gans[i])}相关的事在这段时间被反复提起。`, weight: p.label === '日柱' ? 8 : 6, keys: [m.key, gans[i].key, zhis[i].key] });
-      if (pair(g, p.gan, GAN_CHONG) && pair(z, p.zhi, CHONG)) out.push({ title: `${m.label}反吟${p.label}`, text: `${m.label}${m.gz}和${p.label}${p.gan}${p.zhi}天干相冲、地支也相冲，叫反吟（天克地冲）。主大的变动、搬迁、关系分合，${role(gans[i])}相关的事动荡较大。`, weight: p.label === '日柱' || p.label === '月柱' ? 9 : 7, keys: [m.key, gans[i].key, zhis[i].key] });
-      if (z === p.zhi && SELF_XING.includes(z) && p.gan + p.zhi !== m.gz) out.push({ title: `${m.label}${z}${z}自刑`, text: `${m.label}的地支${z}和${name(zhis[i], 'zhi')}相同，${z}属自刑，这段时间容易自寻烦恼、和自己较劲。`, weight: 4, keys: [m.key, zhis[i].key] });
-    }
-    // 大运流年补齐三刑
-    for (const [set, title, body] of xingSets) {
-      const have = new Set(zhis.map((s) => s.ch).filter((ch) => set.includes(ch)));
-      if (have.size === 2 && set.includes(z) && !have.has(z)) out.push({ title: `${m.label}补成${title}`, text: `原局有${[...have].join('')}，${m.label}${m.gz}带来${z}，${title}在这段时间成形。${body}`, weight: 7, keys: [m.key, ...zhis.filter((s) => have.has(s.ch)).map((s) => s.key)] });
-    }
-    // 大运流年补齐三合三会
-    for (const [x, w, mu, wx] of SAN_HE) {
-      const have = new Set(zhis.map((s) => s.ch).filter((ch) => ch === x || ch === w || ch === mu));
-      if (have.size === 2 && [x, w, mu].includes(z) && !have.has(z)) out.push({ title: `${m.label}补成${x}${w}${mu}${wx}局`, text: `原局有${[...have].join('')}，${m.label}${m.gz}带来${z}，三合${wx}局在这段时间成形，${wx}的力量大增。`, weight: 7, keys: [m.key, ...zhis.filter((s) => have.has(s.ch)).map((s) => s.key)] });
-    }
-  }
+  for (const m of moves) out.push(...periodRelations(c, m));
 
+  return out.sort((a, b) => b.weight - a.weight);
+}
+
+export interface Period2 {
+  label: string; // 如「大运」「2026流年」「3月（惊蛰）」
+  key: string;
+  gz: string;
+  ss: string;
+}
+
+// 某段运（大运、流年、流月）的干支引动原局：合冲、伏吟反吟、自刑、补成三刑三合。
+export function periodRelations(c: BaziChart, m: Period2): Relation[] {
+  const out: Relation[] = [];
+  const gans: Slot[] = c.pillars.map((p, i) => ({ key: `bz:${p.label}:gan`, label: p.label, ch: p.gan, idx: i }));
+  const zhis: Slot[] = c.pillars.map((p, i) => ({ key: `bz:${p.label}:zhi`, label: p.label, ch: p.zhi, idx: i }));
+  const kong = [...c.kongWang];
+  const [g, z] = [...m.gz];
+  for (const s of gans) {
+    const he = pair(g, s.ch, GAN_HE);
+    if (he) out.push({ title: `${m.label}${g}合${name(s, 'gan')}`, text: `${m.label}${m.gz}的天干${g}（${m.ss}）合住${name(s, 'gan')}，${s.label === '日柱' ? '日主被合，这段时间心思容易被人或事牵住。' : `${role(s)}相关的人事在这段时间被牵动。`}`, weight: s.label === '日柱' ? 7 : 5, keys: [m.key, s.key] });
+    if (pair(g, s.ch, GAN_CHONG)) out.push({ title: `${m.label}${g}冲${name(s, 'gan')}`, text: `${m.label}${m.gz}的天干${g}冲${name(s, 'gan')}，${role(s)}相关的想法和事务有冲突、变动。`, weight: 5, keys: [m.key, s.key] });
+  }
+  for (const s of zhis) {
+    if (pair(z, s.ch, CHONG)) out.push({ title: `${m.label}${z}冲${name(s, 'zhi')}`, text: `${m.label}${m.gz}的地支${z}冲${name(s, 'zhi')}。${s.label === '日柱' ? '冲日支（配偶宫），感情、居所多变动。' : s.label === '月柱' ? '冲月令，工作环境和根基有变动。' : `${role(s)}相关的人事有变动。`}${kong.includes(s.ch) ? '这一支原在空亡，被冲填实，原本落空的事会显现。' : ''}`, weight: s.label === '日柱' || s.label === '月柱' ? 8 : 6, keys: [m.key, s.key] });
+    const he = pair(z, s.ch, ZHI_HE);
+    if (he) out.push({ title: `${m.label}${z}合${name(s, 'zhi')}`, text: `${m.label}${m.gz}的地支${z}合${name(s, 'zhi')}，${s.label === '日柱' ? '合到配偶宫，感情上有新的牵绊或进展。' : `${role(s)}相关的人事有合作、牵绊。`}`, weight: s.label === '日柱' ? 6 : 4, keys: [m.key, s.key] });
+  }
+  // 伏吟（干支与原局某柱完全相同）、反吟（天克地冲）、自刑
+  for (let i = 0; i < c.pillars.length; i++) {
+    const p = c.pillars[i];
+    if (p.gan + p.zhi === m.gz) out.push({ title: `${m.label}伏吟${p.label}`, text: `${m.label}${m.gz}和${p.label}一模一样，叫伏吟。主同样的事重复出现、停滞、心里烦闷，${role(gans[i])}相关的事在这段时间被反复提起。`, weight: p.label === '日柱' ? 8 : 6, keys: [m.key, gans[i].key, zhis[i].key] });
+    if (pair(g, p.gan, GAN_CHONG) && pair(z, p.zhi, CHONG)) out.push({ title: `${m.label}反吟${p.label}`, text: `${m.label}${m.gz}和${p.label}${p.gan}${p.zhi}天干相冲、地支也相冲，叫反吟（天克地冲）。主大的变动、搬迁、关系分合，${role(gans[i])}相关的事动荡较大。`, weight: p.label === '日柱' || p.label === '月柱' ? 9 : 7, keys: [m.key, gans[i].key, zhis[i].key] });
+    if (z === p.zhi && SELF_XING.includes(z) && p.gan + p.zhi !== m.gz) out.push({ title: `${m.label}${z}${z}自刑`, text: `${m.label}的地支${z}和${name(zhis[i], 'zhi')}相同，${z}属自刑，这段时间容易自寻烦恼、和自己较劲。`, weight: 4, keys: [m.key, zhis[i].key] });
+  }
+  // 大运流年补齐三刑
+  for (const [set, title, body] of xingSets) {
+    const have = new Set(zhis.map((s) => s.ch).filter((ch) => set.includes(ch)));
+    if (have.size === 2 && set.includes(z) && !have.has(z)) out.push({ title: `${m.label}补成${title}`, text: `原局有${[...have].join('')}，${m.label}${m.gz}带来${z}，${title}在这段时间成形。${body}`, weight: 7, keys: [m.key, ...zhis.filter((s) => have.has(s.ch)).map((s) => s.key)] });
+  }
+  // 大运流年补齐三合三会
+  for (const [x, w, mu, wx] of SAN_HE) {
+    const have = new Set(zhis.map((s) => s.ch).filter((ch) => ch === x || ch === w || ch === mu));
+    if (have.size === 2 && [x, w, mu].includes(z) && !have.has(z)) out.push({ title: `${m.label}补成${x}${w}${mu}${wx}局`, text: `原局有${[...have].join('')}，${m.label}${m.gz}带来${z}，三合${wx}局在这段时间成形，${wx}的力量大增。`, weight: 7, keys: [m.key, ...zhis.filter((s) => have.has(s.ch)).map((s) => s.key)] });
+  }
   return out.sort((a, b) => b.weight - a.weight);
 }
