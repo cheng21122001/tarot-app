@@ -1,5 +1,6 @@
 import type { BaziChart } from './chart';
 import { riZhuStrength } from './strength';
+import { tiaoHou } from './tiaohou';
 
 // 八字盘里字与字之间的关系：干合、干冲、支合、三合、三会、冲、刑、害、破、暗合、通根透干、空亡，以及当前大运和今年流年对原局的引动。
 // 规则按子平法通行说法；流派分歧处取最常见的一种，在说明里写明。
@@ -177,6 +178,8 @@ export function baziRelations(c: BaziChart): Relation[] {
   }
   const st = riZhuStrength(c);
   out.push({ title: `日主${st.level}，用${st.yong.wx}，喜${st.xi.map((x) => x.wx).join('')}忌${st.ji.map((x) => x.wx).join('')}`, text: st.text, weight: 10, keys: ['bz:日柱:gan'] });
+  const th = tiaoHou(c);
+  out.push({ title: `调候：取${th.gans.join('')}，${th.found.some((f) => f.gan === th.gans[0] && f.tou) ? '首选透出' : th.found.length ? '有但不全' : '盘中不见'}`, text: th.text, weight: 8, keys: ['bz:日柱:gan', 'bz:月柱:zhi'] });
   const ge = geJu(c);
   out.push({ title: `取格：${ge.verdict}`, text: ge.text, weight: 8, keys: ge.keys });
 

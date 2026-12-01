@@ -40,7 +40,8 @@ describe('qimenRelations', () => {
   it('每种问事都能找到用神，用神排最前', () => {
     for (const q of Object.keys(QUESTIONS) as (keyof typeof QUESTIONS)[]) {
       const r = qimenRelations(c, q);
-      expect(r[0].title.startsWith('用神'), q).toBe(true);
+      const first = r.find((x) => x.title !== '先说一句')!;
+      expect(first.title.startsWith('用神'), q).toBe(true);
     }
   });
   it('日干时干生克', () => {
@@ -50,5 +51,17 @@ describe('qimenRelations', () => {
     const r = qimenRelations(c, 'money').find((x) => x.title.startsWith('门迫'))!;
     expect(r.text).toContain('吉门被迫');
     expect(r.text).not.toContain('宫迫者');
+  });
+});
+
+describe('奇门用神细节', () => {
+  it('感情按对方性别取庚或乙，同性取六合加时干', () => {
+    expect(qimenRelations(c, 'love', 'male').some((r) => /用神 .*庚/.test(r.title))).toBe(true);
+    expect(qimenRelations(c, 'love', 'female').some((r) => /用神 .*乙/.test(r.title))).toBe(true);
+    expect(qimenRelations(c, 'love', 'same').some((r) => /用神 .*(时干|六合)/.test(r.title))).toBe(true);
+  });
+  it('问病第一条是就医提醒，官司含天心', () => {
+    expect(qimenRelations(c, 'health')[0].title).toBe('先说一句');
+    expect(qimenRelations(c, 'lawsuit').some((r) => r.title.includes('天心'))).toBe(true);
   });
 });

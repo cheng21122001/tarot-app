@@ -1,5 +1,6 @@
 import { WU_XING_ORDER, type BaziChart } from '../bazi/chart';
 import { monthTags } from '../bazi/months';
+import { shenSha } from '../bazi/shensha';
 import { riZhuStrength, xiJiOf } from '../bazi/strength';
 import { Gz } from './Gz';
 import './chart.css';
@@ -63,6 +64,23 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
         {c.mingGong && <div data-hint="bz-fact|命宫"><dt>命宫</dt><dd><Gz text={c.mingGong} /></dd></div>}
         <div data-hint="bz-fact|起运"><dt>起运</dt><dd>{c.startYun.replace('起运', '')}</dd></div>
       </dl>
+
+      {(() => {
+        const ss = shenSha(c);
+        return ss.length ? (
+          <>
+            <h3 className="chart-h">神煞 <small>旁证，点开看</small></h3>
+            <div className="shensha">
+              {ss.map((x) => (
+                <span key={x.name} className={`sha ${x.luck === '吉' ? 'good' : x.luck === '凶' ? 'bad' : ''}`} data-hint={`bz-sha|${x.name}|${x.where.join('、')}`}>
+                  {x.name}
+                  <small>{x.where.map((w) => w.slice(0, 1)).join('')}</small>
+                </span>
+              ))}
+            </div>
+          </>
+        ) : null;
+      })()}
 
       <h3 className="chart-h">大运</h3>
       <div className="dayun" data-hscroll>

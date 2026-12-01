@@ -37,12 +37,20 @@ export function palaceSummary(c: QimenChart, p: QPalace): string {
   return `${gong(p.name)}：${parts.join('，')}${flags.length ? `，${flags.join('，')}` : ''}。`;
 }
 
-export function qimenRelations(c: QimenChart, question: keyof typeof QUESTIONS): Relation[] {
+export type Target = 'male' | 'female' | 'same';
+
+export function qimenRelations(c: QimenChart, question: keyof typeof QUESTIONS, target: Target = 'male'): Relation[] {
   const out: Relation[] = [];
 
   // 用神：同一宫的合并成一条
   const groups = new Map<QPalace, { name: string; why: string }[]>();
-  for (const it of QUESTIONS[question].items) {
+  const items = [...QUESTIONS[question].items];
+  if (question === 'love') {
+    if (target === 'female') items.unshift({ name: '乙', why: '问女方以乙为用' });
+    else if (target === 'male') items.unshift({ name: '庚', why: '问男方以庚为用' });
+    else items.push({ name: '时干', why: '同性关系以六合为主，时干看对方' });
+  }
+  for (const it of items) {
     const p = find(c, it.name);
     if (p) groups.set(p, [...(groups.get(p) ?? []), it]);
   }
@@ -55,6 +63,8 @@ export function qimenRelations(c: QimenChart, question: keyof typeof QUESTIONS):
       keys: [pk(p.name)],
     });
   }
+
+  if (question === 'health') out.push({ title: '先说一句', text: '奇门只看趋势和时机，不能代替就医和检查。身体不适请先看医生。', weight: 11, keys: [] });
 
   // 日干与时干：自己与所问之事
   const me = find(c, '日干');

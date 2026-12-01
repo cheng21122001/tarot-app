@@ -47,3 +47,9 @@
 .xj.xi { color: var(--wood); border: 1px solid currentColor; }
 .xj.ji { color: var(--on-cinnabar); background: var(--cinnabar); }
 .chart-h .xj { margin: 0 0 0 4px; vertical-align: 2px; }
+/* 神煞 */
+.shensha { display: flex; flex-wrap: wrap; gap: 6px; }
+.sha { display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--kai); font-size: 16px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--rule); background: var(--sheet); cursor: pointer; }
+.sha small { font-family: var(--sans); font-size: 10px; color: var(--ink-3); }
+.sha.good { border-color: color-mix(in srgb, var(--wood) 45%, var(--rule)); }
+.sha.bad { border-color: color-mix(in srgb, var(--cinnabar) 45%, var(--rule)); }

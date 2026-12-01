@@ -1,4 +1,5 @@
 import type { Relation } from '../bazi/relations';
+import { SHENSHA_NOTE, shenShaText } from '../bazi/shensha';
 import { DI_SHI, FACTS, GAN, PILLAR, SHI_SHEN, WU_XING, ZHI } from './bazi';
 import { HOUSES, PLANETS, PLANET_SHORT, SIGNS, TERMS } from './vedic';
 import { ADJ, BRIGHTNESS, GROUPS, horoStar, MAJOR, MINOR, MUTAGEN, PALACES, SCOPES } from './ziwei';
@@ -44,6 +45,10 @@ export function lookup(spec: string): Hint | null {
       return FACTS[term] ? { title: term, lines: [FACTS[term]], keys: term === '日主' ? ['bz:日柱:gan'] : [] } : PILLAR[term] ? { title: term, lines: [PILLAR[term]] } : null;
     case 'bz-wx':
       return WU_XING[term] ? { title: `五行 · ${term}`, lines: [WU_XING[term]] } : null;
+    case 'bz-sha': {
+      const t = shenShaText(term);
+      return t ? { title: term, lines: [t, `见于${at}。`, SHENSHA_NOTE] } : null;
+    }
     case 'bz-yue':
       // bz-yue|干支|十神|节气
       return SHI_SHEN[at] ? { title: `${flag}起 · ${term}`, lines: [`这个月的天干对日主是${at}：${SHI_SHEN[at]}`], keys: [`bz:流月:${term}`] } : null;

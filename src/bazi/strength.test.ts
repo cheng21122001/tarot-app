@@ -11,7 +11,8 @@ describe('身强弱与喜忌', () => {
     expect(s.deLing).toBe(false);
     expect(s.xi.map((x) => x.wx)).toEqual(['木', '火']);
     expect(s.ji.map((x) => x.wx)).toEqual(['土', '金', '水']);
-    expect(s.tiaoHou).toContain('水调候');
+    expect(s.tiaoHou).toContain('丙生未月调候取壬、庚');
+    expect(s.tiaoHou).toContain('以调候为先');
   });
   it('只给强或弱，不给中和', () => {
     for (let d = 1; d <= 28; d++) {

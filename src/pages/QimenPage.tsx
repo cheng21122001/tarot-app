@@ -4,7 +4,7 @@ import { RelationList } from '../components/RelationList';
 import { withRelated, type Hint } from '../hints/resolve';
 import { buildQimen, METHOD_LABELS, type Method, type QimenChart, type QPalace } from '../qimen/chart';
 import { DOORS, GODS, PALACE_INFO, QUESTIONS, STARS, STATES, STEMS } from '../qimen/meanings';
-import { palaceSummary, qimenRelations } from '../qimen/relations';
+import { palaceSummary, qimenRelations, type Target } from '../qimen/relations';
 import './qimen.css';
 
 type Q = keyof typeof QUESTIONS;
@@ -17,6 +17,7 @@ export default function QimenPage() {
   const [when, setWhen] = useState(() => toInput(new Date()));
   const [method, setMethod] = useState<Method>('拆補');
   const [question, setQuestion] = useState<Q>('general');
+  const [target, setTarget] = useState<Target>('male');
   const [hint, setHint] = useState<Hint | null>(null);
   const closeHint = useCallback(() => setHint(null), []);
 
@@ -29,7 +30,7 @@ export default function QimenPage() {
       return null;
     }
   }, [when, method]);
-  const rels = useMemo(() => (chart ? qimenRelations(chart, question) : []), [chart, question]);
+  const rels = useMemo(() => (chart ? qimenRelations(chart, question, target) : []), [chart, question, target]);
   const usePalaces = useMemo(() => new Set(rels.filter((r) => r.title.startsWith('用神')).flatMap((r) => r.keys.map((k) => k.split(':')[2]))), [rels]);
 
   const show = (kind: string, term: string, p: QPalace) => {
@@ -65,6 +66,13 @@ export default function QimenPage() {
             <button type="button" key={q} className={question === q ? 'on' : ''} onClick={() => { setQuestion(q); setHint(null); }}>{QUESTIONS[q].label}</button>
           ))}
         </div>
+        {question === 'love' && (
+          <div className="seg small">
+            {([['male', '问男方（庚）'], ['female', '问女方（乙）'], ['same', '同性（六合）']] as [Target, string][]).map(([t, l]) => (
+              <button type="button" key={t} className={target === t ? 'on' : ''} onClick={() => setTarget(t)}>{l}</button>
+            ))}
+          </div>
+        )}
       </div>
 
       {!chart ? (

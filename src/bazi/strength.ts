@@ -1,5 +1,6 @@
 import type { BaziChart } from './chart';
 import { GAN_HE, pair, WX } from './relations';
+import { tiaoHou as tiaoHouOf } from './tiaohou';
 
 // 日主身强身弱与喜忌：扶抑为主、调候为辅。
 // 计分：天干每字 1 分；地支按藏干本气 0.6、中气 0.3、余气 0.1 分摊，月支整体乘 3（月令最重），其余地支乘 1.5。
@@ -66,7 +67,10 @@ export function riZhuStrength(c: BaziChart): Strength {
 
   // 调候：夏月（巳午未）燥热喜水，冬月（亥子丑）寒冷喜火
   const z = month.zhi;
-  const tiaoHou = '巳午未'.includes(z) && me !== '水' ? `生在夏季${z}月，燥热，另需水调候` : '亥子丑'.includes(z) && me !== '火' ? `生在冬季${z}月，寒冷，另需火调候` : '';
+  const th = tiaoHouOf(c);
+  const extreme = '巳午未亥子丑'.includes(z);
+  const clash = th.gans.filter((g) => ji.some((x) => x.wx === WX[g]));
+  const tiaoHou = `${th.text}${clash.length ? `调候用的${clash.join('、')}正是扶抑的忌神，${extreme ? `${z}月寒暖燥湿偏重，以调候为先，${clash.join('、')}少量可用` : `${z}月不算极寒极热，以扶抑为先，${clash.join('、')}宜少`}。` : ''}`;
 
   const why = [
     deLing ? `得令（${z}月${monthWx}当令，${monthWx === me ? '同我' : '生我'}）` : `失令（${z}月${monthWx}当令，${monthWx === SHENG[me] ? '泄我' : monthWx === KE[me] ? '耗我' : '克我'}）`,
@@ -113,7 +117,7 @@ export function riZhuStrength(c: BaziChart): Strength {
   const yong = { wx: yongWx, role: yongRole, status, text: yongText };
 
   const fmt = (xs: { wx: string; role: string }[]) => xs.map((x) => `${x.wx}（${x.role}）`).join('、');
-  const text = `${day}${me}日主${level}：${why.join('，')}，帮扶约占${Math.round(ratio * 100)}%。${strong ? '身强宜克泄耗' : '身弱宜生扶'}，喜${fmt(xi)}，忌${fmt(ji)}。${tiaoHou ? `${tiaoHou}，水火调候和扶抑冲突时，以全局寒暖燥湿为先。` : ''}${yongText}`;
+  const text = `${day}${me}日主${level}：${why.join('，')}，帮扶约占${Math.round(ratio * 100)}%。${strong ? '身强宜克泄耗' : '身弱宜生扶'}，喜${fmt(xi)}，忌${fmt(ji)}。${tiaoHou}${yongText}`;
   return { level, ratio, deLing, roots, helpers, xi, ji, tiaoHou, yong, text };
 }
 

@@ -165,5 +165,44 @@ export function ziweiRelations(i: ZiweiInput): Relation[] {
   const huaLu = mingAround.flatMap(starsOf).find((s) => s.mutagen === '禄');
   if (luCun && huaLu) out.push({ title: '双禄会命', text: `禄存和${huaLu.name}化禄都在命宫三方四正，叫双禄，财源有两路、得财较顺。${starsOf(luCun).some((s) => s.mutagen === '禄') ? '两禄同宫，力量更集中。' : ''}`, weight: 7, keys: [pk(ming), sk('禄存'), sk(huaLu.name)] });
 
+  // 更多格局（参考 FANzR-arch/Numerologist_skills 的格局表，MIT）：按主星庙旺、吉星加会、煞忌破格判成格、接近还是被破。
+  const BRIGHT = ['庙', '旺', '得'];
+  const allIn = (ps: Palace[]) => ps.flatMap(starsOf);
+  const judge = (stars: string[], ps: Palace[]) => {
+    const list = allIn(ps);
+    const good = list.filter((s) => JI.includes(s.name) || (s.mutagen && s.mutagen !== '忌')).length;
+    const bad = list.filter((s) => SHA.includes(s.name) || s.mutagen === '忌').length;
+    const dim = stars.filter((n) => list.some((s) => s.name === n && s.brightness && !BRIGHT.includes(s.brightness)));
+    if (dim.length || bad > good + 1) return { tag: '被破', note: `${dim.length ? `${dim.join('、')}不在庙旺，` : ''}吉星${good}、煞忌${bad}，格局打折` };
+    if (good >= bad) return { tag: '成格', note: `主星有力，吉星${good}、煞忌${bad}，吉多于煞` };
+    return { tag: '接近', note: `吉星${good}、煞忌${bad}，有这个格的意味，但不纯` };
+  };
+  const push = (name: string, stars: string[], ps: Palace[], mean: string, weight = 7) => {
+    const j = judge(stars, ps);
+    out.push({ title: `${name}（${j.tag}）`, text: `${mean}${j.note}。`, weight: j.tag === '被破' ? weight - 1 : weight, keys: [pk(ming), ...stars.map(sk)] });
+  };
+  if (has(ming, '紫微') && has(ming, '七杀')) push('紫杀同宫', ['紫微', '七杀'], mingAround, '紫微七杀同在命宫，魄力大、敢担事，适合带队或开创；吉多成大器，煞重易走极端。');
+  if (has(ming, '武曲') && has(ming, '天府')) push('武府同宫', ['武曲', '天府'], mingAround, '武曲天府同在命宫，理财守成能力强，适合稳健积累。');
+  if (mingAround.some((p) => has(p, '太阳')) && mingAround.some((p) => has(p, '太阴'))) {
+    const [ri, yue] = [allIn(mingAround).find((x) => x.name === '太阳'), allIn(mingAround).find((x) => x.name === '太阴')];
+    if (ri && yue && BRIGHT.includes(ri.brightness ?? '') && BRIGHT.includes(yue.brightness ?? '')) push('日月并明', ['太阳', '太阴'], mingAround, '太阳太阴都在命宫三方四正且都明亮，阴阳协调，名望与生活质量兼顾。');
+  }
+  for (const p of mingAround) if (has(p, '太阳') && has(p, '巨门')) push('日照雷门', ['太阳', '巨门'], mingAround, `太阳巨门同在${pname(p)}，口才、表达、传播力强；太阳得势才算真照，遇化忌则是非也多。`);
+  if (['太阳', '天梁', '文昌'].every((n) => mingAround.some((p) => has(p, n))) && (mingAround.some((p) => has(p, '禄存')) || allIn(mingAround).some((x) => x.mutagen === '禄'))) push('阳梁昌禄', ['太阳', '天梁', '文昌'], mingAround, '太阳、天梁、文昌和禄在命宫三方四正会齐，利学术、考试、公职和名誉。', 8);
+  const mutsAround = allIn(mingAround).map((x) => String(x.mutagen ?? '')).filter(Boolean);
+  if (['禄', '权', '科'].every((m) => mutsAround.includes(m))) push('三奇加会', [], mingAround, '化禄、化权、化科都在命宫三方四正，资源、执行力和名声同时发力；仍要看是否见煞忌。', 8);
+  for (const p of [ming, at(idx(ming) + 8), at(idx(ming) + 6)]) {
+    const ji = starsOf(p).find((x) => x.mutagen === '忌' && (x.name === '巨门' || x.name === '天机'));
+    if (ji) out.push({ title: `巨机化忌（${pname(p)}）`, text: `${ji.name}化忌落${pname(p)}${p === at(idx(ming) + 6) ? '，冲命宫' : ''}，想法多、纠结重，口舌多、判断成本高；化忌也代表特别在意、容易卡住的地方。`, weight: 7, keys: [pk(p), sk(ji.name)] });
+  }
+  if (mingAround.some((p) => has(p, '廉贞') && has(p, '七杀'))) push('廉贞七杀', ['廉贞', '七杀'], mingAround, '廉贞七杀同宫会照命宫，人生起伏大，进取心与风险承受并存。');
+  for (const p of P) {
+    if (!has(p, '天相')) continue;
+    const [a, b] = [at(idx(p) - 1), at(idx(p) + 1)];
+    const xing = (q: Palace) => has(q, '擎羊');
+    const ji = (q: Palace) => starsOf(q).some((x) => x.mutagen === '忌');
+    if ((xing(a) && ji(b)) || (xing(b) && ji(a))) out.push({ title: `刑忌夹印（${pname(p)}）`, text: `天相在${pname(p)}，左右一边是擎羊（刑）、一边是化忌，成刑忌夹印，名声、事业和评价容易承压。`, weight: p === ming || p.name === '官禄' ? 8 : 5, keys: [pk(p), sk('天相')] });
+  }
+
   return out.sort((x, y) => y.weight - x.weight);
 }

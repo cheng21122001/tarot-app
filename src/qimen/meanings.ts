@@ -82,9 +82,9 @@ export const QUESTIONS: Record<string, UseGod> = {
   money: { label: '求财', items: [{ name: '生门', why: '生门主财利' }, { name: '戊', why: '戊为资本、本钱' }, { name: '日干', why: '自己' }] },
   career: { label: '事业', items: [{ name: '开门', why: '开门主工作、事业' }, { name: '值符', why: '值符主领导、上级' }, { name: '日干', why: '自己' }] },
   exam: { label: '考试学业', items: [{ name: '景门', why: '景门主考场、文书' }, { name: '丁', why: '丁奇主文书、成绩' }, { name: '天辅', why: '天辅主文化、学问' }, { name: '日干', why: '考生' }] },
-  love: { label: '感情婚姻', items: [{ name: '乙', why: '乙为女方' }, { name: '庚', why: '庚为男方' }, { name: '六合', why: '六合主婚姻撮合' }, { name: '日干', why: '自己' }] },
+  love: { label: '感情婚姻', items: [{ name: '六合', why: '六合主婚姻撮合' }, { name: '日干', why: '自己' }] }, // 对方用乙或庚，按对方性别在 relations 里加
   travel: { label: '出行', items: [{ name: '开门', why: '开门主出行通畅' }, { name: '休门', why: '休门主平安' }, { name: '日干', why: '出行人' }, { name: '时干', why: '行程' }] },
   health: { label: '疾病', items: [{ name: '天芮', why: '天芮是病星' }, { name: '天心', why: '天心主医生' }, { name: '乙', why: '乙奇主药物' }, { name: '死门', why: '死门看病势轻重' }, { name: '日干', why: '病人' }] },
-  lawsuit: { label: '官司', items: [{ name: '惊门', why: '惊门主诉讼' }, { name: '开门', why: '开门主法官' }, { name: '日干', why: '原告' }, { name: '时干', why: '被告' }, { name: '庚', why: '庚主对手、阻碍' }] },
+  lawsuit: { label: '官司', items: [{ name: '惊门', why: '惊门主诉讼' }, { name: '开门', why: '开门主法官' }, { name: '天心', why: '天心主调解、裁断' }, { name: '日干', why: '原告' }, { name: '时干', why: '被告' }, { name: '庚', why: '庚主对手、阻碍' }] },
   lost: { label: '寻人寻物', items: [{ name: '时干', why: '时干代表所寻的人或物' }, { name: '六合', why: '六合主走失的人' }, { name: '玄武', why: '玄武主盗贼' }, { name: '日干', why: '寻找的人' }] },
 };
