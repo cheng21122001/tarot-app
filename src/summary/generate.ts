@@ -1,6 +1,7 @@
 import { astro } from 'iztro';
 import type { BaziChart } from '../bazi/chart';
 import { geJu } from '../bazi/relations';
+import { riZhuStrength } from '../bazi/strength';
 import { GAN } from '../hints/bazi';
 import { SIGNS as SIGN_TEXT } from '../hints/vedic';
 import { MAJOR, MUTAGEN } from '../hints/ziwei';
@@ -13,7 +14,6 @@ const WX: Record<string, string> = {
   甲: '木', 乙: '木', 丙: '火', 丁: '火', 戊: '土', 己: '土', 庚: '金', 辛: '金', 壬: '水', 癸: '水',
   寅: '木', 卯: '木', 巳: '火', 午: '火', 辰: '土', 戌: '土', 丑: '土', 未: '土', 申: '金', 酉: '金', 亥: '水', 子: '水',
 };
-const SHENG_ME: Record<string, string> = { 木: '水', 火: '木', 土: '火', 金: '土', 水: '金' };
 
 const GROUP: Record<string, string> = { 比肩: '比劫', 劫财: '比劫', 食神: '食伤', 伤官: '食伤', 偏财: '财', 正财: '财', 七杀: '官杀', 正官: '官杀', 偏印: '印', 正印: '印' };
 const GROUP_TRAIT: Record<string, string> = {
@@ -41,21 +41,9 @@ export function baziSummary(c: BaziChart): string {
   ];
   const count: Record<string, number> = { 比劫: 0, 食伤: 0, 财: 0, 官杀: 0, 印: 0 };
   tags.forEach((t) => GROUP[t] && count[GROUP[t]]++);
-  // 粗算强弱：得令、帮扶（比劫和印）的字数，月令加倍。
   const month = c.pillars[1];
-  const helps = (ch: string) => WX[ch] === me || WX[ch] === SHENG_ME[me];
-  let score = 0;
-  let total = 0;
-  c.pillars.forEach((p) => {
-    const w = p.label === '月柱' ? 2 : 1;
-    if (p.label !== '日柱') {
-      total += 1;
-      if (helps(p.gan)) score += 1;
-    }
-    total += w;
-    if (helps(p.zhi)) score += w;
-  });
-  const strong = score / total >= 0.5;
+  const st = riZhuStrength(c);
+  const strong = st.ratio >= 0.5;
   const sorted = Object.entries(count).sort((a, b) => b[1] - a[1]);
   const top = sorted.filter(([, n]) => n >= 2 && n === sorted[0][1]).map(([g]) => g);
   const lack = sorted.filter(([, n]) => n === 0).map(([g]) => g);
@@ -63,7 +51,8 @@ export function baziSummary(c: BaziChart): string {
 
   const lines = [
     `${dayGan}${me}日主，生于${month.zhi}月。${GAN[dayGan]}`,
-    `日主${strong ? '偏强（得令或帮扶多），有主见、扛得住事，需要的是发挥和出口' : '偏弱（帮扶少），细腻敏感、容易受环境影响，需要的是支持和积累'}。这是按得令和帮扶粗算的，细判还要看格局。`,
+    st.text,
+    strong ? '性格上有主见、扛得住事，需要的是发挥和出口。' : '性格上细腻敏感、容易受环境影响，需要的是支持和积累。',
   ];
   if (top.length) lines.push(`十神里${top.join('、')}最多：${top.map((g) => GROUP_TRAIT[g]).join('；')}。`);
   if (lack.length) lines.push(`${lack.map((g) => GROUP_LACK[g]).join('；')}。`);
