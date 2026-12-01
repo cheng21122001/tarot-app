@@ -176,7 +176,7 @@ export function baziRelations(c: BaziChart): Relation[] {
     out.push({ title: '日主无根', text: `日主${dayGan}${dayWx}在四个地支里都没有同五行的藏干，叫无根，自身力量弱，更依赖印比扶助，也有可能从格，要结合全局看。`, weight: 8, keys: ['bz:日柱:gan'] });
   }
   const st = riZhuStrength(c);
-  out.push({ title: `日主${st.level}，喜${st.xi.map((x) => x.wx).join('')}忌${st.ji.map((x) => x.wx).join('')}`, text: st.text, weight: 10, keys: ['bz:日柱:gan'] });
+  out.push({ title: `日主${st.level}，用${st.yong.wx}，喜${st.xi.map((x) => x.wx).join('')}忌${st.ji.map((x) => x.wx).join('')}`, text: st.text, weight: 10, keys: ['bz:日柱:gan'] });
   const ge = geJu(c);
   out.push({ title: `取格：${ge.verdict}`, text: ge.text, weight: 8, keys: ge.keys });
 

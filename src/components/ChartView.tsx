@@ -1,5 +1,6 @@
 import { WU_XING_ORDER, type BaziChart } from '../bazi/chart';
 import { monthTags } from '../bazi/months';
+import { riZhuStrength, xiJiOf } from '../bazi/strength';
 import { Gz } from './Gz';
 import './chart.css';
 
@@ -8,6 +9,11 @@ const WX_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
 // 专业排盘：四柱、五行分布、基本信息、大运；showYear 时加流年和十二流月。
 export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; showYear?: boolean }) {
   const total = WU_XING_ORDER.reduce((n, w) => n + c.wuXing[w], 0);
+  const st = riZhuStrength(c);
+  const xj = (gz: string) => {
+    const v = xiJiOf(st, gz);
+    return v === '平' ? null : <em className={`xj ${v === '喜' ? 'xi' : 'ji'}`}>{v}</em>;
+  };
   return (
     <div className="chart">
       <div className="pillars" style={{ gridTemplateColumns: `2.6em repeat(${c.pillars.length}, 1fr)` }}>
@@ -67,6 +73,7 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
             <Gz text={d.ganZhi[1]} className="g" />
             <small>{d.startYear}</small>
             <small>{d.startAge}岁</small>
+            {xj(d.ganZhi)}
           </div>
         ))}
       </div>
@@ -74,7 +81,7 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
       {showYear && (
         <>
           <h3 className="chart-h">
-            {c.year} 年流年 <Gz text={c.liuNian.ganZhi} className="ln" /> <small>{c.liuNian.shiShen}</small>
+            {c.year} 年流年 <Gz text={c.liuNian.ganZhi} className="ln" /> <small>{c.liuNian.shiShen}</small> {xj(c.liuNian.ganZhi)}
           </h3>
           <div className="liuyue">
             {c.liuYue.map((m) => {
@@ -84,6 +91,7 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
                   <Gz text={m.ganZhi} className="g" />
                   <small>{m.jie} {m.start}</small>
                   <small>{m.shiShen}</small>
+                  {xj(m.ganZhi)}
                   {tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
                 </div>
               );
