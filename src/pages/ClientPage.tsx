@@ -8,6 +8,8 @@ import { VedicView } from '../components/VedicView';
 import { isClientBlank, type Client } from '../domain/types';
 import { monthRelations } from '../bazi/months';
 import { baziRelations } from '../bazi/relations';
+import { SIGNS } from '../vedic/chart';
+import { sunMonths } from '../vedic/months';
 import { vedicRelations } from '../vedic/relations';
 import { RelationList } from '../components/RelationList';
 import { lookup, withRelated, type Hint } from '../hints/resolve';
@@ -67,6 +69,14 @@ export function ClientPage(props: {
     // 流月的牵连按这个月现算，不在全盘要点里。
     const yue = spec?.startsWith('bz-yue|') && chart ? chart.liuYue.find((m) => m.ganZhi === spec.split('|')[1]) : undefined;
     const rels = yue && chart ? monthRelations(chart, yue) : view === 'bazi' ? baziRels : view === 'vedic' ? vedicRels : [];
+    if (spec?.startsWith('vd-sunmonth|') && vedic) {
+      const m = sunMonths(vedic)[Number(spec.split('|')[1])];
+      if (m) {
+        const [first, ...rest] = m.relations;
+        setHint({ title: `太阳${SIGNS[m.sign]}月（${m.start}起）`, lines: [first.text], related: rest });
+      }
+      return;
+    }
     const h = spec ? withRelated(lookup(spec), rels) : null;
     if (h) setHint(h);
   };

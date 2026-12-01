@@ -1,4 +1,6 @@
 import { dashaText, formatDeg, md, NAKSHATRAS, PLANET_NAMES, PLANET_SHORT, saturnFromMoon, SIGNS, ymd, type VedicChart } from '../vedic/chart';
+import { sunMonths } from '../vedic/months';
+import '../components/chart.css';
 import './vedic.css';
 
 // 南印度式星盘：十二星座位置固定，绕成一圈；上升所在格标「升」。
@@ -122,10 +124,12 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
 
           <h3 className="chart-h">太阳月</h3>
           <div className="liuyue">
-            {c.solarMonths.map((m) => (
-              <div key={m.start.getTime()}>
+            {sunMonths(c).map((m, k) => (
+              <div key={m.start + m.sign} className={m.tags.length ? 'marked' : ''} data-hint={`vd-sunmonth|${k}`}>
                 <span className="g">{SIGNS[m.sign]}</span>
-                <small>{md(m.start, c.tz)} 起</small>
+                <small>{m.start} 起</small>
+                <small>第{m.house}宫</small>
+                {m.tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
               </div>
             ))}
           </div>

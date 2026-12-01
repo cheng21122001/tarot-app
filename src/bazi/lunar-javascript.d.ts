@@ -12,6 +12,7 @@ declare module 'lunar-javascript' {
   }
   export class Lunar {
     static fromYmdHms(y: number, m: number, d: number, h: number, mi: number, s: number): Lunar;
+    static fromYmd(y: number, m: number, d: number): Lunar;
     getSolar(): Solar;
     getEightChar(): EightChar;
     getYear(): number;
