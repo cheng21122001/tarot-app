@@ -8,7 +8,7 @@ export function HomePage(props: {
   clients: Client[];
   onOpenClient: (id: string) => void;
   onNewClient: () => void;
-  onOpenTool: (t: 'tarot') => void;
+  onOpenTool: (t: 'tarot' | 'qimen') => void;
   onSignOut: () => void;
 }) {
   const { clients } = props;
@@ -40,6 +40,10 @@ export function HomePage(props: {
         <button type="button" className="entry" onClick={() => props.onOpenTool('tarot')}>
           <strong>塔罗</strong>
           <span>选牌阵，录入抽到的牌</span>
+        </button>
+        <button type="button" className="entry" onClick={() => props.onOpenTool('qimen')}>
+          <strong>奇门</strong>
+          <span>按时间起局，选问事看用神</span>
         </button>
       </nav>
 

@@ -16,6 +16,8 @@
     "idb-keyval": "^6.3.0",
     "iztro": "^2.6.5",
     "lunar-javascript": "^1.7.7",
+    "opencc-js": "^1.4.2",
+    "qimen-dunjia": "^3.1.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-iztro": "^1.5.1"

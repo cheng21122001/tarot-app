@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from './data/supabase';
 import { useDocs } from './data/useDocs';
 import { newClient, type Client } from './domain/types';
@@ -9,6 +9,8 @@ import { ClientPage } from './pages/ClientPage';
 import { HomePage } from './pages/HomePage';
 import { Login } from './pages/Login';
 import { TarotPage } from './pages/TarotPage';
+
+const QimenPage = lazy(() => import('./pages/QimenPage'));
 import './pages/pages.css';
 
 export default function App() {
@@ -37,7 +39,7 @@ function Shell({ userId }: { userId: string }) {
     if (window.history.length > 1) window.history.back();
     else go('#/');
   }, [go]);
-  const tool = hash === '#/tarot' ? 'tarot' : null;
+  const tool = hash === '#/tarot' ? 'tarot' : hash === '#/qimen' ? 'qimen' : null;
   useSwipeBack(Boolean(route) || Boolean(tool), back);
 
   // 换页时：首页回到离开时的位置，命主页从顶部开始。
@@ -59,6 +61,12 @@ function Shell({ userId }: { userId: string }) {
   let page = null;
   if (tool === 'tarot') {
     page = <TarotPage onHome={() => go('#/')} />;
+  } else if (tool === 'qimen') {
+    page = (
+      <Suspense fallback={<p className="empty">载入奇门…</p>}>
+        <QimenPage onHome={() => go('#/')} />
+      </Suspense>
+    );
   } else if (route) {
     const c = clients.find((x) => x.id === route[1]) ?? drafts.current.get(route[1]);
     if (c) {
