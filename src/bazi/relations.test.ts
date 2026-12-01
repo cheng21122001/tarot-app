@@ -21,13 +21,13 @@ describe('baziRelations', () => {
     expect(titles.some((t) => /午寅半合火|寅午半合火/.test(t))).toBe(true);
     expect(titles.some((t) => /拱水/.test(t))).toBe(true);
   });
-  it('日主丙在午有本气根、月令申中庚透出', () => {
+  it('日主丙在午有本气根、月令申本气庚透出取偏财格', () => {
     const root = rel.find((r) => r.title === '日主通根')!;
     expect(root.text).toContain('午');
     expect(root.text).toContain('有本气根');
-    const tou = rel.find((r) => r.title === '月令透干')!;
-    expect(tou.text).toContain('庚（偏财');
-    expect(tou.keys).toContain('bz:年柱:gan');
+    const ge = rel.find((r) => r.title.startsWith('取格'))!;
+    expect(ge.title).toBe('取格：偏财格'); // 申月本气庚透出，确定
+    expect(ge.keys).toContain('bz:年柱:gan');
   });
   it('大运辛巳补成寅巳申三刑、合日干', () => {
     expect(chart.currentDaYun?.ganZhi).toBe('辛巳');
@@ -44,6 +44,37 @@ describe('baziRelations', () => {
     for (const d of ['1981-12-26', '1981-06-20', '1986-01-10', '1976-02-02']) {
       const r = mk(d).find((x) => /^[丙辛]{2}合/.test(x.title));
       if (r) expect(r.text).toMatch(/合化可成|合而不化|遥合|争合|日主参与合/);
+    }
+  });
+});
+
+import { geJu } from './relations';
+describe('geJu', () => {
+  const g = (date: string, time = '12:00') => geJu(buildChart({ calendar: 'solar', date, leapMonth: false, time, gender: 'female' }, 2026)!);
+  it('只有余气透出时两说并列，杂气月注明', () => {
+    // 找一个丙日未月、天干只透乙的盘：遍历 2024 年 7 月
+    let found = false;
+    for (let d = 7; d <= 31 && !found; d++) {
+      for (const t of ['01:00', '05:00', '09:00', '13:00', '17:00', '21:00']) {
+        const c = buildChart({ calendar: 'solar', date: `2024-07-${String(d).padStart(2, '0')}`, leapMonth: false, time: t, gender: 'female' }, 2026)!;
+        const stems = c.pillars.filter((p) => p.label !== '日柱').map((p) => p.gan);
+        if (c.pillars[1].zhi === '未' && c.pillars[2].gan === '丙' && stems.includes('乙') && !stems.includes('己') && !stems.includes('丁')) {
+          const r = geJu(c);
+          expect(r.main).toBe('正印格');
+          expect(r.alt).toBe('伤官格');
+          expect(r.text).toContain('杂气');
+          found = true;
+          break;
+        }
+      }
+    }
+    expect(found).toBe(true);
+  });
+  it('本气是比劫论建禄或月劫，不写劫财格', () => {
+    for (let d = 1; d <= 28; d++) {
+      const r = g(`2024-05-${String(d).padStart(2, '0')}`);
+      expect(r.main).not.toBe('劫财格');
+      expect(r.main).not.toBe('比肩格');
     }
   });
 });

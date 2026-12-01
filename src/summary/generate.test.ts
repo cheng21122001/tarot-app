@@ -13,8 +13,8 @@ describe('draftSummary', () => {
     expect(s).toContain('【紫微】命宫');
     expect(s).toContain('【吠陀】上升');
   });
-  it('月令透出偏财', () => {
-    expect(s).toContain('月令透出偏财');
+  it('申月本气庚透出取偏财格', () => {
+    expect(s).toContain('月令本气透出，取偏财格');
   });
   it('时辰不详只写八字', () => {
     const b = { ...birth, time: null, place: null };

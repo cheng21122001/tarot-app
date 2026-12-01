@@ -174,16 +174,8 @@ export function baziRelations(c: BaziChart): Relation[] {
   } else {
     out.push({ title: '日主无根', text: `日主${dayGan}${dayWx}在四个地支里都没有同五行的藏干，叫无根，自身力量弱，更依赖印比扶助，也有可能从格，要结合全局看。`, weight: 8, keys: ['bz:日柱:gan'] });
   }
-  const tou = month.hidden.filter((h) => gans.some((g) => g.ch === h.gan && g.label !== '日柱'));
-  if (tou.length) {
-    const lv = ['本气', '中气', '余气'];
-    out.push({
-      title: '月令透干',
-      text: `月令${month.zhi}藏的${tou.map((h) => `${h.gan}（${h.shiShen}，${lv[month.hidden.indexOf(h)] ?? '余气'}）`).join('、')}透出到天干。子平法以月令透出的十神定格局，${tou[0].shiShen}透出，可从${tou[0].shiShen}格看起。`,
-      weight: 8,
-      keys: ['bz:月柱:zhi', ...gans.filter((g) => tou.some((h) => h.gan === g.ch) && g.label !== '日柱').map((g) => g.key)],
-    });
-  }
+  const ge = geJu(c);
+  out.push({ title: `取格：${ge.alt ? `${ge.main}或${ge.alt}` : ge.main}`, text: ge.text, weight: 8, keys: ge.keys });
 
   // 空亡落在哪一柱
   const kong = [...c.kongWang];
@@ -244,4 +236,61 @@ export function periodRelations(c: BaziChart, m: Period2): Relation[] {
     if (have.size === 2 && [x, w, mu].includes(z) && !have.has(z)) out.push({ title: `${m.label}补成${x}${w}${mu}${wx}局`, text: `原局有${[...have].join('')}，${m.label}${m.gz}带来${z}，三合${wx}局在这段时间成形，${wx}的力量大增。`, weight: 7, keys: [m.key, ...zhis.filter((s) => have.has(s.ch)).map((s) => s.key)] });
   }
   return out.sort((a, b) => b.weight - a.weight);
+}
+
+export interface GeJu {
+  main: string; // 如「正印格」
+  alt?: string; // 有分歧时的另一种说法
+  sure: boolean; // 本气透出才算确定
+  text: string;
+  keys: string[];
+}
+
+const LV = ['本气', '中气', '余气'];
+const ZA_QI = '辰戌丑未';
+const YANG_GAN = '甲丙戊庚壬';
+
+// 子平取格：月令本气透出最准；只有中气余气透出时，按透干取格和按本气论格两说并列；
+// 本气是比劫时论建禄、月劫（阳干阳刃），另看透出的财官食伤；比劫透出不取格。
+export function geJu(c: BaziChart): GeJu {
+  const month = c.pillars[1];
+  const dayGan = c.pillars[2].gan;
+  const stems = c.pillars.filter((p) => p.label !== '日柱').map((p) => ({ gan: p.gan, key: `bz:${p.label}:gan` }));
+  const ben = month.hidden[0];
+  const zaQi = ZA_QI.includes(month.zhi);
+  const tou = month.hidden.map((h, k) => ({ ...h, k })).filter((h) => stems.some((s) => s.gan === h.gan));
+  const keysOf = (gans: string[]) => ['bz:月柱:zhi', ...stems.filter((s) => gans.includes(s.gan)).map((s) => s.key)];
+  const touText = tou.length ? `天干透出${tou.map((h) => `${h.gan}（${h.shiShen}，${LV[h.k] ?? '余气'}）`).join('、')}。` : '藏干都没有透到天干。';
+  const head = `月令${month.zhi}藏${month.hidden.map((h, k) => `${h.gan}（${LV[k] ?? '余气'}，${h.shiShen}）`).join('、')}。${touText}`;
+
+  if (ben.shiShen === '比肩' || ben.shiShen === '劫财') {
+    const name = ben.shiShen === '比肩' ? '建禄格' : YANG_GAN.includes(dayGan) && '子午卯酉'.includes(month.zhi) ? '阳刃格' : '月劫格';
+    const other = tou.find((h) => h.shiShen !== '比肩' && h.shiShen !== '劫财');
+    return {
+      main: name,
+      sure: true,
+      text: `${head}月令本气是${ben.shiShen}，和日主同气，不另取十神为格，论${name}。这类格日主有根，取用要另看天干透出的财、官、食伤${other ? `，这里透出${other.gan}（${other.shiShen}），可以从它看用神` : ''}。`,
+      keys: keysOf(tou.map((h) => h.gan)),
+    };
+  }
+  const usable = tou.filter((h) => h.shiShen !== '比肩' && h.shiShen !== '劫财');
+  if (usable.some((h) => h.k === 0)) {
+    return { main: `${ben.shiShen}格`, sure: true, text: `${head}月令本气${ben.gan}透出，取${ben.shiShen}格，这是取格最确定的一种。`, keys: keysOf([ben.gan]) };
+  }
+  if (usable.length) {
+    const t = usable[0];
+    return {
+      main: `${t.shiShen}格`,
+      alt: `${ben.shiShen}格`,
+      sure: false,
+      text: `${head}本气${ben.gan}没有透出，只有${LV[t.k]}${t.gan}透出。按「月令藏干透出者取格」论${t.shiShen}格；但${LV[t.k]}在月令里力量较弱，不少人仍按本气论${ben.shiShen}格。${zaQi ? `${month.zhi}月是杂气月，取格各家说法本就不一，常见的还有「杂气${t.shiShen.includes('印') ? '印绶' : t.shiShen.includes('财') ? '财' : t.shiShen.includes('官') || t.shiShen.includes('杀') ? '官' : t.shiShen}格」的说法，` : ''}要结合全局哪一方更有力来定。`,
+      keys: keysOf([t.gan]),
+    };
+  }
+  return {
+    main: `${ben.shiShen}格`,
+    sure: false,
+    text: `${head}没有可取格的藏干透出${tou.length ? '（透出的只有比劫，不取格）' : ''}，按月令本气论${ben.shiShen}格。本气不透，格局的力量要打折扣，${zaQi ? `${month.zhi}月又是杂气月，` : ''}细判还要看全局。`,
+    keys: keysOf([]),
+  };
 }
