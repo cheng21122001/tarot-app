@@ -51,7 +51,7 @@ describe('baziRelations', () => {
 import { geJu } from './relations';
 describe('geJu', () => {
   const g = (date: string, time = '12:00') => geJu(buildChart({ calendar: 'solar', date, leapMonth: false, time, gender: 'female' }, 2026)!);
-  it('只有余气透出时两说并列，杂气月注明', () => {
+  it('只有余气透出时依子平真诠取透出者，并给定论', () => {
     // 找一个丙日未月、天干只透乙的盘：遍历 2024 年 7 月
     let found = false;
     for (let d = 7; d <= 31 && !found; d++) {
@@ -61,8 +61,9 @@ describe('geJu', () => {
         if (c.pillars[1].zhi === '未' && c.pillars[2].gan === '丙' && stems.includes('乙') && !stems.includes('己') && !stems.includes('丁')) {
           const r = geJu(c);
           expect(r.main).toBe('正印格');
-          expect(r.alt).toBe('伤官格');
-          expect(r.text).toContain('杂气');
+          expect(r.text).toContain('子平真诠');
+          expect(r.text).toContain('杂气透干取之');
+          expect(r.verdict).toMatch(/正印格/);
           found = true;
           break;
         }

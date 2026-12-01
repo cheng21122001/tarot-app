@@ -68,10 +68,8 @@ export function baziSummary(c: BaziChart): string {
   if (top.length) lines.push(`十神里${top.join('、')}最多：${top.map((g) => GROUP_TRAIT[g]).join('；')}。`);
   if (lack.length) lines.push(`${lack.map((g) => GROUP_LACK[g]).join('；')}。`);
   const lu = ['建禄格', '月劫格', '阳刃格'].includes(ge.main);
-  if (lu) lines.push(`月令本气是比劫，论${ge.main}，用神另看天干透出的财官食伤。`);
-  else if (ge.alt) lines.push(`取格有两说：按透干取${ge.main}，按本气论${ge.alt}，要看全局哪边更有力。`);
-  else if (ge.sure) lines.push(`月令本气透出，取${ge.main}。`);
-  else lines.push(`没有可取格的藏干透出，按月令本气论${ge.main}，格局力量打折。`);
+  if (lu) lines.push(`月令本气是比劫，论${ge.main}，${ge.verdict}。`);
+  else lines.push(`取${ge.main}${ge.verdict !== ge.main ? `（${ge.verdict.replace(ge.main, '格')}）` : ''}：${ge.text.split('。').slice(1).join('。')}`);
   return lines.join('');
 }
 
