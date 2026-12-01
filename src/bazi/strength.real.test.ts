@@ -22,6 +22,7 @@ describe('身强弱（典型盘回归）', () => {
   it('例四 癸水巳月、火土多：偏弱以下', () => expect(weakish).toContain(riZhuStrength(chart('戊寅 丁巳 癸酉 丁巳')).level));
   it('例五 戊土子月、三金泄：偏弱以下', () => expect(weakish).toContain(riZhuStrength(chart('辛巳 庚子 戊午 辛酉')).level));
   it('例六 丙火亥月、癸癸庚：偏弱以下', () => expect(weakish).toContain(riZhuStrength(chart('癸未 癸亥 丙申 庚寅')).level));
+  it('例七 丙火未月（夏季火旺）、午为帝旺、甲乙印透：偏强以上', () => expect(strongish).toContain(riZhuStrength(chart('甲申 辛未 丙午 乙未')).level));
   it('身强时喜忌反过来：喜食伤财官，忌印比', () => {
     const s = riZhuStrength(chart('戊寅 壬戌 甲寅 壬申'));
     expect(s.ji.map((x) => x.role)).toEqual(['印', '比劫']);

@@ -3,7 +3,7 @@ import { GAN_HE, pair, WX } from './relations';
 import { tiaoHou as tiaoHouOf } from './tiaohou';
 
 // 日主身强身弱与喜忌：扶抑为主、调候为辅。
-// 按《滴天髓》的三得判断：得令（月令本气生我或同我，最重，3 分）、得地（地支本气是同类或印 1.5 分，中气余气 0.5 分）、
+// 按《滴天髓》的三得判断：得令（日主在季节旺相，加上月令本气是否帮我，合计最重）、得地（地支本气是同类或印 1.5 分，中气余气 0.5 分）、
 // 得势（天干每个印比 1 分）。对面只算月令本气（3 分）、其余地支本气（1.5 分）和天干（1 分）里克泄耗的字，
 // 地支里的中气余气不算对面——它们是杂质，不该把人往弱里拉。
 // 旧算法把中气余气也算进对面、月令按比例拆，帮扶只占五行里的两类，结果几乎每张盘都偏弱。
@@ -12,6 +12,10 @@ const SHENG: Record<string, string> = { 木: '火', 火: '土', 土: '金', 金:
 const KE: Record<string, string> = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
 const shengMe = (wx: string) => Object.keys(SHENG).find((k) => SHENG[k] === wx)!;
 const keMe = (wx: string) => Object.keys(KE).find((k) => KE[k] === wx)!;
+// 当旺之气：寅卯木、巳午火、申酉金、亥子水，辰未戌丑四季月土旺。季月另带前一季的余气。
+const SEASON: Record<string, string> = { 寅: '木', 卯: '木', 辰: '土', 巳: '火', 午: '火', 未: '土', 申: '金', 酉: '金', 戌: '土', 亥: '水', 子: '水', 丑: '土' };
+const YU_QI: Record<string, string> = { 辰: '木', 未: '火', 戌: '金', 丑: '水' };
+const SEASON_NAME: Record<string, string> = { 寅: '春', 卯: '春', 辰: '春', 巳: '夏', 午: '夏', 未: '夏', 申: '秋', 酉: '秋', 戌: '秋', 亥: '冬', 子: '冬', 丑: '冬' };
 
 export interface Strength {
   level: '身强' | '偏强' | '偏弱' | '身弱';
@@ -41,19 +45,28 @@ export function riZhuStrength(c: BaziChart): Strength {
         helpers.push(`${p.label.replace('柱', '干')}${p.gan}`);
       } else against += 1;
     }
-    const main = p.label === '月柱' ? 3 : 1.5;
+    // 月令本气 1.5、其余地支本气 1.5；月令另外按季节旺衰计分（见下）
     p.hidden.forEach((h, k) => {
       if (k === 0) {
-        if (helps(WX[h.gan])) help += main;
-        else against += main;
+        if (helps(WX[h.gan])) help += 1.5;
+        else against += 1.5;
       } else if (helps(WX[h.gan])) help += 0.5;
     });
   }
-  const total = help + against;
-  const ratio = help / total;
+  // 得令看日主在出生月的旺相休囚死（季月土旺），季月里如果日主是上一季的当旺之气，再加 1 分余气。
+  // 旺 2 分、相 1.5 分算帮扶，休不计，囚、死 1.5 分算对面。只看月令本气会把未月的丙火当成完全失令。
   const month = c.pillars[1];
   const monthWx = WX[month.hidden[0].gan];
-  const deLing = helps(monthWx);
+  const season = SEASON[month.zhi];
+  const state = season === me ? '旺' : SHENG[season] === me ? '相' : SHENG[me] === season ? '休' : KE[me] === season ? '囚' : '死';
+  if (state === '旺') help += 2;
+  else if (state === '相') help += 1.5;
+  else if (state !== '休') against += 1.5;
+  const yuQi = YU_QI[month.zhi] === me; // 季月里日主是上一季当旺之气，还有余气
+  if (yuQi) help += 1;
+  const total = help + against;
+  const ratio = help / total;
+  const deLing = state === '旺' || state === '相' || yuQi;
   const roots = c.pillars.filter((p) => p.hidden.some((h) => WX[h.gan] === me)).map((p) => `${p.label.replace('柱', '支')}${p.zhi}`);
   const level: Strength['level'] = ratio >= 0.6 ? '身强' : ratio >= 0.5 ? '偏强' : ratio >= 0.38 ? '偏弱' : '身弱';
   const strong = ratio >= 0.5;
@@ -73,7 +86,7 @@ export function riZhuStrength(c: BaziChart): Strength {
   const tiaoHou = `${th.text}${clash.length ? `调候用的${clash.join('、')}正是扶抑的忌神，${extreme ? `${z}月寒暖燥湿偏重，以调候为先，${clash.join('、')}少量可用` : `${z}月不算极寒极热，以扶抑为先，${clash.join('、')}宜少`}。` : ''}`;
 
   const why = [
-    deLing ? `得令（${z}月${monthWx}当令，${monthWx === me ? '同我' : '生我'}）` : `失令（${z}月${monthWx}当令，${monthWx === SHENG[me] ? '泄我' : monthWx === KE[me] ? '耗我' : '克我'}）`,
+    `${deLing ? '得令' : '失令'}（生在${SEASON_NAME[z]}季${z}月，${season}当旺，${me}${state}${yuQi ? `，但${z}月还带${me}的余气` : ''}${helps(monthWx) ? `，月令本气${monthWx}也帮我` : `，月令本气${monthWx}${monthWx === SHENG[me] ? '泄我' : monthWx === KE[me] ? '耗我' : '克我'}`}）`,
     roots.length ? `得地（在${roots.join('、')}有根）` : '不得地（地支无根）',
     helpers.length ? `得势（天干有${helpers.join('、')}帮扶）` : '不得势（天干无印比帮扶）',
   ];
