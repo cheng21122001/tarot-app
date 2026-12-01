@@ -2,7 +2,7 @@ import type { Relation } from '../bazi/relations';
 import { SHENSHA_NOTE, shenShaText } from '../bazi/shensha';
 import { DI_SHI, FACTS, GAN, PILLAR, SHI_SHEN, WU_XING, ZHI } from './bazi';
 import { HOUSES, PLANETS, PLANET_SHORT, SIGNS, TERMS } from './vedic';
-import { ADJ, BRIGHTNESS, GROUPS, horoStar, MAJOR, MINOR, MUTAGEN, PALACES, SCOPES } from './ziwei';
+import { ADJ, BRIGHTNESS, comboOf, GROUPS, horoStar, MAJOR, MINOR, MUTAGEN, PALACES, SCOPES } from './ziwei';
 
 export interface Hint {
   title: string;
@@ -106,7 +106,13 @@ export function ziweiLookup(target: HTMLElement): Hint | null {
   if (star) {
     const name = star.querySelector('.star-with-mutagen')?.textContent?.trim() ?? star.textContent?.trim() ?? '';
     const text = MAJOR[name] ?? MINOR[name] ?? ADJ[name];
-    if (text) return { title: name, lines: [text, ...where], keys: [`zw:star:${name}`] };
+    if (text) {
+      // 双星同宫时加上组合的意思
+      const majors = [...(palace?.querySelectorAll('.iztro-star-major .star-with-mutagen') ?? [])].map((e) => e.textContent?.trim() ?? '');
+      const mate = MAJOR[name] ? majors.find((m) => m && m !== name) : undefined;
+      const combo = mate ? comboOf(name, mate) : undefined;
+      return { title: name, lines: [text, ...(combo ? [`和${mate}同宫：${combo}`] : []), ...where], keys: [`zw:star:${name}`] };
+    }
     const horo = horoStar(name);
     if (horo) return { title: horo.title, lines: [horo.body] };
     return name ? { title: name, lines: ['杂曜，影响较小，看盘以主星为主。', ...where] } : null;

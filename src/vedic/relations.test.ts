@@ -34,3 +34,18 @@ describe('vedicRelations', () => {
     if (m) expect(vedicRelations(m).length).toBeGreaterThan(5);
   });
 });
+
+import { functionalRole } from './extra';
+describe('吠陀进阶', () => {
+  it('巨蟹上升：火星是 Yogakaraka，土星主7、8宫为凶，月亮命主星为吉', () => {
+    expect(functionalRole(c, 'mars').role).toBe('大吉');
+    expect(functionalRole(c, 'saturn').role).toBe('凶');
+    expect(functionalRole(c, 'moon').role).toBe('吉');
+  });
+  it('盘中要点有功能吉星、月亮星宿、当年土星', () => {
+    const t = rel.map((r) => r.title);
+    expect(t.some((x) => x.startsWith('功能吉星'))).toBe(true);
+    expect(t.some((x) => x.startsWith('月亮星宿'))).toBe(true);
+    expect(t.some((x) => x.startsWith('2026 年土星'))).toBe(true);
+  });
+});

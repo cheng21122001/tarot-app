@@ -54,3 +54,6 @@
 .ziwei-wrap .horo-buttons .center-button { border-radius: 6px; color: var(--ink-2); }
 .ziwei-wrap .today { padding: 0 5px; border-radius: 4px; }
 .ziwei-wrap .iztro-copyright { color: var(--ink-3); text-shadow: none; opacity: .5; }
+.zw-year-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); text-align: left; color: var(--ink-2); font-size: 14px; }
+.zw-year-line strong { font-family: var(--kai); font-weight: 400; font-size: 18px; color: var(--ink); }
+.zw-year-line .more { margin-left: auto; font-size: 12px; color: var(--ink-3); }

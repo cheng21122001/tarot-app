@@ -1,5 +1,6 @@
 import type { Relation } from '../bazi/relations';
 import { PLANET_NAMES, SIGNS, signLord, type PlanetId, type VedicChart, type VPlanet } from './chart';
+import { vedicExtra } from './extra';
 
 // 吠陀盘里的牵连：宫主落宫、合相、相位、互换、王者瑜伽等常见瑜伽、燃烧、落陷破解、五大人瑜伽、火星凶位、当前大运小运。
 // 按帕拉夏拉体系的通行说法；相位用整宫制（所有星照第 7 宫，火星另照 4、8，木星 5、9，土星 3、10；罗睺计都只算合相）。
@@ -188,6 +189,7 @@ export function vedicRelations(c: VedicChart): Relation[] {
     });
   }
 
+  out.push(...vedicExtra(c));
   return out.sort((a, b) => b.weight - a.weight);
 }
 

@@ -43,3 +43,4 @@
 .place-actions { display: flex; gap: 16px; align-items: center; margin-top: 8px; }
 .place-manual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .place-manual input:first-child { grid-column: 1 / -1; }
+.v-table small.vargo { color: var(--wood); }

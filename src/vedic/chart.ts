@@ -93,7 +93,7 @@ function point(lon: number): Point {
   return { lon, sign: Math.floor(lon / 30), deg: lon % 30, nak: Math.floor(nakPos), pada: Math.floor((nakPos % 1) * 4) + 1 };
 }
 
-function dignity(id: PlanetId, sign: number): Dignity {
+export function dignity(id: PlanetId, sign: number): Dignity {
   const ex = EXALT[id];
   if (ex === undefined) return '';
   if (sign === ex) return '入旺';

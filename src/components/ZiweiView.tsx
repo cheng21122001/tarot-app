@@ -1,7 +1,7 @@
 import { Component, useMemo, type ReactNode } from 'react';
 import { Iztrolabe } from 'react-iztro';
 import { withRelated, ziweiLookup, type Hint } from '../hints/resolve';
-import { ziweiMonths } from '../ziwei/months';
+import { ziweiDecades, ziweiMonths, ziweiYear } from '../ziwei/months';
 import { ziweiRelations } from '../ziwei/relations';
 import './chart.css';
 import { RelationList } from './RelationList';
@@ -26,6 +26,20 @@ export default function ZiweiView({ input, horoscopeDate, onHint }: { input: Ziw
       return [];
     }
   }, [key, year]);
+  const decades = useMemo(() => {
+    try {
+      return ziweiDecades(input, year);
+    } catch {
+      return [];
+    }
+  }, [key, year]);
+  const yearly = useMemo(() => {
+    try {
+      return ziweiYear(input, horoscopeDate);
+    } catch {
+      return null;
+    }
+  }, [key, horoscopeDate]);
   return (
     <>
       <section className="block chart-block">
@@ -41,6 +55,41 @@ export default function ZiweiView({ input, horoscopeDate, onHint }: { input: Ziw
           </Boundary>
         </div>
       </section>
+      {decades.length > 0 && (
+        <section className="block chart-block">
+          <h3 className="chart-h">大限 <small>每十年一步，虚岁</small></h3>
+          <div className="dayun" data-hscroll>
+            {decades.map((d) => (
+              <div
+                key={d.range[0]}
+                className={d.current ? 'now' : ''}
+                onClick={() => {
+                  const [first, ...rest] = d.relations;
+                  onHint({ title: `大限 ${d.range[0]}–${d.range[1]} 岁 · ${d.stem}${d.branch}`, lines: [first.text, `大限四化：${d.mutagens.map((x) => `${x.star}化${x.m}入${x.palace}`).join('，')}。`], related: rest });
+                }}
+              >
+                <small>{d.range[0]}–{d.range[1]}</small>
+                <span className="g">{d.palace === '命宫' ? '命' : d.palace}</span>
+                {d.tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
+              </div>
+            ))}
+          </div>
+          {yearly && (
+            <button
+              type="button"
+              className="zw-year-line"
+              onClick={() => {
+                const [first, ...rest] = yearly.relations;
+                onHint({ title: `${yearly.year} 流年 · ${yearly.stem}${yearly.branch}`, lines: [first.text, `流年四化：${yearly.mutagens.map((x) => `${x.star}化${x.m}入${x.palace}`).join('，')}。`], related: rest });
+              }}
+            >
+              <strong>{yearly.year} 流年</strong> 命宫走本命{yearly.palace === '命宫' ? '命宫' : `${yearly.palace}宫`}
+              {yearly.tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
+              <span className="more">看详情 ›</span>
+            </button>
+          )}
+        </section>
+      )}
       {months.length > 0 && (
         <section className="block chart-block">
           <h3 className="chart-h">{horoscopeDate.getFullYear()} 年流月 <small>农历月，流月命宫落本命哪宫</small></h3>

@@ -1,4 +1,5 @@
 import { dashaText, formatDeg, md, NAKSHATRAS, PLANET_NAMES, PLANET_SHORT, saturnFromMoon, SIGNS, ymd, type VedicChart } from '../vedic/chart';
+import { functionalRole } from '../vedic/extra';
 import { sunMonths } from '../vedic/months';
 import '../components/chart.css';
 import './vedic.css';
@@ -56,12 +57,13 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
           {c.planets.map((p) => (
             <tr key={p.id}>
               <td data-hint={`vd-planet|${PLANET_NAMES[p.id]}|${SIGNS[p.sign]}/${p.house}`}>{PLANET_NAMES[p.id]}</td>
-              <td data-hint={`vd-sign|${SIGNS[p.sign]}|${p.house}`}>{SIGNS[p.sign]} <small>{formatDeg(p.deg)}</small></td>
+              <td data-hint={`vd-sign|${SIGNS[p.sign]}|${p.house}`}>{SIGNS[p.sign]} <small>{formatDeg(p.deg)}</small><br /><small className={p.sign === p.navamsa ? 'vargo' : ''}>D9 {SIGNS[p.navamsa]}</small></td>
               <td>{p.house}</td>
               <td>{NAKSHATRAS[p.nak][1]}<small>{p.pada}</small></td>
               <td className="tags">
                 {p.dignity && <em className={p.dignity === '落陷' ? 'down' : 'up'} data-hint={`vd-term|${p.dignity}`}>{p.dignity}</em>}
                 {p.retro && p.id !== 'rahu' && p.id !== 'ketu' && <em data-hint="vd-term|逆行">逆行</em>}
+                {(() => { const r = functionalRole(c, p.id).role; return r === '中性' ? null : <em className={r === '凶' ? 'down' : 'up'} data-hint={`vd-planet|${PLANET_NAMES[p.id]}|${SIGNS[p.sign]}/${p.house}`}>{r === '大吉' ? '大吉星' : r === '吉' ? '吉星' : '凶星'}</em>; })()}
               </td>
             </tr>
           ))}
