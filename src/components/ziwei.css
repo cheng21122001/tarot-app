@@ -1,0 +1,3 @@
+/* 命盘用组件自带样式；固定白底黑字，夜间模式下也看得清，窄屏横向滚动 */
+.ziwei-wrap { overflow-x: auto; background: #fff; color: #000; border-radius: var(--radius); padding: 4px; }
+.ziwei-wrap > * { min-width: 760px; }

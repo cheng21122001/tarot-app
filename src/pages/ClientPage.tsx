@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { buildChart } from '../bazi/chart';
 import { BirthEditor } from '../components/BirthEditor';
 import { ChartView } from '../components/ChartView';
@@ -8,7 +8,12 @@ import { isClientBlank, readingTitle, SYSTEM_LABELS, type Client, type Reading, 
 import { useAutosave } from '../lib/useAutosave';
 import { formatDate } from '../reading/format';
 import { buildVedicChart } from '../vedic/chart';
+import { toZiweiInput } from '../ziwei/input';
 import { NewReadingButtons } from './NewReading';
+
+const ZiweiView = lazy(() => import('../components/ZiweiView'));
+type View = System | 'ziwei';
+const VIEW_LABELS: Record<View, string> = { ...SYSTEM_LABELS, ziwei: '紫微' };
 
 export function ClientPage(props: {
   initial: Client;
@@ -23,8 +28,10 @@ export function ClientPage(props: {
   const chart = buildChart(c.birth, new Date().getFullYear());
   const birthKey = JSON.stringify(c.birth);
   const vedic = useMemo(() => buildVedicChart(c.birth, new Date().getFullYear()), [birthKey]);
+  const ziwei = useMemo(() => toZiweiInput(c.birth), [birthKey]);
   // 看哪套盘；有吠陀测算记录、又填了出生地的命主默认先看吠陀。
-  const [view, setView] = useState<System>(() => (props.initial.birth.place && props.readings.some((r) => r.system === 'vedic') && !props.readings.some((r) => r.system === 'bazi') ? 'vedic' : 'bazi'));
+  // 紫微目前只看盘，不建测算，所以不进 System。
+  const [view, setView] = useState<View>(() => (props.initial.birth.place && props.readings.some((r) => r.system === 'vedic') && !props.readings.some((r) => r.system === 'bazi') ? 'vedic' : 'bazi'));
   // 出生信息已经能排盘的默认收起表单，新建或信息不全时展开。
   const [editing, setEditing] = useState(() => !buildChart(props.initial.birth, 2000) || !props.initial.name.trim());
   const remove = useCallback(() => {
@@ -67,13 +74,26 @@ export function ClientPage(props: {
 
       {chart && (
         <div className="seg system-tabs">
-          {(['bazi', 'vedic'] as const).map((s) => (
-            <button type="button" key={s} className={view === s ? 'on' : ''} onClick={() => setView(s)}>{SYSTEM_LABELS[s]}</button>
+          {(['bazi', 'vedic', 'ziwei'] as const).map((s) => (
+            <button type="button" key={s} className={view === s ? 'on' : ''} onClick={() => setView(s)}>{VIEW_LABELS[s]}</button>
           ))}
         </div>
       )}
 
-      {chart && view === 'vedic' ? (
+      {chart && view === 'ziwei' ? (
+        ziwei ? (
+          <section className="block chart-block">
+            <Suspense fallback={<p className="hint">载入紫微盘…</p>}>
+              <ZiweiView input={ziwei} />
+            </Suspense>
+          </section>
+        ) : (
+          <p className="hint">
+            紫微要用出生时辰来排命宫。
+            <button type="button" className="link" onClick={() => setEditing(true)}>去填出生时间</button>
+          </p>
+        )
+      ) : chart && view === 'vedic' ? (
         vedic ? (
           <section className="block chart-block">
             <VedicView chart={vedic} />
@@ -92,7 +112,7 @@ export function ClientPage(props: {
         <p className="hint">{c.birth.date.replace(/-/g, '') ? '这个日期不存在，请检查（农历注意闰月和小月）。' : '填好出生日期，这里会自动排出命盘。'}</p>
       )}
 
-      {chart && (
+      {chart && view !== 'ziwei' && (
         <section className="block">
           <h2>新建{SYSTEM_LABELS[view]}测算</h2>
           <NewReadingButtons key={view} system={view} hasPlace={Boolean(c.birth.place)} onCreate={(kind, year, system) => props.onNewReading(c, kind, year, system)} />
