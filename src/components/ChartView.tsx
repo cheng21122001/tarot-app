@@ -11,28 +11,28 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
     <div className="chart">
       <div className="pillars" style={{ gridTemplateColumns: `2.6em repeat(${c.pillars.length}, 1fr)` }}>
         <span className="rl" />
-        {c.pillars.map((p) => <span key={p.label} className="col-head">{p.label.slice(0, 1)}</span>)}
-        <span className="rl">十神</span>
-        {c.pillars.map((p) => <span key={p.label} className={`ss${p.ganShiShen === '日主' ? ' me' : ''}`}>{p.ganShiShen}</span>)}
-        <span className="rl">天干</span>
-        {c.pillars.map((p) => <Gz key={p.label} text={p.gan} className="glyph" />)}
-        <span className="rl">地支</span>
-        {c.pillars.map((p) => <Gz key={p.label} text={p.zhi} className="glyph" />)}
-        <span className="rl">藏干</span>
+        {c.pillars.map((p) => <span key={p.label} className="col-head" data-hint={`bz-fact|${p.label}`}>{p.label.slice(0, 1)}</span>)}
+        <span className="rl" data-hint="bz-fact|十神">十神</span>
+        {c.pillars.map((p) => <span key={p.label} className={`ss${p.ganShiShen === '日主' ? ' me' : ''}`} data-hint={`bz-ss|${p.ganShiShen}|${p.label}`}>{p.ganShiShen}</span>)}
+        <span className="rl" data-hint="bz-fact|天干">天干</span>
+        {c.pillars.map((p) => <Gz key={p.label} text={p.gan} className="glyph" hint={`bz-gan|${p.gan}|${p.label}/${p.ganShiShen === '日主' ? '' : p.ganShiShen}`} />)}
+        <span className="rl" data-hint="bz-fact|地支">地支</span>
+        {c.pillars.map((p) => <Gz key={p.label} text={p.zhi} className="glyph" hint={`bz-zhi|${p.zhi}|${p.label}`} />)}
+        <span className="rl" data-hint="bz-fact|藏干">藏干</span>
         {c.pillars.map((p) => (
           <span key={p.label} className="hidden">
             {p.hidden.map((h) => (
-              <span key={h.gan}>
+              <span key={h.gan} data-hint={`bz-gan|${h.gan}|${p.label}/${h.shiShen}`}>
                 <Gz text={h.gan} />
                 <small>{h.shiShen}</small>
               </span>
             ))}
           </span>
         ))}
-        <span className="rl">纳音</span>
-        {c.pillars.map((p) => <span key={p.label} className="minor">{p.naYin}</span>)}
-        <span className="rl">星运</span>
-        {c.pillars.map((p) => <span key={p.label} className="minor">{p.diShi}</span>)}
+        <span className="rl" data-hint="bz-fact|纳音">纳音</span>
+        {c.pillars.map((p) => <span key={p.label} className="minor" data-hint={`bz-nayin|${p.naYin}`}>{p.naYin}</span>)}
+        <span className="rl" data-hint="bz-fact|星运">星运</span>
+        {c.pillars.map((p) => <span key={p.label} className="minor" data-hint={`bz-dishi|${p.diShi}`}>{p.diShi}</span>)}
       </div>
 
       <div className="wx-bar" aria-label={`五行 ${WU_XING_ORDER.map((w) => w + c.wuXing[w]).join(' ')}`}>
@@ -41,7 +41,7 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
         </div>
         <div className="wx-legend">
           {WU_XING_ORDER.map((w, i) => (
-            <span key={w} className={c.wuXing[w] ? `wx-${WX_KEYS[i]}` : 'zero'}>
+            <span key={w} className={c.wuXing[w] ? `wx-${WX_KEYS[i]}` : 'zero'} data-hint={`bz-wx|${w}`}>
               {w}<b>{c.wuXing[w]}</b>
             </span>
           ))}
@@ -49,18 +49,18 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
       </div>
 
       <dl className="facts">
-        <div><dt>日主</dt><dd><Gz text={c.dayMaster.slice(0, 1)} />{c.dayMaster.slice(1)}</dd></div>
-        <div><dt>月令</dt><dd><Gz text={c.yueLing.slice(0, 1)} />{c.yueLing.slice(1, 2)}<small className="season">{c.yueLing.slice(3)}</small></dd></div>
-        <div><dt>空亡</dt><dd><Gz text={c.kongWang} /></dd></div>
-        <div><dt>胎元</dt><dd><Gz text={c.taiYuan} /></dd></div>
-        {c.mingGong && <div><dt>命宫</dt><dd><Gz text={c.mingGong} /></dd></div>}
-        <div><dt>起运</dt><dd>{c.startYun.replace('起运', '')}</dd></div>
+        <div data-hint="bz-fact|日主"><dt>日主</dt><dd><Gz text={c.dayMaster.slice(0, 1)} />{c.dayMaster.slice(1)}</dd></div>
+        <div data-hint="bz-fact|月令"><dt>月令</dt><dd><Gz text={c.yueLing.slice(0, 1)} />{c.yueLing.slice(1, 2)}<small className="season">{c.yueLing.slice(3)}</small></dd></div>
+        <div data-hint="bz-fact|空亡"><dt>空亡</dt><dd><Gz text={c.kongWang} /></dd></div>
+        <div data-hint="bz-fact|胎元"><dt>胎元</dt><dd><Gz text={c.taiYuan} /></dd></div>
+        {c.mingGong && <div data-hint="bz-fact|命宫"><dt>命宫</dt><dd><Gz text={c.mingGong} /></dd></div>}
+        <div data-hint="bz-fact|起运"><dt>起运</dt><dd>{c.startYun.replace('起运', '')}</dd></div>
       </dl>
 
-      <h3 className="chart-h">大运</h3>
+      <h3 className="chart-h" data-hint="bz-fact|大运">大运</h3>
       <div className="dayun" data-hscroll>
         {c.daYun.map((d) => (
-          <div key={d.startYear} className={d === c.currentDaYun ? 'now' : ''}>
+          <div key={d.startYear} className={d === c.currentDaYun ? 'now' : ''} data-hint={`bz-dayun|${d.ganZhi}|${d.shiShen}`}>
             <small>{d.shiShen}</small>
             <Gz text={d.ganZhi[0]} className="g" />
             <Gz text={d.ganZhi[1]} className="g" />

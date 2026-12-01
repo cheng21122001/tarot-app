@@ -1,0 +1,19 @@
+.hint-card {
+  position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 25;
+  width: min(648px, calc(100% - 24px)); max-height: 46vh; overflow-y: auto;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 12px 16px 14px;
+  box-shadow: 0 10px 32px color-mix(in srgb, var(--ink) 18%, transparent);
+  animation: hint-up .18s ease-out;
+}
+.hint-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.hint-head strong { font-family: var(--kai); font-size: 22px; font-weight: 400; }
+.hint-head .link { padding: 4px 0; font-size: 14px; text-decoration: none; }
+.hint-card p { margin: 6px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink); }
+.hint-card p + p { color: var(--ink-2); font-size: 14px; }
+@keyframes hint-up { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* 可点的字：手型光标，按下变淡；整页底部留出卡片的位置 */
+[data-hint], .ziwei-wrap .iztro-star, .ziwei-wrap .iztro-palace-name { cursor: pointer; }
+[data-hint]:active { opacity: .55; }
+.hint-tip { font-size: 13px; color: var(--ink-3); margin: 8px 0 10px; }
+body:has(.hint-card) .page { padding-bottom: 52vh; }

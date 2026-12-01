@@ -116,3 +116,6 @@
 .schools button.on strong::after { content: " ✓"; font-family: var(--sans); font-size: 13px; }
 .steps h2.sub { margin-top: 16px; }
 .year-field { margin: 12px 0 0; }
+
+/* 首页命主按首字母分组 */
+.letter-group h2.letter { position: sticky; top: 64px; z-index: 4; background: var(--paper); font-size: 13px; font-weight: 600; letter-spacing: .08em; color: var(--ink-3); margin: 14px 0 0; padding: 4px 0; border-bottom: 1px solid var(--rule); }

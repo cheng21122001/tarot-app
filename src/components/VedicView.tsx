@@ -16,11 +16,11 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
           const house = ((s - c.baseSign + 12) % 12) + 1;
           return (
             <div key={s} className={`si-cell${c.lagna?.sign === s ? ' asc' : ''}`} style={{ gridRow: row, gridColumn: col }}>
-              <span className="si-sign">{name}<small>{house}</small></span>
+              <span className="si-sign" data-hint={`vd-sign|${name}|${house}`}>{name}<small>{house}</small></span>
               <span className="si-planets">
-                {c.lagna?.sign === s && <b className="si-asc">升</b>}
+                {c.lagna?.sign === s && <b className="si-asc" data-hint="vd-term|升">升</b>}
                 {here.map((p) => (
-                  <span key={p.id} className={p.dignity === '入旺' ? 'up' : p.dignity === '落陷' ? 'down' : ''}>
+                  <span key={p.id} className={p.dignity === '入旺' ? 'up' : p.dignity === '落陷' ? 'down' : ''} data-hint={`vd-planet|${PLANET_NAMES[p.id]}|${SIGNS[p.sign]}/${p.house}`}>
                     {PLANET_SHORT[p.id]}
                     {p.retro && p.id !== 'rahu' && p.id !== 'ketu' && <sup>R</sup>}
                   </span>
@@ -39,12 +39,12 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
 
       <table className="v-table">
         <thead>
-          <tr><th>星</th><th>星座</th><th>宫</th><th>星宿</th><th /></tr>
+          <tr><th>星</th><th>星座</th><th>宫</th><th data-hint="vd-term|星宿">星宿</th><th /></tr>
         </thead>
         <tbody>
           {c.lagna && (
             <tr className="asc-row">
-              <td>上升</td>
+              <td data-hint="vd-term|上升">上升</td>
               <td>{SIGNS[c.lagna.sign]} <small>{formatDeg(c.lagna.deg)}</small></td>
               <td>1</td>
               <td>{NAKSHATRAS[c.lagna.nak][1]}<small>{c.lagna.pada}</small></td>
@@ -53,23 +53,23 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
           )}
           {c.planets.map((p) => (
             <tr key={p.id}>
-              <td>{PLANET_NAMES[p.id]}</td>
-              <td>{SIGNS[p.sign]} <small>{formatDeg(p.deg)}</small></td>
+              <td data-hint={`vd-planet|${PLANET_NAMES[p.id]}|${SIGNS[p.sign]}/${p.house}`}>{PLANET_NAMES[p.id]}</td>
+              <td data-hint={`vd-sign|${SIGNS[p.sign]}|${p.house}`}>{SIGNS[p.sign]} <small>{formatDeg(p.deg)}</small></td>
               <td>{p.house}</td>
               <td>{NAKSHATRAS[p.nak][1]}<small>{p.pada}</small></td>
               <td className="tags">
-                {p.dignity && <em className={p.dignity === '落陷' ? 'down' : 'up'}>{p.dignity}</em>}
-                {p.retro && p.id !== 'rahu' && p.id !== 'ketu' && <em>逆行</em>}
+                {p.dignity && <em className={p.dignity === '落陷' ? 'down' : 'up'} data-hint={`vd-term|${p.dignity}`}>{p.dignity}</em>}
+                {p.retro && p.id !== 'rahu' && p.id !== 'ketu' && <em data-hint="vd-term|逆行">逆行</em>}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
 
-      <h3 className="chart-h">大运 <small>{c.dashaBalance}</small></h3>
+      <h3 className="chart-h" data-hint="vd-term|大运">大运 <small>{c.dashaBalance}</small></h3>
       <div className="dayun" data-hscroll>
         {c.mahadashas.map((d) => (
-          <div key={d.start.getTime()} className={d === c.currentMd ? 'now' : ''}>
+          <div key={d.start.getTime()} className={d === c.currentMd ? 'now' : ''} data-hint={`vd-dasha|${PLANET_NAMES[d.lord]}`}>
             <span className="g">{PLANET_SHORT[d.lord]}</span>
             <small>{ymd(d.start, c.tz).slice(0, 4)}</small>
             <small>{Math.max(0, Number(ymd(d.start, c.tz).slice(0, 4)) - c.birthYear)}岁</small>
@@ -79,7 +79,7 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
 
       {!showYear && c.currentMd && (
         <>
-          <h3 className="chart-h">{PLANET_NAMES[c.currentMd.lord]}大运里的小运</h3>
+          <h3 className="chart-h" data-hint="vd-term|小运">{PLANET_NAMES[c.currentMd.lord]}大运里的小运</h3>
           <ul className="v-list">
             {c.antardashas.map((d) => (
               <li key={d.start.getTime()} className={d === c.currentAd ? 'now' : ''}>
