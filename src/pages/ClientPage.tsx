@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { buildChart } from '../bazi/chart';
 import { BirthEditor } from '../components/BirthEditor';
 import { ChartView } from '../components/ChartView';
@@ -12,7 +12,6 @@ import { SIGNS } from '../vedic/chart';
 import { sunMonths } from '../vedic/months';
 import { vedicRelations } from '../vedic/relations';
 import { RelationList } from '../components/RelationList';
-import { baziPlain, vedicPlain } from '../summary/plain';
 import { lookup, withRelated, type Hint } from '../hints/resolve';
 import { useAutosave } from '../lib/useAutosave';
 import { buildVedicChart } from '../vedic/chart';
@@ -45,20 +44,6 @@ export function ClientPage(props: {
   }, [year]);
   const baziRels = useMemo(() => (chart ? baziRelations(chart) : []), [birthKey, Boolean(chart), year]);
   const vedicRels = useMemo(() => (vedic ? vedicRelations(vedic) : []), [vedic]);
-  // 性格概括草稿：生成要用 iztro，懒加载，免得拖慢首屏。
-  const [draft, setDraft] = useState('');
-  useEffect(() => {
-    if (!chart) return;
-    let alive = true;
-    void import('../summary/generate').then((m) => alive && setDraft(m.draftSummary({ bazi: chart, ziwei, vedic })));
-    return () => {
-      alive = false;
-    };
-  }, [birthKey, Boolean(chart)]);
-  const mine = (c.summary ?? '').trim() !== '';
-  const regenerate = () => {
-    if (window.confirm('按盘面重新生成会替换掉你改过的性格概括，确定吗？')) change({ summary: '' });
-  };
   const [view, setView] = useState<View>('bazi');
   const [pickingCompat, setPickingCompat] = useState(false);
   const [hint, setHint] = useState<Hint | null>(null);
@@ -123,17 +108,6 @@ export function ClientPage(props: {
         </header>
       )}
 
-      {chart && !editing && (
-        <section className="block summary-block">
-          <h2>
-            性格概括
-            <small>{mine ? '你的版本' : '按盘面生成的草稿，改了就存成你的版本'}</small>
-          </h2>
-          <textarea className="summary-text" value={mine ? c.summary : draft} placeholder="正在按盘面生成…" onChange={(e) => change({ summary: e.target.value })} />
-          {mine && <button type="button" className="link" onClick={regenerate}>按盘面重新生成</button>}
-        </section>
-      )}
-
       {chart && (
         <div className="seg system-tabs">
           {(['bazi', 'vedic', 'ziwei'] as const).map((s) => (
@@ -170,7 +144,7 @@ export function ClientPage(props: {
             <section className="block chart-block" onClick={onChartClick}>
               <VedicView chart={vedic} showYear />
             </section>
-            <RelationList items={vedicRels} plain={vedicPlain(vedic)} />
+            <RelationList items={vedicRels} />
           </>
         ) : (
           <p className="hint">
@@ -183,7 +157,7 @@ export function ClientPage(props: {
           <section className="block chart-block" onClick={onChartClick}>
             <ChartView chart={chart} showYear />
           </section>
-          <RelationList items={baziRels} plain={baziPlain(chart)} />
+          <RelationList items={baziRels} />
         </>
       ) : (
         <p className="hint">{c.birth.date.replace(/-/g, '') ? '这个日期不存在，请检查（农历注意闰月和小月）。' : '填好出生日期，这里会自动排出命盘。'}</p>

@@ -1,7 +1,6 @@
 import { Component, useMemo, type ReactNode } from 'react';
 import { Iztrolabe } from 'react-iztro';
 import { withRelated, ziweiLookup, type Hint } from '../hints/resolve';
-import { ziweiPlain } from '../summary/plainZiwei';
 import { ziweiDecades, ziweiMonths, ziweiYear } from '../ziwei/months';
 import { ziweiRelations } from '../ziwei/relations';
 import './chart.css';
@@ -41,13 +40,6 @@ export default function ZiweiView({ input, horoscopeDate, onHint }: { input: Ziw
       return null;
     }
   }, [key, horoscopeDate]);
-  const plainText = useMemo(() => {
-    try {
-      return ziweiPlain(input, year, horoscopeDate);
-    } catch {
-      return '';
-    }
-  }, [key, year, horoscopeDate]);
   return (
     <>
       <section className="block chart-block">
@@ -120,7 +112,7 @@ export default function ZiweiView({ input, horoscopeDate, onHint }: { input: Ziw
           </div>
         </section>
       )}
-      <RelationList items={rels} plain={plainText} />
+      <RelationList items={rels} />
     </>
   );
 }

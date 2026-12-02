@@ -41,8 +41,4 @@ body:has(.hint-card) .page { padding-bottom: 64vh; }
 .terms dt { font-family: var(--kai); font-size: 16px; color: var(--ink); }
 .terms dd { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
 
-/* 简单说 */
-.plain { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--cinnabar); border-radius: 0 10px 10px 0; padding: 10px 14px 12px; margin: 0 0 16px; }
-.plain h3 { margin: 0 0 4px; font-family: var(--kai); font-weight: 400; font-size: 18px; }
-.plain p { margin: 0; font-size: 15px; line-height: 1.85; color: var(--ink); }
 .rel-block > .terms { margin: 0 0 6px; border-top: 0; padding-top: 0; }
