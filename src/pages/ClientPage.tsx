@@ -10,6 +10,7 @@ import { monthRelations } from '../bazi/months';
 import { baziRelations } from '../bazi/relations';
 import { SIGNS } from '../vedic/chart';
 import { sunMonths } from '../vedic/months';
+import { vedicLookup } from '../vedic/hint';
 import { vedicRelations } from '../vedic/relations';
 import { RelationList } from '../components/RelationList';
 import { lookup, withRelated, type Hint } from '../hints/resolve';
@@ -63,7 +64,7 @@ export function ClientPage(props: {
       }
       return;
     }
-    const h = spec ? withRelated(lookup(spec), rels) : null;
+    const h = spec ? withRelated((spec.startsWith('vd-') && vedic ? vedicLookup(vedic, spec) : null) ?? lookup(spec), rels) : null;
     if (h) setHint(h);
   };
   // 出生信息已经能排盘的默认收起表单，新建或信息不全时展开。

@@ -1,4 +1,5 @@
 import type { Relation } from '../bazi/relations';
+import { NAK_INFO } from '../hints/vedic';
 import { dignity, NAKSHATRAS, PLANET_NAMES, saturnFromMoon, SIGNS, signLord, type PlanetId, type VedicChart } from './chart';
 
 // 吠陀进阶：功能吉凶星、九分盘（D9）、土星七年半、月亮星宿。
@@ -32,17 +33,7 @@ export function functionalRole(c: VedicChart, id: PlanetId): Role {
   return { role: '中性', why: hs };
 }
 
-const NAK_TEXT = [
-  '敏捷、开创，有疗愈天赋，做事快。', '承担力强、爱憎分明，人生常有转变的课题。', '锐利直接、有原则，像火一样能断能炼。',
-  '有美感和魅力，重享受和物质安稳。', '好奇、爱探索，总在寻找，心思灵活。', '情绪强烈，经历风暴后成长，思想深刻。',
-  '回归与复原，乐观宽厚，常失而复得。', '滋养、守护，是最吉的星宿之一，有责任感。', '敏锐、洞察人心、有谋略，也容易多疑。',
-  '重家族和传承，有尊贵感和领导欲。', '爱享受、浪漫，有创造力。', '可靠、重承诺，乐于助人和合作。',
-  '手巧务实、幽默，善于技艺。', '审美好，爱设计和打造，有个人魅力。', '独立灵活，像风一样自由，善交际。',
-  '目标感强、执着，为了目标全力以赴。', '重友情和忠诚，能在逆境中合作成事。', '有担当和保护欲，也有权力欲和好胜心。',
-  '追根究底，喜欢推倒重来，经历连根拔起的变化。', '自信、不服输，有感染力。', '正直持久，重原则，最终能赢。',
-  '善于倾听、好学，重知识和传承。', '有节奏感，和音乐、财富有缘，在团体里有存在感。', '独立神秘，有疗愈和研究的天赋，爱独处。',
-  '理想主义、热烈，两面性强。', '深沉稳重，有灵性和自制力。', '温和慈悲，善于照顾和引导人。',
-];
+
 
 export function vedicExtra(c: VedicChart): Relation[] {
   const out: Relation[] = [];
@@ -97,7 +88,14 @@ export function vedicExtra(c: VedicChart): Relation[] {
 
   // 月亮星宿
   const nak = c.moon.nak;
-  out.push({ title: `月亮星宿：${NAKSHATRAS[nak][1]}宿（${NAKSHATRAS[nak][0]}）`, text: `月亮落在第${nak + 1}宿 ${NAKSHATRAS[nak][0]}（对应二十八宿的${NAKSHATRAS[nak][1]}宿）第${c.moon.pada}足。${NAK_TEXT[nak]}吠陀占星里月亮星宿最能反映一个人的心性，大运也从它起算。`, weight: 8, keys: [pk('moon')] });
+  out.push({ title: `月亮星宿：${NAKSHATRAS[nak][1]}宿（${NAKSHATRAS[nak][0]}）`, text: `月亮落在第${nak + 1}宿 ${NAKSHATRAS[nak][0]}（对应二十八宿的${NAKSHATRAS[nak][1]}宿）第${c.moon.pada}足。${NAK_INFO[nak].text}吠陀占星里月亮星宿最能反映一个人的心性，大运也从它起算。`, weight: 8, keys: [pk('moon')] });
+
+  // 耆米尼的灵魂星和配偶星：七颗实星按星座内度数排
+  const byDeg = [...real].sort((a, b) => b.deg - a.deg);
+  const ak = byDeg[0];
+  const dk = byDeg[byDeg.length - 1];
+  out.push({ title: `灵魂星（Atmakaraka）：${PLANET_NAMES[ak.id]}`, text: `七颗实星里${PLANET_NAMES[ak.id]}在自己星座里的度数最高（${SIGNS[ak.sign]} ${Math.floor(ak.deg)}°），是灵魂星，代表这辈子最在意、最要修的功课。它在 D9 落${SIGNS[ak.navamsa]}，这个星座叫 Karakamsa，看人生志向。`, weight: 7, keys: [pk(ak.id)] });
+  out.push({ title: `配偶星（Darakaraka）：${PLANET_NAMES[dk.id]}`, text: `度数最低的${PLANET_NAMES[dk.id]}（${SIGNS[dk.sign]} ${Math.floor(dk.deg)}°）是配偶星，伴侣身上常带有${PLANET_NAMES[dk.id]}的特质。`, weight: 5, keys: [pk(dk.id)] });
 
   return out;
 }

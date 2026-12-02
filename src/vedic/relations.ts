@@ -181,9 +181,11 @@ export function vedicRelations(c: VedicChart): Relation[] {
     const md = by(c.currentMd.lord);
     const ad = c.currentAd ? by(c.currentAd.lord) : null;
     const rel = ad ? dist(md.sign, ad.sign) : 0;
+    const mdRuled = housesRuled(md.id);
+    const mdLord = signLord(md.sign);
     out.push({
       title: `当前${N(md.id)}大运${ad ? ` · ${N(ad.id)}小运` : ''}`,
-      text: `正在走${N(md.id)}大运。${N(md.id)}落${md.house}宫${md.dignity ? `、${md.dignity}` : ''}，主管第${housesRuled(md.id).join('、') || '—'}宫，这几年的重心在${[md.house, ...housesRuled(md.id)].filter((v, i, a) => a.indexOf(v) === i).map((h) => TOPIC[h]).join('、')}。${ad ? `小运${N(ad.id)}落${ad.house}宫，在大运主星起算的第${rel}宫，${[6, 8, 12].includes(rel) ? '两星位置相克（6/8/12），这段小运多摩擦、要稳着走' : [1, 4, 5, 7, 9, 10].includes(rel) ? '两星位置相合，这段小运顺手' : '两星关系平常'}。` : ''}`,
+      text: `正在走${N(md.id)}大运。${N(md.id)}落${md.house}宫${md.dignity ? `、${md.dignity}` : ''}，${mdRuled.length ? `主管第${mdRuled.join('、')}宫` : `是影子星，不主管宫位，借所在星座的主星${N(mdLord)}行事（${N(mdLord)}主第${housesRuled(mdLord).join('、')}宫）`}，这几年的重心在${[md.house, ...(mdRuled.length ? mdRuled : housesRuled(mdLord))].filter((v, i, a) => a.indexOf(v) === i).map((h) => TOPIC[h]).join('、')}。${ad ? `小运${N(ad.id)}落${ad.house}宫，在大运主星起算的第${rel}宫，${[6, 8, 12].includes(rel) ? '两星位置相克（6/8/12），这段小运多摩擦、要稳着走' : [1, 4, 5, 7, 9, 10].includes(rel) ? '两星位置相合，这段小运顺手' : '两星关系平常'}。` : ''}`,
       weight: 9,
       keys: [pkey(md.id), ...(ad ? [pkey(ad.id)] : []), hkey(md.house)],
     });

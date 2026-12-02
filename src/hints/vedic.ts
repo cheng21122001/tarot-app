@@ -54,3 +54,40 @@ export const TERMS: Record<string, string> = {
   上升: '出生那一刻东方地平线上升起的星座，就是第1宫，决定整张盘的宫位，最看个人特质。',
   升: '上升所在的星座，就是第1宫。',
 };
+
+// 二十七星宿：主星（决定从这里起的大运）、守护神、象征、性情。顺序同 vedic/chart.ts 的 NAKSHATRAS。
+export const NAK_INFO: { deity: string; symbol: string; text: string }[] = [
+  { deity: '双马童（Ashvins，天界医神）', symbol: '马头', text: '敏捷、开创，有疗愈天赋，做事快。' },
+  { deity: '阎摩（Yama，死亡与法则之神）', symbol: '子宫', text: '承担力强、爱憎分明，人生常有转变的课题。' },
+  { deity: '阿耆尼（Agni，火神）', symbol: '剃刀、火焰', text: '锐利直接、有原则，像火一样能断能炼。' },
+  { deity: '生主（Prajapati，造物主）', symbol: '牛车', text: '有美感和魅力，重享受和物质安稳。' },
+  { deity: '苏摩（Soma，月神）', symbol: '鹿头', text: '好奇、爱探索，总在寻找，心思灵活。' },
+  { deity: '楼陀罗（Rudra，风暴之神）', symbol: '泪滴', text: '情绪强烈，经历风暴后成长，思想深刻。' },
+  { deity: '阿底提（Aditi，众神之母）', symbol: '箭筒', text: '回归与复原，乐观宽厚，常失而复得。' },
+  { deity: '祈主（Brihaspati，众神之师）', symbol: '母牛乳房、花', text: '滋养、守护，是最吉的星宿之一，有责任感。' },
+  { deity: '那伽（Nagas，蛇神）', symbol: '盘蛇', text: '敏锐、洞察人心、有谋略，也容易多疑。' },
+  { deity: '祖灵（Pitris）', symbol: '王座', text: '重家族和传承，有尊贵感和领导欲。' },
+  { deity: '跋伽（Bhaga，福乐之神）', symbol: '床的前腿', text: '爱享受、浪漫，有创造力。' },
+  { deity: '阿利耶摩（Aryaman，契约与友谊之神）', symbol: '床的后腿', text: '可靠、重承诺，乐于助人和合作。' },
+  { deity: '娑维陀利（Savitar，日神）', symbol: '手', text: '手巧务实、幽默，善于技艺。' },
+  { deity: '工巧天（Tvashtar / Vishvakarma）', symbol: '明珠', text: '审美好，爱设计和打造，有个人魅力。' },
+  { deity: '伐由（Vayu，风神）', symbol: '风中的嫩芽', text: '独立灵活，像风一样自由，善交际。' },
+  { deity: '因陀罗与阿耆尼（Indra-Agni）', symbol: '凯旋门', text: '目标感强、执着，为了目标全力以赴。' },
+  { deity: '密多罗（Mitra，友谊之神）', symbol: '莲花', text: '重友情和忠诚，能在逆境中合作成事。' },
+  { deity: '因陀罗（Indra，众神之王）', symbol: '耳环、伞', text: '有担当和保护欲，也有权力欲和好胜心。' },
+  { deity: '尼哩底（Nirriti，毁灭女神）', symbol: '捆在一起的根', text: '追根究底，喜欢推倒重来，经历连根拔起的变化。' },
+  { deity: '阿帕斯（Apas，水神）', symbol: '扇子', text: '自信、不服输，有感染力。' },
+  { deity: '众天神（Vishvedevas）', symbol: '象牙', text: '正直持久，重原则，最终能赢。' },
+  { deity: '毗湿奴（Vishnu）', symbol: '耳朵、三个脚印', text: '善于倾听、好学，重知识和传承。' },
+  { deity: '八婆薮（Vasus，八方元素神）', symbol: '鼓', text: '有节奏感，和音乐、财富有缘，在团体里有存在感。' },
+  { deity: '伐楼那（Varuna，水与天律之神）', symbol: '空心圆', text: '独立神秘，有疗愈和研究的天赋，爱独处。' },
+  { deity: '独脚山羊（Aja Ekapada）', symbol: '双面人、剑', text: '理想主义、热烈，两面性强。' },
+  { deity: '深海之蛇（Ahir Budhnya）', symbol: '双生子、床的后腿', text: '深沉稳重，有灵性和自制力。' },
+  { deity: '普善（Pushan，护路之神）', symbol: '鱼', text: '温和慈悲，善于照顾和引导人。' },
+];
+
+export const D9 = '九分盘（D9，Navamsa）把每个星座再切成九份，看一颗星的内在品质和后劲，也是看婚姻的主要分盘。本命盘强、D9 也强才算真强。';
+
+export const DASHA = '维姆肖塔里大运（Vimshottari）：九颗星轮流掌管一段人生，共 120 年，从出生时月亮所在星宿的主星开始。走到哪颗星的大运，就看它在盘里落哪宫、主哪几宫、状态好坏。每段大运里又按同样顺序分九段小运（Antardasha）。';
+
+export const KARAKA = '灵魂星（Atmakaraka）：耆米尼（Jaimini）体系里，七颗实星中在自己星座里度数最高的那颗，代表这辈子灵魂最在意、要修的功课。度数最低的是配偶星（Darakaraka），看伴侣的样子。';

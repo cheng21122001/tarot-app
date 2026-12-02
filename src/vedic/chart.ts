@@ -26,7 +26,7 @@ export const NAKSHATRAS: [string, string][] = [
 const NAK_SPAN = 360 / 27;
 
 // 维姆肖塔里大运：九曜轮值，共 120 年。
-const DASHA_ORDER: PlanetId[] = ['ketu', 'venus', 'sun', 'moon', 'mars', 'rahu', 'jupiter', 'saturn', 'mercury'];
+export const DASHA_ORDER: PlanetId[] = ['ketu', 'venus', 'sun', 'moon', 'mars', 'rahu', 'jupiter', 'saturn', 'mercury'];
 const DASHA_YEARS: Record<PlanetId, number> = { ketu: 7, venus: 20, sun: 6, moon: 10, mars: 7, rahu: 18, jupiter: 16, saturn: 19, mercury: 17 };
 const YEAR_MS = 365.2425 * 86_400_000;
 
@@ -107,7 +107,7 @@ export function signLord(sign: number): PlanetId {
   return SIGN_LORD[sign];
 }
 
-function subPeriods(md: Dasha): Dasha[] {
+export function subPeriods(md: Dasha): Dasha[] {
   const total = md.end.getTime() - md.start.getTime();
   const i = DASHA_ORDER.indexOf(md.lord);
   let t = md.start.getTime();

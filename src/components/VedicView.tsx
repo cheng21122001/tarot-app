@@ -1,4 +1,4 @@
-import { dashaText, formatDeg, md, NAKSHATRAS, PLANET_NAMES, PLANET_SHORT, saturnFromMoon, SIGNS, ymd, type VedicChart } from '../vedic/chart';
+import { dashaText, formatDeg, md, NAKSHATRAS, PLANET_NAMES, PLANET_SHORT, saturnFromMoon, SIGNS, subPeriods, ymd, type VedicChart } from '../vedic/chart';
 import { functionalRole } from '../vedic/extra';
 import { sunMonths } from '../vedic/months';
 import '../components/chart.css';
@@ -50,16 +50,16 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
               <td data-hint="vd-term|上升">上升</td>
               <td>{SIGNS[c.lagna.sign]} <small>{formatDeg(c.lagna.deg)}</small></td>
               <td>1</td>
-              <td>{NAKSHATRAS[c.lagna.nak][1]}<small>{c.lagna.pada}</small></td>
+              <td data-hint={`vd-nak|${c.lagna.nak}|${c.lagna.pada}|上升`}>{NAKSHATRAS[c.lagna.nak][1]}<small>{c.lagna.pada}</small></td>
               <td />
             </tr>
           )}
           {c.planets.map((p) => (
             <tr key={p.id}>
               <td data-hint={`vd-planet|${PLANET_NAMES[p.id]}|${SIGNS[p.sign]}/${p.house}`}>{PLANET_NAMES[p.id]}</td>
-              <td data-hint={`vd-sign|${SIGNS[p.sign]}|${p.house}`}>{SIGNS[p.sign]} <small>{formatDeg(p.deg)}</small><br /><small className={p.sign === p.navamsa ? 'vargo' : ''}>D9 {SIGNS[p.navamsa]}</small></td>
+              <td><span data-hint={`vd-sign|${SIGNS[p.sign]}|${p.house}`}>{SIGNS[p.sign]} <small>{formatDeg(p.deg)}</small></span><br /><small className={p.sign === p.navamsa ? 'vargo' : ''} data-hint={`vd-d9|${p.id}`}>D9 {SIGNS[p.navamsa]}</small></td>
               <td>{p.house}</td>
-              <td>{NAKSHATRAS[p.nak][1]}<small>{p.pada}</small></td>
+              <td data-hint={`vd-nak|${p.nak}|${p.pada}|${PLANET_NAMES[p.id]}`}>{NAKSHATRAS[p.nak][1]}<small>{p.pada}</small></td>
               <td className="tags">
                 {p.dignity && <em className={p.dignity === '落陷' ? 'down' : 'up'} data-hint={`vd-term|${p.dignity}`}>{p.dignity}</em>}
                 {p.retro && p.id !== 'rahu' && p.id !== 'ketu' && <em data-hint="vd-term|逆行">逆行</em>}
@@ -72,8 +72,8 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
 
       <h3 className="chart-h">大运 <small>{c.dashaBalance}</small></h3>
       <div className="dayun" data-hscroll>
-        {c.mahadashas.map((d) => (
-          <div key={d.start.getTime()} className={d === c.currentMd ? 'now' : ''} data-hint={`vd-dasha|${PLANET_NAMES[d.lord]}`}>
+        {c.mahadashas.map((d, i) => (
+          <div key={d.start.getTime()} className={d === c.currentMd ? 'now' : ''} data-hint={`vd-md|${i}`}>
             <span className="g">{PLANET_SHORT[d.lord]}</span>
             <small>{ymd(d.start, c.tz).slice(0, 4)}</small>
             <small>{Math.max(0, Number(ymd(d.start, c.tz).slice(0, 4)) - c.birthYear)}岁</small>
@@ -85,8 +85,8 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
         <>
           <h3 className="chart-h">{PLANET_NAMES[c.currentMd.lord]}大运里的小运</h3>
           <ul className="v-list">
-            {c.antardashas.map((d) => (
-              <li key={d.start.getTime()} className={d === c.currentAd ? 'now' : ''}>
+            {c.antardashas.map((d, k) => (
+              <li key={d.start.getTime()} className={d === c.currentAd ? 'now' : ''} data-hint={`vd-ad|${c.mahadashas.indexOf(c.currentMd!)}|${k}`}>
                 <span>{PLANET_NAMES[d.lord]}</span>
                 <small>{ymd(d.start, c.tz)} 起</small>
               </li>
@@ -100,7 +100,7 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
           <h3 className="chart-h">{c.year} 年的大运小运</h3>
           <ul className="v-list">
             {c.yearDashas.map((x) => (
-              <li key={x.ad.start.getTime()}>
+              <li key={x.ad.start.getTime()} className={x.ad.lord === c.currentAd?.lord && x.md === c.currentMd ? 'now' : ''} data-hint={`vd-ad|${c.mahadashas.indexOf(x.md)}|${subPeriods(x.md).findIndex((a) => a.start.getTime() === x.ad.start.getTime())}`}>
                 <span>{PLANET_NAMES[x.md.lord]} / {PLANET_NAMES[x.ad.lord]}</span>
                 <small>{dashaText(x.ad, c.tz).replace(/^.*?（/, '').replace('）', '')}</small>
               </li>
@@ -110,10 +110,10 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
           <h3 className="chart-h">慢星行运 <small>宫位：从上升 / 从月亮</small></h3>
           <ul className="v-list">
             {(['jupiter', 'saturn', 'rahu', 'ketu'] as const).flatMap((id) =>
-              c.transits[id].map((s) => {
+              c.transits[id].map((s, k) => {
                 const sat = id === 'saturn' ? saturnFromMoon(s.fromMoon) : null;
                 return (
-                  <li key={id + s.from.getTime()}>
+                  <li key={id + s.from.getTime()} data-hint={`vd-tr|${id}|${k}`}>
                     <span>{PLANET_NAMES[id]} {SIGNS[s.sign]}</span>
                     <small>
                       {md(s.from, c.tz)}–{md(s.to, c.tz)} · {s.fromLagna ?? '—'} / {s.fromMoon} 宫{sat ? ` · ${sat.replace(/（.*）/, '')}` : ''}
