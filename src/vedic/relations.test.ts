@@ -15,8 +15,8 @@ describe('vedicRelations', () => {
     expect(get('火星落陷有破')?.text).toContain('Neecha Bhanga');
     expect(get('火星是 Yogakaraka')?.text).toContain('第5、10宫');
   });
-  it('落陷的宫主落角宫说好坏参半', () => {
-    expect(get('10宫主火星落1宫')?.text).toContain('好坏参半');
+  it('宫主落宫只讲位置', () => {
+    expect(get('10宫主火星落1宫')?.text).toContain('落在角宫');
   });
   it('Gaja-Kesari 成立、Kemadruma 被部分抵消', () => {
     expect(get('Gaja-Kesari 瑜伽')).toBeTruthy();
@@ -35,17 +35,11 @@ describe('vedicRelations', () => {
   });
 });
 
-import { functionalRole } from './extra';
 describe('吠陀进阶', () => {
-  it('巨蟹上升：火星是 Yogakaraka，土星主7、8宫为凶，月亮命主星为吉', () => {
-    expect(functionalRole(c, 'mars').role).toBe('大吉');
-    expect(functionalRole(c, 'saturn').role).toBe('凶');
-    expect(functionalRole(c, 'moon').role).toBe('吉');
-  });
-  it('盘中要点有功能吉星、月亮星宿、当年土星', () => {
+  it('盘中要点有月亮星宿、当年土星，没有吉凶判断', () => {
     const t = rel.map((r) => r.title);
-    expect(t.some((x) => x.startsWith('功能吉星'))).toBe(true);
     expect(t.some((x) => x.startsWith('月亮星宿'))).toBe(true);
     expect(t.some((x) => x.startsWith('2026 年土星'))).toBe(true);
+    expect(rel.filter((r) => /吉星|凶星|好坏参半|摩擦|顺手|压力|福气/.test(r.title + r.text))).toEqual([]);
   });
 });

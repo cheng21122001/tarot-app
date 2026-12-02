@@ -1,5 +1,4 @@
 import { dashaText, formatDeg, md, NAKSHATRAS, PLANET_NAMES, PLANET_SHORT, saturnFromMoon, SIGNS, subPeriods, ymd, type VedicChart } from '../vedic/chart';
-import { functionalRole } from '../vedic/extra';
 import { sunMonths } from '../vedic/months';
 import '../components/chart.css';
 import './vedic.css';
@@ -63,7 +62,6 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
               <td className="tags">
                 {p.dignity && <em className={p.dignity === '落陷' ? 'down' : 'up'} data-hint={`vd-term|${p.dignity}`}>{p.dignity}</em>}
                 {p.retro && p.id !== 'rahu' && p.id !== 'ketu' && <em data-hint="vd-term|逆行">逆行</em>}
-                {(() => { const r = functionalRole(c, p.id).role; return r === '中性' ? null : <em className={r === '凶' ? 'down' : 'up'} data-hint={`vd-planet|${PLANET_NAMES[p.id]}|${SIGNS[p.sign]}/${p.house}`}>{r === '大吉' ? '大吉星' : r === '吉' ? '吉星' : '凶星'}</em>; })()}
               </td>
             </tr>
           ))}

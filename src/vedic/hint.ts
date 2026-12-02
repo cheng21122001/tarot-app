@@ -1,7 +1,6 @@
 import type { Hint } from '../hints/resolve';
 import { D9, DASHA, HOUSES, NAK_INFO, PLANETS } from '../hints/vedic';
 import { DASHA_ORDER, dignity, NAKSHATRAS, PLANET_NAMES, saturnFromMoon, SIGNS, signLord, subPeriods, ymd, type Dasha, type PlanetId, type VedicChart } from './chart';
-import { functionalRole } from './extra';
 
 // 吠陀盘上要结合这张盘才能解释的字：星宿、D9、大运小运、慢星行运。
 // data-hint 格式：vd-nak|星宿序号|足|谁、vd-d9|星、vd-md|大运序号、vd-ad|大运序号|小运序号、vd-tr|星|段序号。
@@ -19,10 +18,9 @@ function ruled(c: VedicChart, id: PlanetId): number[] {
 function inChart(c: VedicChart, id: PlanetId): string {
   const p = c.planets.find((x) => x.id === id)!;
   const hs = ruled(c, id);
-  const role = functionalRole(c, id);
   const lord = signLord(p.sign);
   const rule = hs.length ? `主管第${hs.join('、')}宫` : `影子星不主管宫位，借所在星座的主星${N(lord)}行事（${N(lord)}主第${ruled(c, lord).join('、')}宫）`;
-  return `${N(id)}在这张盘里落${SIGNS[p.sign]}、第${p.house}宫${p.dignity ? `，${p.dignity}` : ''}${p.retro && id !== 'rahu' && id !== 'ketu' ? '，逆行' : ''}；${rule}${role.role === '中性' ? '' : `，是功能${role.role === '凶' ? '凶星' : role.role === '大吉' ? '大吉星' : '吉星'}`}。`;
+  return `${N(id)}在这张盘里落${SIGNS[p.sign]}、第${p.house}宫${p.dignity ? `，${p.dignity}` : ''}${p.retro && id !== 'rahu' && id !== 'ketu' ? '，逆行' : ''}；${rule}。`;
 }
 
 const span = (d: Dasha, tz: string) => `${ymd(d.start, tz)} 至 ${ymd(d.end, tz)}`;
@@ -59,7 +57,7 @@ export function vedicLookup(c: VedicChart, spec: string): Hint | null {
         title: `${N(p.id)} · D9 ${SIGNS[p.navamsa]}`,
         lines: [
           D9,
-          `${N(p.id)}在本命盘落${SIGNS[p.sign]}${p.dignity ? `（${p.dignity}）` : ''}，在九分盘落${SIGNS[p.navamsa]}${d9 ? `（${d9}）` : ''}。${p.sign === p.navamsa ? '两盘同一个星座，叫 Vargottama，力量稳固。' : ''}`,
+          `${N(p.id)}在本命盘落${SIGNS[p.sign]}${p.dignity ? `（${p.dignity}）` : ''}，在九分盘落${SIGNS[p.navamsa]}${d9 ? `（${d9}）` : ''}。${p.sign === p.navamsa ? '两盘同一个星座，叫 Vargottama。' : ''}`,
         ],
         keys: [`vd:planet:${N(p.id)}`],
       };
@@ -93,8 +91,8 @@ export function vedicLookup(c: VedicChart, spec: string): Hint | null {
           `${span(ad, c.tz)}。`,
           inChart(c, ad.lord),
           md.lord === ad.lord
-            ? '大运主星自己的小运，大运的主题最集中的一段。'
-            : `${N(ad.lord)}在${N(md.lord)}起算的第${rel}宫。${[6, 8, 12].includes(rel) ? '两星位置相克（6/8/12），这段多摩擦。' : [1, 4, 5, 7, 9, 10].includes(rel) ? '两星位置相合，配合顺手。' : '两星关系平常。'}小运看大运的大方向下，具体落到哪些事上。`,
+            ? '大运主星自己的小运。'
+            : `${N(ad.lord)}在${N(md.lord)}起算的第${rel}宫。`,
         ],
         keys: [`vd:planet:${N(ad.lord)}`],
       };
@@ -112,7 +110,7 @@ export function vedicLookup(c: VedicChart, spec: string): Hint | null {
           ...(s.fromLagna ? [`从上升数是${shortHouse(s.fromLagna)}：${houseTopic(s.fromLagna)}。`] : []),
           `从月亮数是${shortHouse(s.fromMoon)}：${houseTopic(s.fromMoon)}。吠陀看行运常两头都看，从月亮数更贴近心里的感受。`,
           ...(here.length ? [`这个星座里有本命${here.join('、')}，${N(id)}经过时会牵动${here.length > 1 ? "它们" : "它"}。`] : []),
-          ...(sat ? [`${sat}：土星压力较重的时段，主责任加重、步调放慢。`] : []),
+          ...(sat ? [`从月亮数属于${sat}。`] : []),
           PLANETS[N(id)],
         ],
         keys: [`vd:planet:${N(id)}`],

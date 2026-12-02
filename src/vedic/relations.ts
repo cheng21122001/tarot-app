@@ -2,7 +2,7 @@ import type { Relation } from '../bazi/relations';
 import { PLANET_NAMES, SIGNS, signLord, type PlanetId, type VedicChart, type VPlanet } from './chart';
 import { vedicExtra } from './extra';
 
-// 吠陀盘里的牵连：宫主落宫、合相、相位、互换、王者瑜伽等常见瑜伽、燃烧、落陷破解、五大人瑜伽、火星凶位、当前大运小运。
+// 吠陀盘里的牵连：宫主落宫、合相、相位、互换、王者瑜伽等常见瑜伽、燃烧、落陷破解、五大人瑜伽、Mangal Dosha、当前大运小运。只讲位置和名目，不判断吉凶。
 // 按帕拉夏拉体系的通行说法；相位用整宫制（所有星照第 7 宫，火星另照 4、8，木星 5、9，土星 3、10；罗睺计都只算合相）。
 
 const TOPIC = ['', '本人', '钱财和家庭', '兄弟和勇气', '母亲和家宅', '子女和创造', '工作日常和健康', '婚姻伴侣', '变动和隐秘', '父亲和信仰', '事业地位', '收入和朋友', '花费和远方'];
@@ -40,9 +40,9 @@ export function vedicRelations(c: VedicChart): Relation[] {
     const lord = by(lordOf(h));
     const to = lord.house;
     let tone = '';
-    if (h === to) tone = '宫主守本宫，这一宫的事稳固、自己做得了主。';
-    else if (DUSTHANA.includes(to) && !DUSTHANA.includes(h)) tone = `落在难宫，${TOPIC[h]}方面多波折、要付出更多。`;
-    else if (KENDRA.includes(to) || TRIKONA.includes(to)) tone = `落在${KENDRA.includes(to) ? '角宫' : '三方宫'}，位置有力${lord.dignity === '落陷' ? '，但星本身落陷，好坏参半' : '，力量能发挥出来'}。`;
+    if (h === to) tone = '宫主守本宫。';
+    else if (DUSTHANA.includes(to)) tone = '落在难宫（6、8、12宫之一）。';
+    else if (KENDRA.includes(to) || TRIKONA.includes(to)) tone = `落在${KENDRA.includes(to) ? '角宫' : '三方宫'}。`;
     out.push({
       title: `${h === 1 ? '命主星' : `${h}宫主`}${N(lord.id)}落${to}宫`,
       text: `${hText(h)}的主星是${N(lord.id)}，落在${hText(to)}${lord.dignity ? `，${lord.dignity}` : ''}。「${TOPIC[h]}」和「${TOPIC[to]}」这两块连在一起。${tone}`,
@@ -58,13 +58,11 @@ export function vedicRelations(c: VedicChart): Relation[] {
     const ids = here.map((p) => p.id);
     const hasPair = (a: PlanetId, b: PlanetId) => ids.includes(a) && ids.includes(b);
     const notes: string[] = [];
-    if (hasPair('sun', 'mercury')) notes.push('日水同宫成 Budha-Aditya 瑜伽，主聪明、表达力和学业');
-    if (hasPair('moon', 'mars')) notes.push('月火同宫成 Chandra-Mangala 瑜伽，主赚钱的魄力，情绪也偏急');
-    if (hasPair('moon', 'jupiter')) notes.push('月木同宫，是 Gaja-Kesari 的一种，主心胸宽厚、受人敬重');
-    if (hasPair('venus', 'mars')) notes.push('金火同宫，感情热烈、吸引力强，也容易冲动');
-    if (hasPair('saturn', 'mars')) notes.push('土火同宫，一个踩刹车一个踩油门，做事有阻力、易憋闷');
-    for (const node of ['rahu', 'ketu'] as const) for (const lum of ['sun', 'moon'] as const) if (hasPair(node, lum)) notes.push(`${N(lum)}和${N(node)}同宫（Grahan 食相），${lum === 'sun' ? '自信和父亲方面' : '情绪和母亲方面'}容易被扰动`);
-    if (hasPair('jupiter', 'rahu')) notes.push('木星与罗睺同宫（Guru-Chandala），信念和老师缘有偏，宜辨别真伪');
+    if (hasPair('sun', 'mercury')) notes.push('日水同宫，叫 Budha-Aditya 瑜伽');
+    if (hasPair('moon', 'mars')) notes.push('月火同宫，叫 Chandra-Mangala 瑜伽');
+    if (hasPair('moon', 'jupiter')) notes.push('月木同宫，算 Gaja-Kesari 的一种');
+    for (const node of ['rahu', 'ketu'] as const) for (const lum of ['sun', 'moon'] as const) if (hasPair(node, lum)) notes.push(`${N(lum)}和${N(node)}同宫，叫 Grahan（食相）`);
+    if (hasPair('jupiter', 'rahu')) notes.push('木星与罗睺同宫，叫 Guru-Chandala');
     const h = here[0].house;
     out.push({
       title: `${here.map((p) => N(p.id)).join('')}合相（${SIGNS[s]}，${h}宫）`,
@@ -83,12 +81,10 @@ export function vedicRelations(c: VedicChart): Relation[] {
     });
     const hitsAsc = c.lagna && hs.includes(1);
     const hitsMoon = p.id !== 'moon' && hs.includes(moon.house);
-    const benefic = p.id === 'jupiter' || p.id === 'venus';
-    const malefic = p.id === 'saturn' || p.id === 'mars';
     out.push({
       title: `${N(p.id)}的相位`,
-      text: `${N(p.id)}从${p.house}宫照${targets.join('、')}。${hitsAsc ? `照到上升，${benefic ? '对本人是保护和福气' : malefic ? '对本人带来压力和磨炼' : '影响本人的性格'}。` : ''}${hitsMoon ? `照到月亮，${benefic ? '情绪得到安慰' : malefic ? '情绪容易受压' : '牵动情绪'}。` : ''}`,
-      weight: (hitsAsc || hitsMoon) && (benefic || malefic) ? 5 : 2,
+      text: `${N(p.id)}从${p.house}宫照${targets.join('、')}。${hitsAsc ? '照到上升。' : ''}${hitsMoon ? '照到月亮。' : ''}`,
+      weight: hitsAsc || hitsMoon ? 4 : 2,
       keys: [pkey(p.id), ...hs.map(hkey), ...P.filter((x) => hs.includes(x.house)).map((x) => pkey(x.id))],
     });
   }
@@ -98,7 +94,7 @@ export function vedicRelations(c: VedicChart): Relation[] {
     for (let j = i + 1; j < real.length; j++) {
       const [a, b] = [real[i], real[j]];
       if (signLord(a.sign) === b.id && signLord(b.sign) === a.id) {
-        out.push({ title: `${N(a.id)}${N(b.id)}互换`, text: `${N(a.id)}在${N(b.id)}的星座、${N(b.id)}在${N(a.id)}的星座，成互换（Parivartana）。两宫（${a.house}宫和${b.house}宫）紧密相连，像住进对方家里，力量互通，作用比合相还强。`, weight: 8, keys: [pkey(a.id), pkey(b.id), hkey(a.house), hkey(b.house)] });
+        out.push({ title: `${N(a.id)}${N(b.id)}互换`, text: `${N(a.id)}在${N(b.id)}的星座、${N(b.id)}在${N(a.id)}的星座，成互换（Parivartana），${a.house}宫和${b.house}宫连在一起。`, weight: 8, keys: [pkey(a.id), pkey(b.id), hkey(a.house), hkey(b.house)] });
       }
     }
   }
@@ -113,31 +109,31 @@ export function vedicRelations(c: VedicChart): Relation[] {
       const tag = [a.id, b.id].sort().join();
       if (a.id === b.id || seen.has(tag) || !together(a, b)) continue;
       seen.add(tag);
-      out.push({ title: `王者瑜伽（${N(a.id)}与${N(b.id)}）`, text: `角宫第${k}宫主${N(a.id)}和三方宫第${t}宫主${N(b.id)}${a.sign === b.sign ? '同宫' : dist(a.sign, b.sign) === 7 ? '对照' : '互换'}，成 Raja Yoga。主地位、权力和成就，走到这两颗星的大运小运时最显。`, weight: 8, keys: [pkey(a.id), pkey(b.id)] });
+      out.push({ title: `王者瑜伽（${N(a.id)}与${N(b.id)}）`, text: `角宫第${k}宫主${N(a.id)}和三方宫第${t}宫主${N(b.id)}${a.sign === b.sign ? '同宫' : dist(a.sign, b.sign) === 7 ? '对照' : '互换'}，成 Raja Yoga（王者瑜伽）。`, weight: 8, keys: [pkey(a.id), pkey(b.id)] });
     }
   }
   for (const p of real) {
     const ruled = housesRuled(p.id);
-    if (ruled.some((h) => [4, 7, 10].includes(h)) && ruled.some((h) => [5, 9].includes(h))) out.push({ title: `${N(p.id)}是 Yogakaraka`, text: `${N(p.id)}同时主管角宫和三方宫（第${ruled.join('、')}宫），是这张盘最吉的功能星（Yogakaraka），它的状态和它的大运特别重要。现在落${p.house}宫${p.dignity ? `，${p.dignity}` : ''}。`, weight: 8, keys: [pkey(p.id)] });
+    if (ruled.some((h) => [4, 7, 10].includes(h)) && ruled.some((h) => [5, 9].includes(h))) out.push({ title: `${N(p.id)}是 Yogakaraka`, text: `${N(p.id)}同时主管角宫和三方宫（第${ruled.join('、')}宫），叫 Yogakaraka。现在落${p.house}宫${p.dignity ? `，${p.dignity}` : ''}。`, weight: 8, keys: [pkey(p.id)] });
   }
   for (const w of [2, 11]) {
     for (const f of [5, 9]) {
       const [a, b] = [by(lordOf(w)), by(lordOf(f))];
-      if (a.id !== b.id && a.sign === b.sign) out.push({ title: `财富瑜伽（${N(a.id)}与${N(b.id)}）`, text: `第${w}宫主${N(a.id)}和第${f}宫主${N(b.id)}同宫，成 Dhana Yoga，主积累财富的能力。`, weight: 6, keys: [pkey(a.id), pkey(b.id)] });
+      if (a.id !== b.id && a.sign === b.sign) out.push({ title: `财富瑜伽（${N(a.id)}与${N(b.id)}）`, text: `第${w}宫主${N(a.id)}和第${f}宫主${N(b.id)}同宫，成 Dhana Yoga（财富瑜伽）。`, weight: 6, keys: [pkey(a.id), pkey(b.id)] });
     }
   }
   for (const h of DUSTHANA) {
     const l = by(lordOf(h));
-    if (DUSTHANA.includes(l.house) && l.house !== h) out.push({ title: `逆转王者瑜伽（${h}宫主${N(l.id)}）`, text: `难宫第${h}宫的主星${N(l.id)}落在另一个难宫第${l.house}宫，成 Viparita Raja Yoga，坏事抵消坏事，主逆境中翻身、对手自败。`, weight: 6, keys: [pkey(l.id), hkey(h), hkey(l.house)] });
+    if (DUSTHANA.includes(l.house) && l.house !== h) out.push({ title: `逆转王者瑜伽（${h}宫主${N(l.id)}）`, text: `难宫第${h}宫的主星${N(l.id)}落在另一个难宫第${l.house}宫，成 Viparita Raja Yoga（逆转王者瑜伽）。`, weight: 6, keys: [pkey(l.id), hkey(h), hkey(l.house)] });
   }
 
   // 以月亮看：Gaja-Kesari、Kemadruma
   const jup = by('jupiter');
-  if (KENDRA.includes(dist(moon.sign, jup.sign))) out.push({ title: 'Gaja-Kesari 瑜伽', text: `木星在月亮起算的第${dist(moon.sign, jup.sign)}宫（角宫），成象狮瑜伽。主有智慧、有声望，遇事有人帮、能化险为夷。${jup.dignity === '落陷' ? '但木星落陷，力量打折。' : ''}`, weight: 7, keys: [pkey('jupiter'), pkey('moon')] });
+  if (KENDRA.includes(dist(moon.sign, jup.sign))) out.push({ title: 'Gaja-Kesari 瑜伽', text: `木星在月亮起算的第${dist(moon.sign, jup.sign)}宫（角宫），成象狮瑜伽（Gaja-Kesari）。${jup.dignity === '落陷' ? '木星落陷。' : ''}`, weight: 7, keys: [pkey('jupiter'), pkey('moon')] });
   const besideMoon = P.filter((p) => !['sun', 'rahu', 'ketu', 'moon'].includes(p.id) && [2, 12].includes(dist(moon.sign, p.sign)));
   if (!besideMoon.length && !P.some((p) => p.id !== 'moon' && !['sun', 'rahu', 'ketu'].includes(p.id) && p.sign === moon.sign)) {
     const cancel = P.some((p) => !['rahu', 'ketu', 'moon'].includes(p.id) && KENDRA.includes(dist(moon.sign, p.sign)));
-    out.push({ title: 'Kemadruma 瑜伽', text: `月亮前后两宫（第2、12宫）都没有行星，月亮孤立，主内心孤单、缺少依靠感。${cancel ? '不过月亮的角宫有行星，这个瑜伽被部分抵消。' : ''}`, weight: cancel ? 4 : 6, keys: [pkey('moon')] });
+    out.push({ title: 'Kemadruma 瑜伽', text: `月亮前后两宫（第2、12宫）都没有行星，叫 Kemadruma。${cancel ? '月亮的角宫有行星，按传统算被破（部分抵消）。' : ''}`, weight: cancel ? 4 : 6, keys: [pkey('moon')] });
   }
 
   // 燃烧
@@ -147,14 +143,14 @@ export function vedicRelations(c: VedicChart): Relation[] {
     if (!orb) continue;
     const d = Math.abs((((p.lon - sun.lon) % 360) + 540) % 360 - 180);
     const lim = p.retro && p.id === 'mercury' ? 12 : p.retro && p.id === 'venus' ? 8 : orb;
-    if (d < lim) out.push({ title: `${N(p.id)}燃烧`, text: `${N(p.id)}离太阳只有${d.toFixed(1)}°，在燃烧范围（${lim}°）内，被太阳的光盖住，它代表的事（${housesRuled(p.id).map((h) => TOPIC[h]).join('、')}）不容易被看见、发挥受限。`, weight: 5, keys: [pkey(p.id), pkey('sun')] });
+    if (d < lim) out.push({ title: `${N(p.id)}燃烧`, text: `${N(p.id)}离太阳只有${d.toFixed(1)}°，在燃烧范围（${lim}°）内，叫燃烧（Combust）。`, weight: 5, keys: [pkey(p.id), pkey('sun')] });
   }
 
   // 入旺、入庙的五大人瑜伽；落陷与破解（Neecha Bhanga）
   const kendraOf = (sign: number) => (c.lagna && KENDRA.includes(dist(c.lagna.sign, sign))) || KENDRA.includes(dist(moon.sign, sign));
   for (const p of real) {
     const mp = MAHAPURUSHA[p.id];
-    if (mp && (p.dignity === '入旺' || p.dignity === '入庙') && KENDRA.includes(p.house)) out.push({ title: `${mp[0]}（${N(p.id)}）`, text: `${N(p.id)}${p.dignity}又落在角宫第${p.house}宫，成五大人瑜伽中的${mp[0]}：${mp[1]}。`, weight: 8, keys: [pkey(p.id)] });
+    if (mp && (p.dignity === '入旺' || p.dignity === '入庙') && KENDRA.includes(p.house)) out.push({ title: `${mp[0]}（${N(p.id)}）`, text: `${N(p.id)}${p.dignity}又落在角宫第${p.house}宫，成五大人瑜伽中的${mp[0]}。`, weight: 8, keys: [pkey(p.id)] });
     if (p.dignity !== '落陷') continue;
     const dispositor = by(signLord(p.sign));
     const exaltLord = P.find((x) => EXALT[x.id] === p.sign);
@@ -164,15 +160,15 @@ export function vedicRelations(c: VedicChart): Relation[] {
     if (KENDRA.includes(p.house)) reasons.push('它自己落在角宫');
     out.push({
       title: `${N(p.id)}落陷${reasons.length ? '有破' : '无破'}`,
-      text: `${N(p.id)}在${SIGNS[p.sign]}落陷，力量最弱。${reasons.length ? `但${reasons.join('，')}，成落陷破解（Neecha Bhanga），先抑后扬，经过磨炼反而有成就。` : '没有落陷破解的条件，它主管的事（' + housesRuled(p.id).map((h) => TOPIC[h]).join('、') + '）要多下功夫。'}`,
+      text: `${N(p.id)}在${SIGNS[p.sign]}落陷。${reasons.length ? `${reasons.join('，')}，符合落陷破解（Neecha Bhanga）的条件。` : '没有落陷破解（Neecha Bhanga）的条件。'}`,
       weight: reasons.length ? 7 : 6,
       keys: [pkey(p.id), hkey(p.house)],
     });
   }
 
-  // 火星凶位、罗计轴线
+  // Mangal Dosha、罗计轴线
   const mars = by('mars');
-  if (c.lagna && [1, 2, 4, 7, 8, 12].includes(mars.house)) out.push({ title: '火星凶位（Mangal Dosha）', text: `火星在上升起算的第${mars.house}宫，属常说的火星凶位，主婚姻里火气大、易争执。${mars.dignity === '入庙' || mars.dignity === '入旺' ? '火星入庙或入旺，凶性减轻。' : ''}很多流派有化解条件（如伴侣也有、或火星在自己星座），只作参考。`, weight: 4, keys: [pkey('mars'), hkey(7)] });
+  if (c.lagna && [1, 2, 4, 7, 8, 12].includes(mars.house)) out.push({ title: 'Mangal Dosha（火星位）', text: `火星在上升起算的第${mars.house}宫，按常见说法算 Mangal Dosha。${mars.dignity === '入庙' || mars.dignity === '入旺' ? `火星${mars.dignity}，很多流派认为这算化解。` : ''}各流派的判定和化解条件不一。`, weight: 4, keys: [pkey('mars'), hkey(7)] });
   const [rahu, ketu] = [by('rahu'), by('ketu')];
   out.push({ title: `罗计轴线 ${rahu.house}–${ketu.house} 宫`, text: `罗睺在${hText(rahu.house)}，计都在${hText(ketu.house)}。这辈子的渴望和功课在${TOPIC[rahu.house]}，容易执着、想要更多；${TOPIC[ketu.house]}是前世带来的熟悉领域，容易看淡或放手。`, weight: 6, keys: [pkey('rahu'), pkey('ketu'), hkey(rahu.house), hkey(ketu.house)] });
 
@@ -185,7 +181,7 @@ export function vedicRelations(c: VedicChart): Relation[] {
     const mdLord = signLord(md.sign);
     out.push({
       title: `当前${N(md.id)}大运${ad ? ` · ${N(ad.id)}小运` : ''}`,
-      text: `正在走${N(md.id)}大运。${N(md.id)}落${md.house}宫${md.dignity ? `、${md.dignity}` : ''}，${mdRuled.length ? `主管第${mdRuled.join('、')}宫` : `是影子星，不主管宫位，借所在星座的主星${N(mdLord)}行事（${N(mdLord)}主第${housesRuled(mdLord).join('、')}宫）`}，这几年的重心在${[md.house, ...(mdRuled.length ? mdRuled : housesRuled(mdLord))].filter((v, i, a) => a.indexOf(v) === i).map((h) => TOPIC[h]).join('、')}。${ad ? `小运${N(ad.id)}落${ad.house}宫，在大运主星起算的第${rel}宫，${[6, 8, 12].includes(rel) ? '两星位置相克（6/8/12），这段小运多摩擦、要稳着走' : [1, 4, 5, 7, 9, 10].includes(rel) ? '两星位置相合，这段小运顺手' : '两星关系平常'}。` : ''}`,
+      text: `正在走${N(md.id)}大运。${N(md.id)}落${md.house}宫${md.dignity ? `、${md.dignity}` : ''}，${mdRuled.length ? `主管第${mdRuled.join('、')}宫` : `是影子星，不主管宫位，借所在星座的主星${N(mdLord)}行事（${N(mdLord)}主第${housesRuled(mdLord).join('、')}宫）`}，这几年的重心在${[md.house, ...(mdRuled.length ? mdRuled : housesRuled(mdLord))].filter((v, i, a) => a.indexOf(v) === i).map((h) => TOPIC[h]).join('、')}。${ad ? `小运${N(ad.id)}落${ad.house}宫，在大运主星起算的第${rel}宫。` : ''}`,
       weight: 9,
       keys: [pkey(md.id), ...(ad ? [pkey(ad.id)] : []), hkey(md.house)],
     });

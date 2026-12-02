@@ -285,7 +285,7 @@ export function dashaText(d: Dasha, tz?: string): string {
 // 土星相对本命月亮的位置：第 12、1、2 宫为七年半（Sade Sati），第 4 宫为小考验，第 8 宫为八宫土星。
 export function saturnFromMoon(house: number): string | null {
   if (house === 12) return '七年半（Sade Sati）第一阶段';
-  if (house === 1) return '七年半（Sade Sati）第二阶段，最重';
+  if (house === 1) return '七年半（Sade Sati）第二阶段';
   if (house === 2) return '七年半（Sade Sati）第三阶段';
   if (house === 4) return '第四宫土星（Kantaka Shani）';
   if (house === 8) return '第八宫土星（Ashtama Shani）';

@@ -67,7 +67,7 @@ describe('buildVedicChart', () => {
 describe('saturnFromMoon', () => {
   it('names sade sati phases', () => {
     expect(saturnFromMoon(12)).toContain('第一阶段');
-    expect(saturnFromMoon(1)).toContain('最重');
+    expect(saturnFromMoon(1)).toContain('第二阶段');
     expect(saturnFromMoon(5)).toBeNull();
   });
 });

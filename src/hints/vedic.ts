@@ -5,7 +5,7 @@ export const PLANETS: Record<string, string> = {
   月亮: '代表心情、情绪、母亲和内心的安全感。吠陀占星里月亮特别重要，大运从它所在的星宿起算。',
   火星: '代表行动力、勇气、竞争和兄弟，也主房地产和手术。过强时冲动易怒。',
   水星: '代表思考、沟通、学习、商业和语言，也主年轻和幽默。',
-  木星: '代表智慧、老师、财富、子女和好运，是最大的吉星，所在的宫容易得到保护和扩展。',
+  木星: '代表智慧、老师、财富、子女和好运。',
   金星: '代表爱情、婚姻、美感、享受和艺术，女性伴侣也看金星。',
   土星: '代表时间、责任、劳动和磨炼，来得慢但持久，给的是靠努力换来的成果。',
   罗睺: '月亮北交点，影子星。代表欲望、执念、外来事物和突然的变化，放大所在宫的追求。',
@@ -64,7 +64,7 @@ export const NAK_INFO: { deity: string; symbol: string; text: string }[] = [
   { deity: '苏摩（Soma，月神）', symbol: '鹿头', text: '好奇、爱探索，总在寻找，心思灵活。' },
   { deity: '楼陀罗（Rudra，风暴之神）', symbol: '泪滴', text: '情绪强烈，经历风暴后成长，思想深刻。' },
   { deity: '阿底提（Aditi，众神之母）', symbol: '箭筒', text: '回归与复原，乐观宽厚，常失而复得。' },
-  { deity: '祈主（Brihaspati，众神之师）', symbol: '母牛乳房、花', text: '滋养、守护，是最吉的星宿之一，有责任感。' },
+  { deity: '祈主（Brihaspati，众神之师）', symbol: '母牛乳房、花', text: '滋养、守护，有责任感。' },
   { deity: '那伽（Nagas，蛇神）', symbol: '盘蛇', text: '敏锐、洞察人心、有谋略，也容易多疑。' },
   { deity: '祖灵（Pitris）', symbol: '王座', text: '重家族和传承，有尊贵感和领导欲。' },
   { deity: '跋伽（Bhaga，福乐之神）', symbol: '床的前腿', text: '爱享受、浪漫，有创造力。' },
@@ -86,8 +86,8 @@ export const NAK_INFO: { deity: string; symbol: string; text: string }[] = [
   { deity: '普善（Pushan，护路之神）', symbol: '鱼', text: '温和慈悲，善于照顾和引导人。' },
 ];
 
-export const D9 = '九分盘（D9，Navamsa）把每个星座再切成九份，看一颗星的内在品质和后劲，也是看婚姻的主要分盘。本命盘强、D9 也强才算真强。';
+export const D9 = '九分盘（D9，Navamsa）把每个星座再切成九份，看一颗星的内在品质和后劲，也是看婚姻的主要分盘。';
 
-export const DASHA = '维姆肖塔里大运（Vimshottari）：九颗星轮流掌管一段人生，共 120 年，从出生时月亮所在星宿的主星开始。走到哪颗星的大运，就看它在盘里落哪宫、主哪几宫、状态好坏。每段大运里又按同样顺序分九段小运（Antardasha）。';
+export const DASHA = '维姆肖塔里大运（Vimshottari）：九颗星轮流掌管一段人生，共 120 年，从出生时月亮所在星宿的主星开始。走到哪颗星的大运，就看它在盘里落哪宫、主哪几宫。每段大运里又按同样顺序分九段小运（Antardasha）。';
 
 export const KARAKA = '灵魂星（Atmakaraka）：耆米尼（Jaimini）体系里，七颗实星中在自己星座里度数最高的那颗，代表这辈子灵魂最在意、要修的功课。度数最低的是配偶星（Darakaraka），看伴侣的样子。';
