@@ -83,7 +83,7 @@ export function riZhuStrength(c: BaziChart): Strength {
   const th = tiaoHouOf(c);
   const extreme = '巳午未亥子丑'.includes(z);
   const clash = th.gans.filter((g) => ji.some((x) => x.wx === WX[g]));
-  const tiaoHou = `${th.text}${clash.length ? `调候用的${clash.join('、')}正是扶抑的忌神，${extreme ? `${z}月寒暖燥湿偏重，以调候为先，${clash.join('、')}少量可用` : `${z}月不算极寒极热，以扶抑为先，${clash.join('、')}宜少`}。` : ''}`;
+  const tiaoHou = `${th.text}${clash.length ? `调候用的${clash.join('、')}和扶抑的方向相反，${extreme ? `${z}月寒暖燥湿偏重，以调候为先，${clash.join('、')}少量可用` : `${z}月不算极寒极热，以扶抑为先，${clash.join('、')}宜少`}。` : ''}`;
 
   const why = [
     `${deLing ? '得令' : '失令'}（生在${SEASON_NAME[z]}季${z}月，${season}当旺，${me}${state}${yuQi ? `，但${z}月还带${me}的余气` : ''}${helps(monthWx) ? `，月令本气${monthWx}也帮我` : `，月令本气${monthWx}${monthWx === SHENG[me] ? '泄我' : monthWx === KE[me] ? '耗我' : '克我'}`}）`,
@@ -126,17 +126,6 @@ export function riZhuStrength(c: BaziChart): Strength {
   const yongText = `用神取${yongWx}（${yongRole}）：${yongWhy}。${touText}，${rootText}${harm.length ? `，${harm.join('，')}` : ''}，${status}。`;
   const yong = { wx: yongWx, role: yongRole, status, text: yongText };
 
-  const fmt = (xs: { wx: string; role: string }[]) => xs.map((x) => `${x.wx}（${x.role}）`).join('、');
-  const text = `${day}${me}日主${level}：${why.join('，')}，帮扶约占${Math.round(ratio * 100)}%。${strong ? '身强宜克泄耗' : '身弱宜生扶'}，喜${fmt(xi)}，忌${fmt(ji)}。${tiaoHou}${yongText}`;
+  const text = `${day}${me}日主${level}：${why.join('，')}，帮扶约占${Math.round(ratio * 100)}%。${strong ? '身强宜克泄耗' : '身弱宜生扶'}。${tiaoHou}${yongText}`;
   return { level, ratio, deLing, roots, helpers, xi, ji, tiaoHou, yong, text };
-}
-
-// 大运、流年、流月的喜忌：天干五行和地支本气五行各算一次（地支稍重），落在喜神 +1、忌神 -1，碰到用神再加半分。
-const ZHI_BEN: Record<string, string> = { 子: '癸', 丑: '己', 寅: '甲', 卯: '乙', 辰: '戊', 巳: '丙', 午: '丁', 未: '己', 申: '庚', 酉: '辛', 戌: '戊', 亥: '壬' };
-export function xiJiOf(st: Strength, gz: string): '喜' | '忌' | '平' {
-  const xi = st.xi.map((x) => x.wx);
-  const ji = st.ji.map((x) => x.wx);
-  const part = (wx: string, w: number) => (xi.includes(wx) ? w : ji.includes(wx) ? -w : 0) + (wx === st.yong.wx ? 0.5 : 0);
-  const v = part(WX[gz[0]], 1) + part(WX[ZHI_BEN[gz[1]]], 1.2);
-  return v > 0.3 ? '喜' : v < -0.3 ? '忌' : '平';
 }

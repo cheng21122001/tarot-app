@@ -42,11 +42,6 @@
 .liuyue div { cursor: pointer; }
 .liuyue div.marked { border-color: var(--cinnabar); }
 .yue-tag { font-style: normal; font-size: 10px; line-height: 1.4; color: var(--cinnabar); margin-top: 1px; }
-/* 运岁喜忌标记 */
-.xj { font-style: normal; font-size: 11px; line-height: 1.3; padding: 0 4px; border-radius: 3px; margin-top: 2px; }
-.xj.xi { color: var(--wood); border: 1px solid currentColor; }
-.xj.ji { color: var(--on-cinnabar); background: var(--cinnabar); }
-.chart-h .xj { margin: 0 0 0 4px; vertical-align: 2px; }
 /* 神煞 */
 .shensha { display: flex; flex-wrap: wrap; gap: 6px; }
 .sha { display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--kai); font-size: 16px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--rule); background: var(--sheet); cursor: pointer; }
