@@ -66,7 +66,7 @@ export function ChartView({ chart: c, showYear = false }: { chart: BaziChart; sh
             <h3 className="chart-h">神煞 <small>旁证，点开看</small></h3>
             <div className="shensha">
               {ss.map((x) => (
-                <span key={x.name} className={`sha ${x.luck === '吉' ? 'good' : x.luck === '凶' ? 'bad' : ''}`} data-hint={`bz-sha|${x.name}|${x.where.join('、')}`}>
+                <span key={x.name} className="sha" data-hint={`bz-sha|${x.name}|${x.where.join('、')}`}>
                   {x.name}
                   <small>{x.where.map((w) => w.slice(0, 1)).join('')}</small>
                 </span>

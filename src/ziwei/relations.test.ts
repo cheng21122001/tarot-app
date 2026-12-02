@@ -20,8 +20,10 @@ describe('ziweiRelations', () => {
     const t = get('子女宫飞化（宫干己）')!.text;
     expect(t.match(/入命宫/g)).toHaveLength(2); // 一次在飞化列表里，一次在说明里
   });
-  it('落陷化解、夹宫、格局', () => {
-    expect(get('天同落陷有解')?.text).toContain('天魁');
+  it('落陷、夹宫、格局', () => {
+    const t = rel.find((r) => /^天同(落陷|不得地)/.test(r.title));
+    expect(t?.text).toContain('天魁');
+    expect(t?.text).not.toMatch(/化解|有解|无解|缺点/);
     expect(get('昌曲夹父母宫')).toBeTruthy();
     expect(get('府相朝垣')).toBeTruthy();
     expect(get('铃贪格（迁移宫）')).toBeTruthy();

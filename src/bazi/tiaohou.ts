@@ -35,7 +35,7 @@ export function tiaoHou(c: BaziChart): TiaoHou {
   }
   const first = gans[0];
   const firstFound = found.find((f) => f.gan === first);
-  const verdict = firstFound?.tou ? '调候首选透出，气候得宜' : firstFound ? '调候首选只藏不透，力量有限，等岁运透出' : found.length ? '调候首选不见，只有次选，力量打折' : '调候用神都不见，命局寒暖燥湿失衡，要靠岁运补';
+  const verdict = firstFound?.tou ? '调候首选透出' : firstFound ? '调候首选只藏不透' : found.length ? '调候首选不见，只有次选' : '调候用神都不见';
   const text = `按《穷通宝典》，${day}生${month}月调候取${gans.join('、')}（先${first}${gans[1] ? `后${gans.slice(1).join('')}` : ''}）。${gans.map((g) => { const f = found.find((x) => x.gan === g); return `${g}${f ? f.where : '不见'}`; }).join('；')}。${verdict}。`;
   return { gans, found, text };
 }

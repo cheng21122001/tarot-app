@@ -21,12 +21,6 @@ const MONTH_NAMES = ['正月', '二月', '三月', '四月', '五月', '六月',
 const MUT = ['禄', '权', '科', '忌'];
 const KEY = ['命宫', '夫妻', '财帛', '官禄'];
 const SHORT: Record<string, string> = { 命宫: '命', 夫妻: '夫妻', 财帛: '财', 官禄: '官', 疾厄: '疾', 迁移: '迁', 田宅: '田', 子女: '子', 兄弟: '兄', 父母: '父', 福德: '福', 仆役: '友' };
-const MONTH_MUT: Record<string, string> = {
-  禄: '这个月这一块有机会、有收获',
-  权: '这个月在这一块更能掌控、做主',
-  科: '这个月这一块有贵人、容易得到好评',
-  忌: '这个月这一块容易卡住、放不下，宜多留心',
-};
 const pn = (n: string) => (n.endsWith('宫') ? n : `${n}宫`);
 
 export function ziweiMonths(i: ZiweiInput, year: number): ZMonth[] {
@@ -47,11 +41,11 @@ export function ziweiMonths(i: ZiweiInput, year: number): ZMonth[] {
     const rel: Relation[] = [];
     const key = `zw:month:${k}`;
 
-    rel.push({ title: `流月命宫在本命${pn(palace)}`, text: `${label}流月命宫走到本命${pn(palace)}：${PALACES[palace] ?? ''}这个月的重心落在这一块。`, weight: 8, keys: [key] });
+    rel.push({ title: `流月命宫在本命${pn(palace)}`, text: `${label}流月命宫走到本命${pn(palace)}：${PALACES[palace] ?? ''}`, weight: 8, keys: [key] });
     if (palace === '命宫') tags.push('走命宫');
     if (natalJi && palace === natalJi.name) {
       tags.push('逢本命忌');
-      rel.push({ title: '流月命宫逢本命化忌', text: `本命化忌在${pn(natalJi.name)}，这个月流月命宫正好走到这里，一生最在意的那件事这个月容易被触动。`, weight: 9, keys: [key] });
+      rel.push({ title: '流月命宫逢本命化忌', text: `本命化忌在${pn(natalJi.name)}，这个月流月命宫正好走到这里。`, weight: 9, keys: [key] });
     }
     for (const x of mutagens) {
       if (!x.palace) continue;
@@ -63,7 +57,7 @@ export function ziweiMonths(i: ZiweiInput, year: number): ZMonth[] {
       }
       rel.push({
         title: `流月化${x.m}（${x.star}）入${pn(x.palace)}`,
-        text: `${label}宫干${h.monthly.heavenlyStem}，${x.star}化${x.m}，落本命${pn(x.palace)}${x.m === '忌' ? `、冲${pn(opp)}` : ''}：${MONTH_MUT[x.m]}。`,
+        text: `${label}宫干${h.monthly.heavenlyStem}，${x.star}化${x.m}，落本命${pn(x.palace)}${x.m === '忌' ? `、冲${pn(opp)}` : ''}。`,
         weight: important ? (x.m === '忌' || x.m === '禄' ? 8 : 6) : 3,
         keys: [key],
       });
@@ -89,12 +83,6 @@ function chartOf(i: ZiweiInput): Astro {
     : astro.byLunar(i.birthday, i.birthTime, i.gender, i.isLeapMonth, true, 'zh-CN');
 }
 
-const SCOPE_MUT: Record<string, string> = {
-  禄: '这段时间这一块有机会、有收获',
-  权: '这段时间在这一块更能掌控、做主',
-  科: '这段时间这一块有贵人、名声',
-  忌: '这段时间这一块容易卡住、放不下，是要用心的地方',
-};
 
 function scope(a: Astro, index: number, stars: string[], name: string, key: string) {
   const P = a.palaces;
@@ -103,11 +91,11 @@ function scope(a: Astro, index: number, stars: string[], name: string, key: stri
   const palace = P[index].name;
   const mutagens = stars.map((star, j) => ({ m: MUT[j], star, palace: where(star)?.name ?? '' }));
   const tags: string[] = [];
-  const rel: Relation[] = [{ title: `${name}命宫在本命${pn(palace)}`, text: `${name}命宫走到本命${pn(palace)}：${PALACES[palace] ?? ''}这段时间的重心落在这一块。`, weight: 8, keys: [key] }];
+  const rel: Relation[] = [{ title: `${name}命宫在本命${pn(palace)}`, text: `${name}命宫走到本命${pn(palace)}：${PALACES[palace] ?? ''}`, weight: 8, keys: [key] }];
   if (palace === '命宫') tags.push('走命宫');
   if (natalJi && palace === natalJi.name) {
     tags.push('逢本命忌');
-    rel.push({ title: `${name}命宫逢本命化忌`, text: `本命化忌在${pn(natalJi.name)}，${name}命宫正好走到这里，一生最在意的那件事在这段时间被触动。`, weight: 9, keys: [key] });
+    rel.push({ title: `${name}命宫逢本命化忌`, text: `本命化忌在${pn(natalJi.name)}，${name}命宫正好走到这里。`, weight: 9, keys: [key] });
   }
   for (const x of mutagens) {
     if (!x.palace) continue;
@@ -117,7 +105,7 @@ function scope(a: Astro, index: number, stars: string[], name: string, key: stri
       else if (x.m === '忌' && opp === '命宫') tags.push('忌冲命');
     }
     const important = KEY.includes(x.palace) || (x.m === '忌' && opp === '命宫');
-    rel.push({ title: `${name}化${x.m}（${x.star}）入${pn(x.palace)}`, text: `${x.star}化${x.m}，落本命${pn(x.palace)}${x.m === '忌' ? `、冲${pn(opp)}` : ''}：${SCOPE_MUT[x.m]}。`, weight: important ? (x.m === '忌' || x.m === '禄' ? 8 : 6) : 3, keys: [key] });
+    rel.push({ title: `${name}化${x.m}（${x.star}）入${pn(x.palace)}`, text: `${x.star}化${x.m}，落本命${pn(x.palace)}${x.m === '忌' ? `、冲${pn(opp)}` : ''}。`, weight: important ? (x.m === '忌' || x.m === '禄' ? 8 : 6) : 3, keys: [key] });
   }
   return { palace, mutagens, tags: [...new Set(tags)].slice(0, 2), relations: rel.sort((p, q) => q.weight - p.weight) };
 }
