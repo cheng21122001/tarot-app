@@ -1,6 +1,9 @@
 import { dashaText, formatDeg, md, NAKSHATRAS, PLANET_NAMES, PLANET_SHORT, saturnFromMoon, SIGNS, subPeriods, ymd, type VedicChart } from '../vedic/chart';
 import { sunMonths } from '../vedic/months';
-import '../components/chart.css';
+import { currentMonthIndex } from '../lib/months';
+import { useCenterNow } from '../lib/useCenterNow';
+import { YearStrip } from './YearStrip';
+import './chart.css';
 import './vedic.css';
 
 // 南印度式星盘：十二星座位置固定，绕成一圈；上升所在格标「升」。
@@ -8,7 +11,7 @@ const CELL: [number, number][] = [
   [1, 2], [1, 3], [1, 4], [2, 4], [3, 4], [4, 4], [4, 3], [4, 2], [4, 1], [3, 1], [2, 1], [1, 1],
 ];
 
-export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; showYear?: boolean }) {
+export function VedicView({ chart: c }: { chart: VedicChart }) {
   return (
     <div className="chart vedic">
       <div className="si-chart">
@@ -41,7 +44,7 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
 
       <table className="v-table">
         <thead>
-          <tr><th>星</th><th>星座</th><th>宫</th><th>星宿</th><th /></tr>
+          <tr><th>星</th><th>星座</th><th>宫</th><th>星宿</th><th>D9</th><th /></tr>
         </thead>
         <tbody>
           {c.lagna && (
@@ -51,14 +54,16 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
               <td>1</td>
               <td data-hint={`vd-nak|${c.lagna.nak}|${c.lagna.pada}|上升`}>{NAKSHATRAS[c.lagna.nak][1]}<small>{c.lagna.pada}</small></td>
               <td />
+              <td />
             </tr>
           )}
           {c.planets.map((p) => (
             <tr key={p.id}>
               <td data-hint={`vd-planet|${PLANET_NAMES[p.id]}|${SIGNS[p.sign]}/${p.house}`}>{PLANET_NAMES[p.id]}</td>
-              <td><span data-hint={`vd-sign|${SIGNS[p.sign]}|${p.house}`}>{SIGNS[p.sign]} <small>{formatDeg(p.deg)}</small></span><br /><small className={p.sign === p.navamsa ? 'vargo' : ''} data-hint={`vd-d9|${p.id}`}>D9 {SIGNS[p.navamsa]}</small></td>
+              <td><span data-hint={`vd-sign|${SIGNS[p.sign]}|${p.house}`}>{SIGNS[p.sign]} <small>{formatDeg(p.deg)}</small></span></td>
               <td>{p.house}</td>
               <td data-hint={`vd-nak|${p.nak}|${p.pada}|${PLANET_NAMES[p.id]}`}>{NAKSHATRAS[p.nak][1]}<small>{p.pada}</small></td>
+              <td className={p.sign === p.navamsa ? 'vargo' : ''} data-hint={`vd-d9|${p.id}`}>{SIGNS[p.navamsa]}</td>
               <td className="tags">
                 {p.dignity && <em className={p.dignity === '落陷' ? 'down' : 'up'} data-hint={`vd-term|${p.dignity}`}>{p.dignity}</em>}
                 {p.retro && p.id !== 'rahu' && p.id !== 'ketu' && <em data-hint="vd-term|逆行">逆行</em>}
@@ -67,74 +72,67 @@ export function VedicView({ chart: c, showYear = false }: { chart: VedicChart; s
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
 
+export function VedicLuckView({ chart: c, onYear }: { chart: VedicChart; onYear: (y: number) => void }) {
+  const ref = useCenterNow<HTMLDivElement>(c.currentMd?.start.getTime());
+  const months = sunMonths(c);
+  const nowMonth = currentMonthIndex(months.map((m) => m.start), c.year);
+  return (
+    <div className="chart vedic">
       <h3 className="chart-h">大运 <small>{c.dashaBalance}</small></h3>
-      <div className="dayun" data-hscroll>
+      <div className="dayun" data-hscroll ref={ref}>
         {c.mahadashas.map((d, i) => (
-          <div key={d.start.getTime()} className={d === c.currentMd ? 'now' : ''} data-hint={`vd-md|${i}`}>
+          <button type="button" key={d.start.getTime()} className={d === c.currentMd ? 'now' : ''} data-year={Math.max(c.birthYear, Number(ymd(d.start, c.tz).slice(0, 4)) + 1)} data-hint={`vd-md|${i}`}>
             <span className="g">{PLANET_SHORT[d.lord]}</span>
             <small>{ymd(d.start, c.tz).slice(0, 4)}</small>
             <small>{Math.max(0, Number(ymd(d.start, c.tz).slice(0, 4)) - c.birthYear)}岁</small>
-          </div>
+          </button>
         ))}
       </div>
 
-      {!showYear && c.currentMd && (
-        <>
-          <h3 className="chart-h">{PLANET_NAMES[c.currentMd.lord]}大运里的小运</h3>
-          <ul className="v-list">
-            {c.antardashas.map((d, k) => (
-              <li key={d.start.getTime()} className={d === c.currentAd ? 'now' : ''} data-hint={`vd-ad|${c.mahadashas.indexOf(c.currentMd!)}|${k}`}>
-                <span>{PLANET_NAMES[d.lord]}</span>
-                <small>{ymd(d.start, c.tz)} 起</small>
+      <YearStrip year={c.year} birthYear={c.birthYear} realAge onPick={onYear} />
+
+      <h3 className="chart-h">{c.year} 年的大运小运</h3>
+      <ul className="v-list">
+        {c.yearDashas.map((x) => (
+          <li key={x.ad.start.getTime()} className={x.ad.lord === c.currentAd?.lord && x.md === c.currentMd ? 'now' : ''} data-hint={`vd-ad|${c.mahadashas.indexOf(x.md)}|${subPeriods(x.md).findIndex((a) => a.start.getTime() === x.ad.start.getTime())}`}>
+            <span>{PLANET_NAMES[x.md.lord]} / {PLANET_NAMES[x.ad.lord]}</span>
+            <small>{dashaText(x.ad, c.tz).replace(/^.*?（/, '').replace('）', '')}</small>
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="chart-h">慢星行运 <small>宫位：从上升 / 从月亮</small></h3>
+      <ul className="v-list">
+        {(['jupiter', 'saturn', 'rahu', 'ketu'] as const).flatMap((id) =>
+          c.transits[id].map((s, k) => {
+            const sat = id === 'saturn' ? saturnFromMoon(s.fromMoon) : null;
+            return (
+              <li key={id + s.from.getTime()} data-hint={`vd-tr|${id}|${k}`}>
+                <span>{PLANET_NAMES[id]} {SIGNS[s.sign]}</span>
+                <small>
+                  {md(s.from, c.tz)}–{md(s.to, c.tz)} · {s.fromLagna ?? '—'} / {s.fromMoon} 宫{sat ? ` · ${sat.replace(/（.*）/, '')}` : ''}
+                </small>
               </li>
-            ))}
-          </ul>
-        </>
-      )}
+            );
+          }),
+        )}
+      </ul>
 
-      {showYear && (
-        <>
-          <h3 className="chart-h">{c.year} 年的大运小运</h3>
-          <ul className="v-list">
-            {c.yearDashas.map((x) => (
-              <li key={x.ad.start.getTime()} className={x.ad.lord === c.currentAd?.lord && x.md === c.currentMd ? 'now' : ''} data-hint={`vd-ad|${c.mahadashas.indexOf(x.md)}|${subPeriods(x.md).findIndex((a) => a.start.getTime() === x.ad.start.getTime())}`}>
-                <span>{PLANET_NAMES[x.md.lord]} / {PLANET_NAMES[x.ad.lord]}</span>
-                <small>{dashaText(x.ad, c.tz).replace(/^.*?（/, '').replace('）', '')}</small>
-              </li>
-            ))}
-          </ul>
-
-          <h3 className="chart-h">慢星行运 <small>宫位：从上升 / 从月亮</small></h3>
-          <ul className="v-list">
-            {(['jupiter', 'saturn', 'rahu', 'ketu'] as const).flatMap((id) =>
-              c.transits[id].map((s, k) => {
-                const sat = id === 'saturn' ? saturnFromMoon(s.fromMoon) : null;
-                return (
-                  <li key={id + s.from.getTime()} data-hint={`vd-tr|${id}|${k}`}>
-                    <span>{PLANET_NAMES[id]} {SIGNS[s.sign]}</span>
-                    <small>
-                      {md(s.from, c.tz)}–{md(s.to, c.tz)} · {s.fromLagna ?? '—'} / {s.fromMoon} 宫{sat ? ` · ${sat.replace(/（.*）/, '')}` : ''}
-                    </small>
-                  </li>
-                );
-              }),
-            )}
-          </ul>
-
-          <h3 className="chart-h">太阳月</h3>
-          <div className="liuyue">
-            {sunMonths(c).map((m, k) => (
-              <div key={m.start + m.sign} className={m.tags.length ? 'marked' : ''} data-hint={`vd-sunmonth|${k}`}>
-                <span className="g">{SIGNS[m.sign]}</span>
-                <small>{m.start} 起</small>
-                <small>第{m.house}宫</small>
-                {m.tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
-              </div>
-            ))}
-          </div>
-        </>
-      )}
+      <h3 className="chart-h">太阳月</h3>
+      <div className="liuyue">
+        {months.map((m, k) => (
+          <button type="button" key={m.start + m.sign} className={k === nowMonth ? 'now' : ''} data-hint={`vd-sunmonth|${k}`}>
+            <span className="g">{SIGNS[m.sign]}</span>
+            <small>{m.start} 起</small>
+            <small>第{m.house}宫</small>
+            {m.tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

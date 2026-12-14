@@ -5,6 +5,7 @@ import { withRelated, type Hint } from '../hints/resolve';
 import { buildQimen, METHOD_LABELS, type Method, type QimenChart, type QPalace } from '../qimen/chart';
 import { DOORS, GODS, PALACE_INFO, QUESTIONS, STARS, STATES, STEMS } from '../qimen/meanings';
 import { palaceSummary, qimenRelations, type Target } from '../qimen/relations';
+import { useWide } from '../lib/useMedia';
 import './qimen.css';
 
 type Q = keyof typeof QUESTIONS;
@@ -19,6 +20,7 @@ export default function QimenPage() {
   const [question, setQuestion] = useState<Q>('general');
   const [target, setTarget] = useState<Target>('male');
   const [hint, setHint] = useState<Hint | null>(null);
+  const wide = useWide();
   const closeHint = useCallback(() => setHint(null), []);
 
   const chart = useMemo<QimenChart | null>(() => {
@@ -56,15 +58,19 @@ export default function QimenPage() {
           <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
           <button type="button" className="btn" onClick={() => setWhen(toInput(new Date()))}>现在</button>
         </div>
-        <div className="seg small">
-          {(Object.keys(METHOD_LABELS) as Method[]).map((m) => (
-            <button type="button" key={m} className={method === m ? 'on' : ''} onClick={() => setMethod(m)}>{METHOD_LABELS[m]}</button>
-          ))}
-        </div>
-        <div className="seg small qm-questions" data-hscroll>
-          {(Object.keys(QUESTIONS) as Q[]).map((q) => (
-            <button type="button" key={q} className={question === q ? 'on' : ''} onClick={() => { setQuestion(q); setHint(null); }}>{QUESTIONS[q].label}</button>
-          ))}
+        <div className="qm-selects">
+          <label>
+            <span>问什么</span>
+            <select value={question} onChange={(e) => { setQuestion(e.target.value as Q); setHint(null); }}>
+              {(Object.keys(QUESTIONS) as Q[]).map((q) => <option key={q} value={q}>{QUESTIONS[q].label}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>起局</span>
+            <select value={method} onChange={(e) => setMethod(e.target.value as Method)}>
+              {(Object.keys(METHOD_LABELS) as Method[]).map((m) => <option key={m} value={m}>{METHOD_LABELS[m]}</option>)}
+            </select>
+          </label>
         </div>
         {question === 'love' && (
           <div className="seg small">
@@ -78,14 +84,13 @@ export default function QimenPage() {
       {!chart ? (
         <p className="hint">这个时间排不出盘，检查一下日期。</p>
       ) : (
-        <>
+        <div className="two-col">
+          <div className="main-col">
           <p className="qm-info">
             {chart.pillars.join(' ')}　{chart.jieqi}{chart.yuan} {chart.yinYang}遁{chart.ju}局（{chart.method}）
             <br />
             值符{chart.zhiFu}落{gong(chart.zhiFuPalace)}　值使{chart.zhiShi}落{gong(chart.zhiShiPalace)}　旬空{chart.kong.zhi.join('')}　马星{chart.ma.zhi}
           </p>
-          <p className="hint-tip">点宫里的字看解释和牵连；描边的宫是「{QUESTIONS[question].label}」的用神。</p>
-
           <div className="qm-grid">
             {chart.palaces.map((p) => (
               <div key={p.name} className={`qm-cell${usePalaces.has(p.name) ? ' use' : ''}`}>
@@ -94,21 +99,29 @@ export default function QimenPage() {
                   {chart.kong.palaces.includes(p.name) && <em className="tag">空</em>}
                   {chart.ma.palace === p.name && <em className="tag">马</em>}
                 </button>
+                <span className="qm-body">
+                <span className="qm-left">
                 {p.god && <button type="button" className="qm-god" onClick={() => show('god', p.god, p)}>{p.god}</button>}
                 <button type="button" className="qm-star" onClick={() => show('star', p.star, p)}>{p.star}{p.starState && <small>{p.starState}</small>}</button>
                 {p.door && <button type="button" className="qm-door" onClick={() => show('door', p.door, p)}>{p.door}{p.doorState && <small>{p.doorState}</small>}</button>}
+                </span>
                 <span className="qm-stems">
                   <button type="button" onClick={() => show('tian', p.tian, p)}>{p.tian}</button>
                   <button type="button" className="di" onClick={() => show('di', p.di, p)}>{p.di}</button>
                 </span>
+                </span>
               </div>
             ))}
           </div>
-
-          <RelationList items={rels} />
-        </>
+          <p className="hint-tip">点宫里的字看解释；描边的宫是「{QUESTIONS[question].label}」的用神。</p>
+          {!wide && <RelationList items={rels} />}
+          </div>
+          <aside className="side">
+            <HintCard hint={hint} onClose={closeHint} />
+            {wide && <RelationList items={rels} />}
+          </aside>
+        </div>
       )}
-      <HintCard hint={hint} onClose={closeHint} />
     </div>
   );
 }

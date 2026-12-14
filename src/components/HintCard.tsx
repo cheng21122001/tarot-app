@@ -1,9 +1,13 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { findTerms } from '../hints/glossary';
 import type { Hint } from '../hints/resolve';
 import './hint.css';
 
-// 点盘上的字后从底部升起的解释卡片；下面列出和这个字有关的牵连。
+// 记住刚点的字，卡片升起来时如果盖住它就把页面往上推一点。
+let lastTap: Element | null = null;
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => { lastTap = e.target as Element; }, true);
+
+// 点盘上的字出来的解释卡片：手机上从底部升起，宽屏放在右栏。下面列出和这个字有关的牵连。
 export function HintCard({ hint, onClose }: { hint: Hint | null; onClose: () => void }) {
   useEffect(() => {
     if (!hint) return;
@@ -11,9 +15,24 @@ export function HintCard({ hint, onClose }: { hint: Hint | null; onClose: () => 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [hint, onClose]);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const card = ref.current;
+    if (!hint || !card) return;
+    card.scrollTop = 0;
+    if (getComputedStyle(card).position !== 'fixed') {
+      card.parentElement?.scrollTo(0, 0);
+      return;
+    }
+    if (!lastTap?.isConnected || card.contains(lastTap)) return;
+    // 用布局高度算，不受升起动画影响
+    const top = window.innerHeight - parseFloat(getComputedStyle(card).bottom) - card.offsetHeight;
+    const over = lastTap.getBoundingClientRect().bottom + 12 - top;
+    if (over > 0) window.scrollBy({ top: over, behavior: 'smooth' });
+  }, [hint]);
   if (!hint) return null;
   return (
-    <aside className="hint-card" role="dialog" aria-label={hint.title}>
+    <aside ref={ref} className="hint-card" role="dialog" aria-label={hint.title}>
       <div className="hint-head">
         <strong>{hint.title}</strong>
         <button type="button" className="link" onClick={onClose}>收起</button>
@@ -22,7 +41,7 @@ export function HintCard({ hint, onClose }: { hint: Hint | null; onClose: () => 
       {hint.related && hint.related.length > 0 && (
         <section className="hint-related">
           <h4>牵连</h4>
-          <RelationItems items={hint.related} />
+          <RelationItems key={hint.title} items={hint.related} />
         </section>
       )}
       <Terms texts={[hint.title, ...hint.lines, ...(hint.related ?? []).flatMap((r) => [r.title, r.text])]} />
@@ -30,16 +49,23 @@ export function HintCard({ hint, onClose }: { hint: Hint | null; onClose: () => 
   );
 }
 
-export function RelationItems({ items }: { items: { title: string; text: string }[] }) {
+export function RelationItems({ items, open = false }: { items: { title: string; text: string }[]; open?: boolean }) {
   return (
     <ul className="rel-list">
-      {items.map((r) => (
-        <li key={r.title}>
-          <strong>{r.title}</strong>
-          <span>{r.text}</span>
-        </li>
-      ))}
+      {items.map((r) => <RelationItem key={r.title} item={r} open={open} />)}
     </ul>
+  );
+}
+
+function RelationItem({ item, open: initial }: { item: { title: string; text: string }; open: boolean }) {
+  const [open, setOpen] = useState(initial);
+  return (
+    <li>
+      <button type="button" aria-expanded={open} className={open ? 'open' : ''} onClick={() => setOpen(!open)}>
+        <strong>{item.title}</strong>
+        <span>{item.text}</span>
+      </button>
+    </li>
   );
 }
 

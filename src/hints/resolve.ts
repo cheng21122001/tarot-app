@@ -52,6 +52,9 @@ export function lookup(spec: string): Hint | null {
     case 'bz-yue':
       // bz-yue|干支|十神|节气
       return SHI_SHEN[at] ? { title: `${flag}起 · ${term}`, lines: [`这个月的天干对日主是${at}：${SHI_SHEN[at]}`], keys: [`bz:流月:${term}`] } : null;
+    case 'bz-ln':
+      // bz-ln|干支|十神|年份
+      return SHI_SHEN[at] ? { title: `${flag} 流年 · ${term}`, lines: [`这一年的天干对日主是${at}：${SHI_SHEN[at]}`], keys: ['bz:流年'] } : null;
     case 'bz-dayun':
       return SHI_SHEN[at] ? { title: `大运 · ${term}`, lines: [`这步运天干对日主是${at}：${SHI_SHEN[at]}`], keys: flag === 'now' ? ['bz:大运'] : [] } : null;
 
@@ -78,6 +81,22 @@ export function lookup(spec: string): Hint | null {
     }
   }
   return null;
+}
+
+// 自排的紫微盘用：点一颗星，或点一整宫。mates 是同宫的主星名。
+export function ziweiStarHint(name: string, palace: string, mates: string[]): Hint {
+  const where = PALACES[palace] ? [`在${palaceKey(palace)}：${PALACES[palace]}`] : [];
+  const text = MAJOR[name] ?? MINOR[name] ?? ADJ[name] ?? '杂曜，影响较小，看盘以主星为主。';
+  const mate = MAJOR[name] ? mates.find((m) => m !== name) : undefined;
+  const combo = mate ? comboOf(name, mate) : undefined;
+  return { title: name, lines: [text, ...(combo ? [`和${mate}同宫：${combo}`] : []), ...where], keys: [`zw:star:${name}`] };
+}
+export function ziweiPalaceHint(palace: string, isBody: boolean, details: string[]): Hint {
+  return {
+    title: `${palaceKey(palace)}${isBody ? ' · 身宫' : ''}`,
+    lines: [PALACES[palace] ?? '', ...(isBody ? [PALACES.身宫] : []), ...details].filter(Boolean),
+    keys: [`zw:palace:${palace}`],
+  };
 }
 
 const palaceKey = (name: string) => (name.endsWith('宫') ? name : `${name}宫`);

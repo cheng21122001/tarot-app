@@ -9,7 +9,7 @@ import { buildVedicChart } from '../vedic/chart';
 import { toZiweiInput } from '../ziwei/input';
 
 type View = 'bazi' | 'ziwei' | 'vedic';
-const LABELS: Record<View, string> = { bazi: '八字', ziwei: '紫微', vedic: '吠陀占星' };
+const LABELS: Record<View, string> = { bazi: '八字', ziwei: '紫微', vedic: '吠陀' };
 
 // 合盘：两位命主的盘之间的牵连。由 App 懒加载（紫微合盘要用 iztro）。
 export default function CompatPage({ a, b, onBack }: { a: Client; b: Client; onBack: () => void }) {
@@ -62,7 +62,7 @@ export default function CompatPage({ a, b, onBack }: { a: Client; b: Client; onB
 
       {can[view] ? (
         <section className="block rel-block">
-          <RelationItems items={items} />
+          <RelationItems key={view} items={items} open />
         </section>
       ) : (
         <p className="hint">{missing[view]}</p>

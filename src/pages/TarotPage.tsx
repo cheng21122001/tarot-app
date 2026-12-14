@@ -6,6 +6,7 @@ import { withRelated, type Hint } from '../hints/resolve';
 import { COURT_INFO, MEANINGS, NUMBER_INFO, SUIT_INFO } from '../tarot/meanings';
 import { tarotRelations, type Drawn } from '../tarot/relations';
 import { customSpread, SPREADS, type Spread } from '../tarot/spreads';
+import { useWide } from '../lib/useMedia';
 import './tarot.css';
 
 // 这一副牌只在本机这个标签页里保留，刷新不丢，关掉就清；不存云端。
@@ -29,6 +30,7 @@ export function TarotPage() {
   const [state, setState] = useState<State>(load);
   const [picking, setPicking] = useState<number | null>(null);
   const [hint, setHint] = useState<Hint | null>(null);
+  const wide = useWide();
   const spread = spreadOf(state.spreadId);
   const rels = useMemo(() => tarotRelations(spread, state.draws), [state]);
   useEffect(() => sessionStorage.setItem(STORE, JSON.stringify(state)), [state]);
@@ -63,7 +65,7 @@ export function TarotPage() {
     <div className="page">
       <h1 className="tool-title">塔罗</h1>
 
-      <div className="seg spread-tabs" data-hscroll>
+      <div className="seg spread-tabs">
         {SPREADS.map((s) => (
           <button type="button" key={s.id} className={spread.id === s.id ? 'on' : ''} onClick={() => setSpread(s)}>{s.name}</button>
         ))}
@@ -77,6 +79,8 @@ export function TarotPage() {
           </select>
         </label>
       )}
+      <div className="two-col">
+      <div className="main-col">
       <p className="hint-tip">点空位选牌；点牌看牌义和牵连。</p>
 
       <ol className="slots">
@@ -103,7 +107,13 @@ export function TarotPage() {
         <button type="button" className="link" onClick={() => { setHint(null); setState({ ...state, draws: spread.positions.map(() => null) }); }}>清空重抽</button>
       )}
 
-      <RelationList items={rels} />
+      {!wide && <RelationList items={rels} />}
+      </div>
+      <aside className="side">
+        <HintCard hint={hint} onClose={closeHint} />
+        {wide && <RelationList items={rels} />}
+      </aside>
+      </div>
 
       {picking !== null && (
         <CardPicker
@@ -116,7 +126,6 @@ export function TarotPage() {
           onClose={() => setPicking(null)}
         />
       )}
-      <HintCard hint={hint} onClose={closeHint} />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-.spread-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.spread-tabs { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; }
 .spread-tabs button { flex: none; white-space: nowrap; }
 .custom-n { margin-top: 10px; }
 .custom-n select { width: 90px; }
@@ -20,3 +20,4 @@ img.reversed { transform: rotate(180deg); }
 .picker-grid img { width: 100%; aspect-ratio: 360 / 604; object-fit: cover; border-radius: 6px; border: 1px solid var(--rule); background: var(--sheet); }
 .picker-grid span { font-size: 12px; text-align: center; line-height: 1.3; }
 .picker-grid button:disabled { opacity: .3; }
+@media (min-width: 1080px) { .slots { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } }

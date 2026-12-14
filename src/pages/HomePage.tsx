@@ -1,74 +1,54 @@
 import { useMemo, useState } from 'react';
-import { buildChart, today } from '../bazi/chart';
+import { today } from '../bazi/chart';
+import { ClientList } from '../components/ClientList';
 import { Gz } from '../components/Gz';
 import type { Client } from '../domain/types';
-import { groupByInitial } from '../lib/initial';
 
+export function Today() {
+  const day = useMemo(() => today(), []);
+  return (
+    <header className="today">
+      <span className="today-lunar">今天{' '}<br />{day.lunar}</span>
+      <div className="today-gz">
+        {day.ganZhi.map((g, i) => (
+          <span key={i}>
+            <Gz text={g} />
+            <small>{'年月日'[i]}</small>
+          </span>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+// 命主名单页。宽屏时整块放在左栏常驻（pane），current 是右边正开着的那位。
 export function HomePage(props: {
   clients: Client[];
+  recent: string[];
+  current?: string;
+  pane?: boolean;
   onOpenClient: (id: string) => void;
   onNewClient: () => void;
 }) {
   const { clients } = props;
   const [query, setQuery] = useState('');
-  const day = useMemo(() => today(), []);
-  const q = query.trim().toLowerCase();
-  const shown = q ? clients.filter((c) => c.name.toLowerCase().includes(q) || c.note.toLowerCase().includes(q)) : clients;
-  const groups = groupByInitial(shown, (c) => c.name);
+  // 人少时名单一眼看完，不用再列最近看过的。
+  const recent = clients.length > 8 && !query.trim() ? props.recent.map((id) => clients.find((c) => c.id === id)).filter((c): c is Client => Boolean(c)).slice(0, 6) : [];
 
   return (
-    <div className="page">
-      <header className="today">
-        <div className="today-top">
-          <span>今天 {day.lunar}</span>
-        </div>
-        <div className="today-gz">
-          {day.ganZhi.map((g, i) => (
-            <span key={i}>
-              <Gz text={g} />
-              <small>{'年月日'[i]}</small>
-            </span>
-          ))}
-        </div>
-      </header>
-
+    <div className={props.pane ? 'client-pane' : 'page home'}>
+      <Today />
       <div className="home-tools">
-        <input type="search" placeholder={`搜称呼或备注${clients.length ? `（共 ${clients.length} 位）` : ''}`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" aria-label="搜命主" placeholder={`搜称呼、备注、干支${clients.length ? `（${clients.length} 位）` : ''}`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <button type="button" className="btn go" onClick={props.onNewClient}>添加</button>
       </div>
-
-      {shown.length === 0 && <p className="empty">{clients.length ? '没有匹配的命主。' : '还没有命主。点下面的按钮添加第一位，录入出生信息就能排盘。'}</p>}
-      {groups.map((g) => (
-        <section key={g.letter} className="letter-group">
-          <h2 className="letter">{g.letter}</h2>
-          <ul className="rows">
-            {g.items.map((c) => (
-              <ClientRow key={c.id} client={c} onOpen={() => props.onOpenClient(c.id)} />
-            ))}
-          </ul>
-        </section>
-      ))}
-
-      <button type="button" className="fab" onClick={props.onNewClient}>添加命主</button>
+      {recent.length > 0 && (
+        <div className="recent">
+          <small>最近看过</small>
+          {recent.map((c) => <button type="button" key={c.id} className="kai" onClick={() => props.onOpenClient(c.id)}>{c.name || '未填称呼'}</button>)}
+        </div>
+      )}
+      <ClientList clients={clients} query={query} current={props.current} onOpen={props.onOpenClient} />
     </div>
-  );
-}
-
-function ClientRow({ client: c, onOpen }: { client: Client; onOpen: () => void }) {
-  const chart = buildChart(c.birth, new Date().getFullYear());
-  return (
-    <li>
-      <button type="button" className="row" onClick={onOpen}>
-        <span className="row-main">
-          <span className="row-title kai">{c.name || '未填称呼'}</span>
-          {chart ? (
-            <span className="row-gz">
-              {chart.pillars.map((p) => <Gz key={p.label} text={p.gan + p.zhi} />)}
-            </span>
-          ) : (
-            <span className="row-sub">出生信息没填完</span>
-          )}
-        </span>
-      </button>
-    </li>
   );
 }

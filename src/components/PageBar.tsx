@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { SaveStatus } from '../lib/useAutosave';
 
 export interface Crumb {
@@ -6,7 +7,7 @@ export interface Crumb {
 }
 
 // 顶部固定栏：可以直接点回任意上一级的路径，加保存状态。也可以在页面上右滑返回。
-export function PageBar({ crumbs, status }: { crumbs: Crumb[]; status: SaveStatus | null }) {
+export function PageBar({ crumbs, status, children }: { crumbs: Crumb[]; status: SaveStatus | null; children?: ReactNode }) {
   return (
     <div className="page-bar">
       <nav className="crumbs" aria-label="返回到">
@@ -22,6 +23,7 @@ export function PageBar({ crumbs, status }: { crumbs: Crumb[]; status: SaveStatu
       <span className={`save-status${status === 'saving' ? ' busy' : ''}`} aria-live="polite">
         {status === null ? '' : status === 'saving' ? '正在保存' : '已保存'}
       </span>
+      {children}
     </div>
   );
 }

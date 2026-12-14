@@ -4,6 +4,9 @@ import { claimLocalFor, loadLocal, writeLocal, type LocalState } from './local';
 import { idsToPush, mergeDocs, sortByCreatedDesc } from './merge';
 import { deleteRemote, fetchRemote, pushRemote } from './remote';
 
+// 本机预览（?local）用的假账号：只读写本机，不碰云端。
+export const LOCAL_USER = 'local-dev';
+
 export function useDocs(userId: string) {
   const [view, setView] = useState<LocalState>({ docs: [], pending: [], deleting: [] });
   const [loaded, setLoaded] = useState(false);
@@ -18,7 +21,7 @@ export function useDocs(userId: string) {
 
   const push = useCallback(async () => {
     const { docs, pending: ids, deleting } = state.current;
-    if (pushing.current || (!ids.length && !deleting.length)) return;
+    if (userId === LOCAL_USER || pushing.current || (!ids.length && !deleting.length)) return;
     pushing.current = true;
     const batch = docs.filter((d) => ids.includes(d.id));
     let again = false;
@@ -41,7 +44,7 @@ export function useDocs(userId: string) {
       pushing.current = false;
     }
     if (again) void push();
-  }, [commit]);
+  }, [commit, userId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,6 +54,7 @@ export function useDocs(userId: string) {
       if (cancelled) return;
       commit({ ...local, docs: sortByCreatedDesc(local.docs) });
       setLoaded(true);
+      if (userId === LOCAL_USER) return;
       try {
         const remote = await fetchRemote();
         if (cancelled) return;

@@ -77,7 +77,7 @@ export function ziweiMonths(i: ZiweiInput, year: number): ZMonth[] {
 
 // 大限和流年：同样看运限命宫落本命哪一宫、运限四化飞到哪里。
 type Astro = ReturnType<typeof astro.bySolar>;
-function chartOf(i: ZiweiInput): Astro {
+export function chartOf(i: ZiweiInput): Astro {
   return i.birthdayType === 'solar'
     ? astro.bySolar(i.birthday, i.birthTime, i.gender, true, 'zh-CN')
     : astro.byLunar(i.birthday, i.birthTime, i.gender, i.isLeapMonth, true, 'zh-CN');

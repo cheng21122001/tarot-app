@@ -1,9 +1,11 @@
 import type { Session } from '@supabase/supabase-js';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from './data/supabase';
-import { useDocs } from './data/useDocs';
+import { LOCAL_USER, useDocs } from './data/useDocs';
 import { newClient, type Client } from './domain/types';
 import { useHashRoute } from './lib/useHashRoute';
+import { useWide } from './lib/useMedia';
+import { readPref, writePref } from './lib/usePersist';
 import { useSwipeBack } from './lib/useSwipeBack';
 import { ClientPage } from './pages/ClientPage';
 import { HomePage } from './pages/HomePage';
@@ -25,7 +27,7 @@ export default function App() {
   }, []);
 
   // 仅开发环境：?local 跳过登录，用来在本机预览界面（不会进生产包）。
-  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('local')) return <Shell userId="local-dev" />;
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('local')) return <Shell userId={LOCAL_USER} />;
   if (session === undefined) return null;
   if (!session) return <Login />;
   return <Shell userId={session.user.id} email={session.user.email} />;
@@ -49,6 +51,16 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
   // 塔罗、奇门打开过就一直挂着（切走时隐藏），切回来抽的牌、选的时间都还在。
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set([tab]));
   useEffect(() => setVisited((v) => (v.has(tab) ? v : new Set([...v, tab]))), [tab]);
+
+  const wide = useWide();
+  // 最近看过的命主，只记在本机。
+  const [recent, setRecent] = useState<string[]>(() => readPref<string[]>('guan-recent', []));
+  const openId = route?.[1];
+  useEffect(() => {
+    if (openId) setRecent((r) => [openId, ...r.filter((x) => x !== openId)].slice(0, 12));
+  }, [openId]);
+  useEffect(() => writePref('guan-recent', recent), [recent]);
+  const openClient = useCallback((id: string) => go(`#/c/${id}`), [go]);
 
   // 命主页可以右滑或点左上角返回列表；直接打开深层链接没有上一页时回列表。
   const back = useCallback(() => {
@@ -102,6 +114,7 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
           }}
           onHome={() => go('#/')}
           others={clients.filter((x) => x.id !== c.id)}
+          onOpen={openClient}
           onCompat={(otherId) => go(`#/he/${c.id}/${otherId}`)}
         />
       );
@@ -114,13 +127,14 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
       );
     }
   } else {
-    clientsPage = <HomePage clients={clients} onOpenClient={(id) => go(`#/c/${id}`)} onNewClient={createClient} />;
+    clientsPage = wide ? <p className="pick-one">从左边选一位命主</p> : <HomePage clients={clients} recent={recent} onOpenClient={openClient} onNewClient={createClient} />;
   }
 
   return (
     <>
       {!synced && <div className="sync-badge">未同步</div>}
-      {tab === 'clients' && clientsPage}
+      {tab === 'clients' && wide && <HomePage pane clients={clients} recent={recent} current={openId ?? heRoute?.[1]} onOpenClient={openClient} onNewClient={createClient} />}
+      {tab === 'clients' && <div className={wide ? 'beside-pane' : undefined}>{clientsPage}</div>}
       {visited.has('tarot') && (
         <div hidden={tab !== 'tarot'}>
           <TarotPage />
