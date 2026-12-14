@@ -1,3 +1,4 @@
+import { LunarUtil } from 'lunar-javascript';
 import type { BaziChart } from './chart';
 
 // 八字神煞。查法依 jinchenma94/bazi-skill（MIT）的神煞表；解释是这里另写的白话，只讲关联的人事，不分吉凶。
@@ -32,67 +33,120 @@ const MEANING: Record<string, string> = {
   寡宿: '关联清冷和六亲缘分，女命看得多。',
   元辰: '关联破耗和被拖累。',
   血刃: '关联血光、手术。',
+  太极: '关联玄学、哲理和钻研，按年干、日干查地支。',
+  德秀: '按月支三合局查天干，关联品行和才学。',
+  福星: '按年干、日干查地支，关联福分和衣食。',
+  国印: '按年干、日干查地支，关联印信、公职和文书。',
+  红艳: '按日干查地支，关联情感和风情。',
+  月德合: '和月德相合的天干，与月德同看。',
+  勾绞: '按年支前三位、后三位查，关联牵扯和口舌。',
+  空亡: '日柱所在这一旬轮空的两个地支。',
+  天罗: '年柱纳音属火见戌亥，关联困阻和牵绊。',
+  地网: '年柱纳音属水、土见辰巳，关联困阻和牵绊。',
+  十恶大败: '指十个特定的日柱，这些日子的禄落在空亡，关联钱财聚散。',
+  童子: '按出生季节和年柱纳音查日支、时支，民间说法，关联体质和婚缘早晚。',
 };
 
 const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 const SAN_HE: Record<string, string> = { 申: '水', 子: '水', 辰: '水', 寅: '火', 午: '火', 戌: '火', 巳: '金', 酉: '金', 丑: '金', 亥: '木', 卯: '木', 未: '木' };
 const byGroup = (table: Record<string, string>) => (z: string) => table[SAN_HE[z]];
 
-export function shenSha(c: BaziChart): ShenSha[] {
+const tab = (s: string) => Object.fromEntries([...'甲乙丙丁戊己庚辛壬癸'].map((g, i) => [g, s[i]])) as Record<string, string>;
+const multi = (s: string) => Object.fromEntries(s.split(' ').map((x, i) => ['甲乙丙丁戊己庚辛壬癸'[i], x])) as Record<string, string>;
+const GUI = multi('丑未 子申 亥酉 亥酉 丑未 子申 丑未寅午 寅午 卯巳 卯巳');
+const CHANG = tab('巳午申酉申酉亥子寅卯');
+const TAI_JI = multi('子午 子午 卯酉 卯酉 辰戌丑未 辰戌丑未 寅亥 寅亥 巳申 巳申');
+const FU_XING = multi('寅子 卯丑 寅子 亥 申 未 午 巳 辰 卯丑');
+const GUO_YIN = tab('戌亥丑寅丑寅辰巳未申');
+const CI_GUAN = multi('庚寅 辛卯 乙巳 戊午 丁巳 庚午 壬申 癸酉 癸亥 壬戌');
+const LU = tab('寅卯巳午巳午申酉亥子');
+const JIN_YU = tab('辰巳未申未申戌亥丑寅');
+const YANG_REN = tab('卯寅午巳午巳酉子子亥');
+const HONG_YAN = tab('午午寅未辰辰戌酉子申');
+const TIAN_DE: Record<string, string> = { 寅: '丁', 卯: '申', 辰: '壬', 巳: '辛', 午: '亥', 未: '甲', 申: '癸', 酉: '寅', 戌: '丙', 亥: '乙', 子: '己', 丑: '庚' };
+const GAN_HE: Record<string, string> = { 甲: '己', 乙: '庚', 丙: '辛', 丁: '壬', 戊: '癸', 己: '甲', 庚: '乙', 辛: '丙', 壬: '丁', 癸: '戊' };
+// 德秀：月支三合局 → 德、秀的天干
+const DE_XIU: Record<string, string> = { 火: '丙丁戊癸', 水: '壬癸戊己丙辛甲', 金: '庚辛乙', 木: '甲乙丁壬' };
+// 学堂：纳音五行的长生位，水土同宫
+const NA_YIN_SHENG: Record<string, string> = { 木: '亥', 火: '寅', 土: '申', 金: '巳', 水: '申' };
+const SHI_E = ['甲辰', '乙巳', '丙申', '丁亥', '戊戌', '己丑', '庚辰', '辛巳', '壬申', '癸亥'];
+
+// 一柱（四柱里的，或大运、流年、流月、流日）带哪些神煞。都以本命四柱为准来查；natal 传柱名时，加上只在本命里论的几个。
+// by 是靠天干还是地支命中的。
+export function shaOf(c: BaziChart, gz: string, natal?: string): { name: string; by: '干' | '支' }[] {
+  const [gan, zhi] = gz;
   const P = c.pillars;
   const [yg, yz] = [P[0].gan, P[0].zhi];
   const [dg, dz] = [P[2].gan, P[2].zhi];
   const mz = P[1].zhi;
-  const hits = new Map<string, Set<string>>();
-  const add = (name: string, where: string) => hits.set(name, (hits.get(name) ?? new Set()).add(where));
-  const zhiAt = (targets: string[], name: string, skip?: string) => P.forEach((p) => p.label !== skip && targets.includes(p.zhi) && add(name, `${p.label.replace('柱', '支')}${p.zhi}`));
-  const ganAt = (target: string, name: string) => P.forEach((p) => p.gan === target && add(name, `${p.label.replace('柱', '干')}${p.gan}`));
+  const at = (z: string, n: number) => ZHI[(ZHI.indexOf(z) + n + 12) % 12];
+  const gans = [yg, dg];
+  const zhis = [yz, dz];
+  const naYin = [P[0].naYin, P[2].naYin].map((x) => x.slice(-1));
+  const out: { name: string; by: '干' | '支' }[] = [];
+  const z = (name: string, hit: boolean) => hit && out.push({ name, by: '支' });
+  const g = (name: string, hit: boolean) => hit && out.push({ name, by: '干' });
+  const group = (t: Record<string, string>) => zhis.some((x) => byGroup(t)(x) === zhi);
 
-  // 按年干或日干查地支
-  const GUI: Record<string, string> = { 甲: '丑未', 戊: '丑未', 乙: '子申', 己: '子申', 丙: '亥酉', 丁: '亥酉', 壬: '卯巳', 癸: '卯巳', 庚: '丑未寅午', 辛: '寅午' };
-  const CHANG: Record<string, string> = { 甲: '巳', 乙: '午', 丙: '申', 丁: '酉', 戊: '申', 己: '酉', 庚: '亥', 辛: '子', 壬: '寅', 癸: '卯' };
-  for (const g of new Set([yg, dg])) {
-    zhiAt([...GUI[g]], '天乙贵人');
-    zhiAt([CHANG[g]], '文昌');
-  }
-  // 按日干查地支
-  const tab = (s: string) => Object.fromEntries([...'甲乙丙丁戊己庚辛壬癸'].map((g, i) => [g, s[i]]));
-  zhiAt([tab('亥午寅酉寅酉巳子申卯')[dg]], '学堂');
-  zhiAt([tab('寅卯巳午巳午申酉亥子')[dg]], '词馆');
-  zhiAt([tab('寅卯巳午巳午申酉亥子')[dg]], '禄神');
-  zhiAt([tab('辰巳未申未申戌亥丑寅')[dg]], '金舆');
-  zhiAt([tab('卯寅午巳午巳酉子子亥')[dg]], '羊刃');
-  // 按月支
-  const TIANDE: Record<string, string> = { 寅: '丁', 卯: '申', 辰: '壬', 巳: '辛', 午: '亥', 未: '甲', 申: '癸', 酉: '寅', 戌: '丙', 亥: '乙', 子: '己', 丑: '庚' };
-  const td = TIANDE[mz];
-  if (ZHI.includes(td)) zhiAt([td], '天德');
-  else ganAt(td, '天德');
-  ganAt(byGroup({ 火: '丙', 水: '壬', 木: '甲', 金: '庚' })(mz), '月德');
-  zhiAt([ZHI[(ZHI.indexOf(mz) + 11) % 12]], '天医');
-  zhiAt([ZHI[(ZHI.indexOf(mz) + 4) % 12]], '血刃'); // 寅午、卯未……月支往后数四位
-  // 按年支或日支三合
-  for (const z of new Set([yz, dz])) {
-    zhiAt([byGroup({ 火: '午', 水: '子', 金: '酉', 木: '卯' })(z)], '将星');
-    zhiAt([byGroup({ 火: '戌', 水: '辰', 金: '丑', 木: '未' })(z)], '华盖');
-    zhiAt([byGroup({ 火: '申', 水: '寅', 金: '亥', 木: '巳' })(z)], '驿马');
-    zhiAt([byGroup({ 水: '巳', 火: '亥', 金: '寅', 木: '申' })(z)], '劫煞');
-    zhiAt([byGroup({ 水: '午', 火: '子', 金: '卯', 木: '酉' })(z)], '灾煞');
-    zhiAt([byGroup({ 水: '亥', 火: '巳', 金: '申', 木: '寅' })(z)], '亡神');
-    zhiAt([byGroup({ 火: '卯', 水: '酉', 金: '午', 木: '子' })(z)], '桃花');
-  }
-  // 按年支：孤辰寡宿
+  z('天乙贵人', gans.some((x) => GUI[x].includes(zhi)));
+  const td = TIAN_DE[mz];
+  if (ZHI.includes(td)) z('天德', zhi === td);
+  else g('天德', gan === td);
+  const yd = byGroup({ 火: '丙', 水: '壬', 木: '甲', 金: '庚' })(mz);
+  g('月德', gan === yd);
+  g('月德合', gan === GAN_HE[yd]);
+  z('太极', gans.some((x) => TAI_JI[x].includes(zhi)));
+  z('福星', gans.some((x) => FU_XING[x].includes(zhi)));
+  g('德秀', byGroup(DE_XIU)(mz).includes(gan));
+  z('国印', gans.some((x) => GUO_YIN[x] === zhi));
+  z('文昌', gans.some((x) => CHANG[x] === zhi));
+  z('学堂', naYin.some((x) => NA_YIN_SHENG[x] === zhi));
+  z('词馆', gans.some((x) => CI_GUAN[x] === gz));
+  z('禄神', LU[dg] === zhi);
+  z('金舆', JIN_YU[dg] === zhi);
+  z('羊刃', YANG_REN[dg] === zhi);
+  z('红艳', HONG_YAN[dg] === zhi);
+  z('将星', group({ 火: '午', 水: '子', 金: '酉', 木: '卯' }));
+  z('华盖', group({ 火: '戌', 水: '辰', 金: '丑', 木: '未' }));
+  z('驿马', group({ 火: '申', 水: '寅', 金: '亥', 木: '巳' }));
+  z('桃花', group({ 火: '卯', 水: '酉', 金: '午', 木: '子' }));
+  z('劫煞', group({ 水: '巳', 火: '亥', 金: '寅', 木: '申' }));
+  z('灾煞', group({ 水: '午', 火: '子', 金: '卯', 木: '酉' }));
+  z('亡神', group({ 水: '亥', 火: '巳', 金: '申', 木: '寅' }));
+  // 按年支：孤辰寡宿、勾绞
   const season = '亥子丑'.includes(yz) ? 0 : '寅卯辰'.includes(yz) ? 1 : '巳午未'.includes(yz) ? 2 : 3;
-  zhiAt(['寅巳申亥'[season]], '孤辰');
-  zhiAt(['戌丑辰未'[season]], '寡宿');
+  z('孤辰', '寅巳申亥'[season] === zhi);
+  z('寡宿', '戌丑辰未'[season] === zhi);
+  z('勾绞', at(yz, 3) === zhi || at(yz, -3) === zhi);
   // 元辰：阳男阴女取冲前一位，阴男阳女取冲后一位；不计年支
   const yangYear = '甲丙戊庚壬'.includes(yg);
-  const male = c.genderText === '男';
-  const chong = (ZHI.indexOf(yz) + 6) % 12;
-  const yuan = ZHI[(chong + (yangYear === male ? 1 : 11)) % 12];
-  zhiAt([yuan], '元辰', '年柱');
+  z('元辰', natal !== '年柱' && at(yz, 6 + (yangYear === (c.genderText === '男') ? 1 : -1)) === zhi);
+  z('天医', at(mz, -1) === zhi);
+  z('血刃', at(mz, 4) === zhi); // 寅午、卯未……月支往后数四位
+  z('空亡', c.kongWang.includes(zhi) && natal !== '日柱');
 
-  return [...hits.entries()].map(([name, w]) => ({ name, where: [...w], text: MEANING[name] }));
+  if (natal) {
+    z('天罗', naYin[0] === '火' && '戌亥'.includes(zhi));
+    z('地网', '水土'.includes(naYin[0]) && '辰巳'.includes(zhi));
+    z('十恶大败', natal === '日柱' && SHI_E.includes(gz));
+    const t = '寅卯辰申酉戌'.includes(mz) ? '寅子' : '卯未辰';
+    const n = { 金: '午卯', 木: '午卯', 水: '酉戌', 火: '酉戌', 土: '辰巳' }[naYin[0]] ?? '';
+    z('童子', (natal === '日柱' || natal === '时柱') && (t + n).includes(zhi));
+  }
+  return out;
 }
+
+export function shenSha(c: BaziChart): ShenSha[] {
+  const hits = new Map<string, string[]>();
+  for (const p of c.pillars) {
+    for (const x of shaOf(c, p.gan + p.zhi, p.label)) {
+      hits.set(x.name, [...(hits.get(x.name) ?? []), `${p.label[0]}${x.by}${x.by === '干' ? p.gan : p.zhi}`]);
+    }
+  }
+  return [...hits.entries()].map(([name, where]) => ({ name, where, text: MEANING[name] }));
+}
+
+export const naYinOf = (gz: string): string => LunarUtil.NAYIN[gz] ?? '';
 
 export const SHENSHA_NOTE = '神煞只作旁证，论命以日主旺衰、格局、用神为主。';
 export function shenShaText(name: string): string | undefined {

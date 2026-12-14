@@ -85,6 +85,8 @@ export interface BaziChart {
   mingGong: string | null;
   taiYuan: string;
   startYun: string;
+  startYunDate: string; // 起运日期，YYYY年M月D日
+  xiaoYun: Record<number, string>; // 公历年 → 小运干支；时辰不详时为空
   daYun: DaYunStep[];
   year: number;
   currentDaYun: DaYunStep | null;
@@ -163,8 +165,9 @@ export function buildChart(b: BirthInfo, year: number): BaziChart | null {
   for (const ch of wx.join('')) if (ch in wuXing) wuXing[ch as WuXing] += 1;
 
   const yun = ec.getYun(b.gender === 'male' ? 1 : 0);
-  const daYun = yun
-    .getDaYun()
+  const steps = yun.getDaYun(11);
+  const ss = yun.getStartSolar();
+  const daYun = steps
     .filter((d) => d.getGanZhi())
     .slice(0, 10)
     .map((d) => ({ ...period(dayGan, d.getGanZhi()), startYear: d.getStartYear(), endYear: d.getEndYear(), startAge: d.getStartAge() }));
@@ -183,6 +186,8 @@ export function buildChart(b: BirthInfo, year: number): BaziChart | null {
     mingGong: timeKnown ? ec.getMingGong() : null,
     taiYuan: ec.getTaiYuan(),
     startYun: `${yun.getStartYear()}岁${yun.getStartMonth() ? `${yun.getStartMonth()}个月` : ''}起运`,
+    startYunDate: `${ss.getYear()}年${ss.getMonth()}月${ss.getDay()}日`,
+    xiaoYun: timeKnown ? Object.fromEntries(steps.flatMap((d) => d.getXiaoYun().map((x) => [x.getYear(), x.getGanZhi()]))) : {},
     daYun,
     year,
     currentDaYun: daYun.find((d) => d.startYear <= year && year <= d.endYear) ?? null,

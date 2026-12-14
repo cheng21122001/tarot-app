@@ -17,13 +17,16 @@ export function withRelated(h: Hint | null, rels: Relation[]): Hint | null {
   return { ...h, related: rels.filter((r) => r.keys.some((k) => h.keys!.includes(k))) };
 }
 
+// 四柱的牵连按柱和干支记，大运、流年整柱记一个。
+const bzKey = (at: string, part: 'gan' | 'zhi') => (at === '大运' || at === '流年' ? `bz:${at}` : `bz:${at}:${part}`);
+
 // 盘上可点的元素带 data-hint="类别|字|位置"，这里按类别查解释。
 export function lookup(spec: string): Hint | null {
   const [kind, term = '', at = '', flag = ''] = spec.split('|');
   const atPillar = at && PILLAR[at] ? [PILLAR[at]] : [];
   switch (kind) {
     case 'bz-ss':
-      return SHI_SHEN[term] ? { title: term, lines: [SHI_SHEN[term], ...atPillar], keys: [`bz:${at}:gan`] } : null;
+      return SHI_SHEN[term] ? { title: term, lines: [SHI_SHEN[term], ...atPillar], keys: [bzKey(at, 'gan')] } : null;
     case 'bz-hid':
       return lookup(spec.replace(/^bz-hid/, 'bz-gan') + '|hid');
     case 'bz-gan': {
@@ -33,12 +36,12 @@ export function lookup(spec: string): Hint | null {
         ? {
             title: ss ? `${gan} · ${ss}` : pillar === '日柱' ? `${gan} · 日主` : gan,
             lines: [GAN[gan], ...(ss && SHI_SHEN[ss] ? [`对日主来说是${ss}：${SHI_SHEN[ss]}`] : pillar === '日柱' ? [SHI_SHEN.日主] : []), ...(PILLAR[pillar] ? [PILLAR[pillar]] : [])],
-            keys: flag === 'hid' ? [] : [`bz:${pillar}:gan`],
+            keys: flag === 'hid' ? [] : [bzKey(pillar, 'gan')],
           }
         : null;
     }
     case 'bz-zhi':
-      return ZHI[term] ? { title: term, lines: [ZHI[term], ...(at === '日柱' ? ['日柱的地支是配偶宫，看婚姻感情。'] : atPillar)], keys: [`bz:${at}:zhi`] } : null;
+      return ZHI[term] ? { title: term, lines: [ZHI[term], ...(at === '日柱' ? ['日柱的地支是配偶宫，看婚姻感情。'] : atPillar)], keys: [bzKey(at, 'zhi')] } : null;
     case 'bz-dishi':
       return DI_SHI[term] ? { title: `星运 · ${term}`, lines: [DI_SHI[term]] } : null;
     case 'bz-fact':
@@ -52,9 +55,6 @@ export function lookup(spec: string): Hint | null {
     case 'bz-yue':
       // bz-yue|干支|十神|节气
       return SHI_SHEN[at] ? { title: `${flag}起 · ${term}`, lines: [`这个月的天干对日主是${at}：${SHI_SHEN[at]}`], keys: [`bz:流月:${term}`] } : null;
-    case 'bz-ln':
-      // bz-ln|干支|十神|年份
-      return SHI_SHEN[at] ? { title: `${flag} 流年 · ${term}`, lines: [`这一年的天干对日主是${at}：${SHI_SHEN[at]}`], keys: ['bz:流年'] } : null;
     case 'bz-dayun':
       return SHI_SHEN[at] ? { title: `大运 · ${term}`, lines: [`这步运天干对日主是${at}：${SHI_SHEN[at]}`], keys: flag === 'now' ? ['bz:大运'] : [] } : null;
 

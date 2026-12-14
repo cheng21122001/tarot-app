@@ -43,12 +43,15 @@ declare module 'lunar-javascript' {
   export class Yun {
     getStartYear(): number;
     getStartMonth(): number;
-    getDaYun(): DaYun[];
+    getStartSolar(): Solar;
+    getDaYun(n?: number): DaYun[];
   }
   export class DaYun {
     getGanZhi(): string;
     getStartYear(): number;
     getEndYear(): number;
     getStartAge(): number;
+    getXiaoYun(n?: number): { getYear(): number; getGanZhi(): string }[];
   }
+  export const LunarUtil: { NAYIN: Record<string, string> };
 }

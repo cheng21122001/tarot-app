@@ -52,7 +52,7 @@ export function HintCard({ hint, onClose }: { hint: Hint | null; onClose: () => 
 export function RelationItems({ items, open = false }: { items: { title: string; text: string }[]; open?: boolean }) {
   return (
     <ul className="rel-list">
-      {items.map((r) => <RelationItem key={r.title} item={r} open={open} />)}
+      {items.map((r, i) => <RelationItem key={`${i}${r.title}`} item={r} open={open} />)}
     </ul>
   );
 }

@@ -74,14 +74,8 @@ export function ClientPage(props: {
     setHint(null);
   }, []);
   // 八字、吠陀盘上可点的字带 data-hint，点到就查解释。
-  const onChartClick = (e: React.MouseEvent) => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-hint]');
-    const spec = el?.dataset.hint;
-    // 大运：先点是选中，把年份带过去；已经选中的再点一下看解释。
-    if (el?.dataset.year && !el.classList.contains('now')) {
-      pickYear(Number(el.dataset.year));
-      return;
-    }
+  const onChartClick = (e: React.MouseEvent) => showSpec((e.target as HTMLElement).closest<HTMLElement>('[data-hint]')?.dataset.hint);
+  const showSpec = (spec?: string) => {
     // 流月的牵连按这个月现算，不在全盘要点里。
     const yue = spec?.startsWith('bz-yue|') && chart ? chart.liuYue.find((m) => m.ganZhi === spec.split('|')[1]) : undefined;
     const rels = yue && chart ? monthRelations(chart, yue) : view === 'bazi' ? baziRels : view === 'vedic' ? vedicRels : [];
@@ -125,7 +119,7 @@ export function ClientPage(props: {
     return (
       <section className="block chart-block" onClick={onChartClick}>
         {view === 'vedic' && vedic
-          ? p === 'natal' ? <VedicView chart={vedic} /> : <VedicLuckView chart={vedic} onYear={pickYear} />
+          ? p === 'natal' ? <VedicView chart={vedic} /> : <VedicLuckView chart={vedic} onYear={pickYear} onSpec={showSpec} />
           : p === 'natal' ? <ChartView chart={chart} /> : <LuckView chart={chart} birthYear={birthSolar(c.birth)?.y ?? year} onYear={pickYear} />}
       </section>
     );

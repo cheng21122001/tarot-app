@@ -50,7 +50,10 @@
 .save-status.busy { color: var(--ink-2); }
 
 .block { margin-bottom: 28px; }
-.chart-block { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; overflow: hidden; }
+.chart-block { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.chart-block:has(.ziwei-wrap) { padding: 16px; }
+/* 手机上大表贴着屏幕两边，列才够宽 */
+@media (max-width: 759px) { .client .chart-block { margin-inline: -16px; border-inline: 0; border-radius: 0; } .client .view-bar { margin-bottom: 0; } .client .two-col .zb, .client .two-col .rel-block { margin-top: 12px; } .client .chart-block { border-top: 0; } }
 
 /* 命主页 */
 .client-head { margin: 0 0 8px; }

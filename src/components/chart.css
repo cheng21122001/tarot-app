@@ -1,60 +1,83 @@
 .chart { font-variant-numeric: tabular-nums; }
-.pillars { display: grid; align-items: center; text-align: center; row-gap: 2px; }
-.pillars .rl { font-size: 12px; color: var(--ink-3); text-align: left; }
-.pillars .col-head { font-family: var(--kai); font-size: 14px; color: var(--ink-2); padding-bottom: 2px; }
-.pillars .ss { font-size: 13px; color: var(--ink-2); }
-.pillars .ss.me { color: var(--ink); font-weight: 600; }
-.pillars .glyph { font-family: var(--kai); font-size: 44px; line-height: 1.1; }
-.pillars .hidden { display: flex; flex-direction: column; align-items: center; font-size: 15px; line-height: 1.45; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--rule); align-self: stretch; }
-.pillars .hidden .gz { font-family: var(--kai); }
-.pillars .hidden small { font-size: 12px; color: var(--ink-2); margin-left: 3px; }
-.pillars .rl:nth-of-type(n) { align-self: center; }
-.pillars .minor { font-size: 13px; color: var(--ink-2); padding: 4px 0; border-top: 1px solid var(--rule); align-self: stretch; }
+.bg-wood { background: var(--wood); }
+.bg-fire { background: var(--fire); }
+.bg-earth { background: var(--earth); }
+.bg-metal { background: var(--metal); }
+.bg-water { background: var(--water); }
 
-.wx-bar { margin: 18px 0 4px; }
-.wx-track { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; }
-.wx-track .bg-wood { background: var(--wood); }
-.wx-track .bg-fire { background: var(--fire); }
-.wx-track .bg-earth { background: var(--earth); }
-.wx-track .bg-metal { background: var(--metal); }
-.wx-track .bg-water { background: var(--water); }
-.wx-legend { display: flex; justify-content: space-between; margin-top: 6px; font-family: var(--kai); font-size: 16px; }
-.wx-legend b { font-family: var(--sans); font-weight: 600; font-size: 14px; margin-left: 3px; }
-.wx-legend .zero { color: var(--ink-3); }
+/* 八字大表：每柱一列，每种信息一行，隔行铺底色 */
+.pt { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; font-size: 14px; }
+.pt th { font-weight: 400; font-size: 13px; color: var(--ink-2); padding: 0; }
+.pt thead th { font-weight: 600; font-size: 14px; color: var(--ink); padding: 10px 0 2px; }
+.pt tr > th:first-child { width: 44px; text-align: left; padding-left: 10px; }
+.pt td { padding: 8px 0; vertical-align: middle; }
+.pt thead, .pt .head, .pt .band { background: var(--band); }
+.pt .head td { padding: 2px 0 8px; color: var(--ink-2); }
+.pt .glyph { font-family: var(--kai); font-size: 42px; line-height: 1.12; display: inline-block; }
+.pt .stem td { padding: 8px 0 0; }
+.pt .branch td { padding: 0 0 8px; }
+.pt .top td { vertical-align: top; }
+.pt .hid, .pt .sha { display: block; line-height: 1.75; white-space: nowrap; }
+.pt .hid .gz { margin-right: 3px; font-family: var(--kai); font-size: 16px; }
+.pt .split { border-left: 1px solid var(--rule); }
+.pt.dense { font-size: 12px; }
+.pt.dense thead th { font-size: 13px; }
+.pt.dense tr > th:first-child { width: 34px; padding-left: 6px; font-size: 12px; }
+.pt.dense .glyph { font-size: 30px; }
+.pt.dense .hid { font-size: 11px; line-height: 1.9; }
+.pt.dense .hid .gz { margin-right: 1px; font-size: 13px; }
 
-.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px 12px; margin: 16px 0 0; }
-.facts div { display: flex; flex-direction: column; }
-.facts dt { font-size: 12px; color: var(--ink-3); }
-.facts dd { margin: 0; font-family: var(--kai); font-size: 18px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin: 0; padding: 14px 16px; border-top: 1px solid var(--rule); }
+.facts div { display: flex; align-items: baseline; gap: 8px; }
+.facts dt { font-size: 13px; color: var(--ink-3); }
+.facts dd { margin: 0; font-family: var(--kai); font-size: 17px; white-space: nowrap; }
+
+/* 大表下面的每一段：标题靠左，说明靠右 */
+.sec { padding: 16px; border-top: 1px solid var(--rule); }
+.sec h3, .pg h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 16px; font-weight: 600; }
+.sec h3 span, .pg h3 span { font-size: 13px; font-weight: 400; color: var(--ink-2); text-align: right; }
+.pg h3 .link { padding: 0; font-size: 13px; }
+
+/* 五行生克图 */
+.ring { display: block; width: 100%; max-width: 400px; margin: 8px auto 0; }
+.ring path { fill: none; stroke: var(--ink-3); }
+.ring marker path { fill: var(--ink-3); stroke: none; }
+.ring .sheng { stroke-width: 2; }
+.ring .ke { stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
+.ring circle { fill: color-mix(in srgb, currentColor 12%, var(--sheet)); stroke: currentColor; stroke-width: 1.5; }
+.ring text { fill: currentColor; text-anchor: middle; font-family: var(--sans); }
+.ring .n { font-family: var(--kai); font-size: 22px; }
+.ring .p { font-size: 12px; }
+.ring .s { font-size: 13px; }
+.ring .s[text-anchor=start] { text-anchor: start; }
+.ring .s[text-anchor=end] { text-anchor: end; }
+
+/* 十神占比 */
+.ssb { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 14px; }
+.ssb > div { display: grid; grid-template-columns: 2.4em 1fr 2.6em; align-items: center; gap: 10px; min-height: 26px; }
+.ssb i { height: 8px; border-radius: 4px; background: var(--band); overflow: hidden; }
+.ssb b { display: block; height: 100%; border-radius: 4px; }
+.ssb .v { text-align: right; color: var(--ink-2); }
+.ssb .zero { color: var(--ink-3); }
+
+/* 大运、流年、流月、流日：三套盘同一种格子，两个字竖排，按列对齐 */
+.pg { padding: 14px 6px 10px; border-top: 1px solid var(--rule); }
+.pg:nth-of-type(odd) { background: var(--band); }
+.pg h3 { padding: 0 10px 8px; }
+.pg-grid { display: grid; row-gap: 4px; }
+.pg-grid button { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border: 1px solid transparent; border-radius: 8px; background: none; padding: 5px 0; color: var(--ink); }
+.pg-grid small { font-size: 12px; line-height: 1.5; color: var(--ink-2); white-space: nowrap; }
+.pg-ch { position: relative; line-height: 1.2; }
+.pg-ch b { font-family: var(--kai); font-weight: 400; font-size: 21px; }
+.pg-ch i { font-style: normal; font-size: 11px; color: var(--ink-2); margin-left: 1px; }
+.pg-grid em, .yue-tag { font-style: normal; font-size: 12px; line-height: 1.4; color: var(--cinnabar); white-space: nowrap; }
+.pg-grid .is-today { border-color: var(--ink-3); }
+.pg-grid .on { background: color-mix(in srgb, var(--metal) 24%, var(--sheet)); border-color: transparent; }
+.pg-grid .on small { color: var(--ink); font-weight: 600; }
+.pick-more { padding: 0 16px 12px; }
+.pick-more .link { font-size: 13px; }
 
 .chart-h { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 20px 0 8px; display: flex; align-items: baseline; gap: 6px; }
 .chart-h .ln { font-family: var(--kai); font-size: 20px; font-weight: 400; }
 .chart-h small { font-weight: 400; }
 
-/* 大运、大限、流年：横着滑的一排；流月：四格一行。选中的是墨底，今天所在的是墨框。 */
-.dayun { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 0 -16px; padding-inline: 16px; scrollbar-width: none; }
-.dayun button, .liuyue button { display: flex; flex-direction: column; align-items: center; border-radius: 8px; background: var(--paper); border: 1px solid transparent; padding: 6px 2px; color: var(--ink); line-height: 1.45; }
-.dayun button { flex: 0 0 62px; }
-.dayun .g, .liuyue .g { font-family: var(--kai); font-size: 21px; line-height: 1.3; white-space: nowrap; }
-.dayun small, .liuyue small { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
-.dayun button.now { background: var(--ink); color: var(--paper); }
-.dayun button.now small, .dayun button.now .yue-tag, .dayun button.now .gz span { color: inherit; }
-.dayun button.today, .liuyue button.now { border-color: var(--ink); }
-.liuyue { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.yue-tag { font-style: normal; font-size: 12px; line-height: 1.4; color: var(--cinnabar); white-space: nowrap; }
-.facts .season { font-family: var(--sans); font-size: 12px; color: var(--ink-2); margin-left: 4px; }
-.chart > .chart-h:first-child { margin-top: 0; }
-.chart-h .link { margin-left: auto; padding: 0; font-size: 13px; font-weight: 400; }
-
-/* 岁运顶上那排：流年、大运和四柱并着看 */
-.six { display: grid; text-align: center; }
-.six > div { display: flex; flex-direction: column; align-items: center; padding: 6px 0; }
-.six small { font-size: 12px; color: var(--ink-2); line-height: 1.5; }
-.six .gz, .six > div > span { font-family: var(--kai); font-size: 32px; line-height: 1.2; }
-.six .luck { background: var(--paper); cursor: pointer; }
-.six .luck:first-child { border-radius: 8px 0 0 8px; }
-.six .luck + .luck { border-radius: 0 8px 8px 0; }
-/* 神煞 */
-.shensha { display: flex; flex-wrap: wrap; gap: 6px; }
-.sha { display: inline-flex; align-items: baseline; gap: 3px; font-family: var(--kai); font-size: 16px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--rule); background: var(--sheet); cursor: pointer; }
-.sha small { font-family: var(--sans); font-size: 12px; color: var(--ink-3); }

@@ -1,8 +1,8 @@
 import { dashaText, formatDeg, md, NAKSHATRAS, PLANET_NAMES, PLANET_SHORT, saturnFromMoon, SIGNS, subPeriods, ymd, type VedicChart } from '../vedic/chart';
 import { sunMonths } from '../vedic/months';
 import { currentMonthIndex } from '../lib/months';
-import { useCenterNow } from '../lib/useCenterNow';
-import { YearStrip } from './YearStrip';
+import { PeriodGrid } from './PeriodGrid';
+import { YearGrid } from './YearGrid';
 import './chart.css';
 import './vedic.css';
 
@@ -76,24 +76,27 @@ export function VedicView({ chart: c }: { chart: VedicChart }) {
   );
 }
 
-export function VedicLuckView({ chart: c, onYear }: { chart: VedicChart; onYear: (y: number) => void }) {
-  const ref = useCenterNow<HTMLDivElement>(c.currentMd?.start.getTime());
+export function VedicLuckView({ chart: c, onYear, onSpec }: { chart: VedicChart; onYear: (y: number) => void; onSpec: (spec: string) => void }) {
+  const yearOf = (d: Date) => Number(ymd(d, c.tz).slice(0, 4));
   const months = sunMonths(c);
   const nowMonth = currentMonthIndex(months.map((m) => m.start), c.year);
   return (
     <div className="chart vedic">
-      <h3 className="chart-h">大运 <small>{c.dashaBalance}</small></h3>
-      <div className="dayun" data-hscroll ref={ref}>
-        {c.mahadashas.map((d, i) => (
-          <button type="button" key={d.start.getTime()} className={d === c.currentMd ? 'now' : ''} data-year={Math.max(c.birthYear, Number(ymd(d.start, c.tz).slice(0, 4)) + 1)} data-hint={`vd-md|${i}`}>
-            <span className="g">{PLANET_SHORT[d.lord]}</span>
-            <small>{ymd(d.start, c.tz).slice(0, 4)}</small>
-            <small>{Math.max(0, Number(ymd(d.start, c.tz).slice(0, 4)) - c.birthYear)}岁</small>
-          </button>
-        ))}
-      </div>
-
-      <YearStrip year={c.year} birthYear={c.birthYear} realAge onPick={onYear} />
+      <PeriodGrid
+        title="大运"
+        extra={c.dashaBalance}
+        cols={10}
+        items={c.mahadashas.map((d) => ({ key: d.start.getTime(), top: [`${Math.max(0, yearOf(d.start) - c.birthYear)}岁`, String(Math.max(c.birthYear, yearOf(d.start)))], main: PLANET_NAMES[d.lord], on: d === c.currentMd }))}
+        onPick={(i) => (c.mahadashas[i] === c.currentMd ? onSpec(`vd-md|${i}`) : onYear(Math.max(c.birthYear, yearOf(c.mahadashas[i].start) + 1)))}
+      />
+      <YearGrid
+        from={c.currentMd ? Math.max(c.birthYear, yearOf(c.currentMd.start)) : c.year}
+        to={c.currentMd ? yearOf(c.currentMd.end) : c.year + 9}
+        year={c.year}
+        birthYear={c.birthYear}
+        realAge
+        onPick={onYear}
+      />
 
       <h3 className="chart-h">{c.year} 年的大运小运</h3>
       <ul className="v-list">
@@ -122,17 +125,13 @@ export function VedicLuckView({ chart: c, onYear }: { chart: VedicChart; onYear:
         )}
       </ul>
 
-      <h3 className="chart-h">太阳月</h3>
-      <div className="liuyue">
-        {months.map((m, k) => (
-          <button type="button" key={m.start + m.sign} className={k === nowMonth ? 'now' : ''} data-hint={`vd-sunmonth|${k}`}>
-            <span className="g">{SIGNS[m.sign]}</span>
-            <small>{m.start} 起</small>
-            <small>第{m.house}宫</small>
-            {m.tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
-          </button>
-        ))}
-      </div>
+      <PeriodGrid
+        title="太阳月"
+        extra="太阳走到哪个星座，点开看"
+        cols={6}
+        items={months.map((m, k) => ({ key: m.start, top: [m.start, `第${m.house}宫`], main: SIGNS[m.sign], tags: m.tags, today: k === nowMonth }))}
+        onPick={(k) => onSpec(`vd-sunmonth|${k}`)}
+      />
     </div>
   );
 }

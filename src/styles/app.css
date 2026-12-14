@@ -50,7 +50,7 @@ button, .row { transition: background-color .15s ease, color .15s ease, border-c
 .btn:active:not(:disabled), .fab:active, button.kind-card:active, .schools button:active { transform: translateY(1px) scale(.985); }
 .btn:active:not(:disabled), button.kind-card:active, .schools button:active { background-color: color-mix(in srgb, var(--ink) 6%, var(--sheet)); }
 .btn.go:active:not(:disabled), .fab:active { filter: brightness(.92); }
-.row:active, .rel-list button:active, .dayun button:active, .liuyue button:active, .crumb:active, .link:active, .seg button:not(.on):active, .place-results button:active { opacity: .55; }
+.row:active, .rel-list button:active, .pg-grid button:active, .crumb:active, .link:active, .seg button:not(.on):active, .place-results button:active { opacity: .55; }
 @media (hover: hover) {
   .btn:hover:not(:disabled), button.kind-card:hover, .schools button:hover { border-color: var(--ink-3); }
   .btn.go:hover:not(:disabled), .fab:hover { filter: brightness(1.06); }

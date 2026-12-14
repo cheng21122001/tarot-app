@@ -1,14 +1,14 @@
 import { Component, useMemo, useState, type ReactNode } from 'react';
 import { Iztrolabe } from 'react-iztro';
 import { currentMonthIndex } from '../lib/months';
-import { useCenterNow } from '../lib/useCenterNow';
 import { ziweiBoard } from '../ziwei/board';
 import { withRelated, ziweiLookup, type Hint } from '../hints/resolve';
 import { ziweiDecades, ziweiMonths, ziweiYear } from '../ziwei/months';
 import { ziweiRelations } from '../ziwei/relations';
 import './chart.css';
 import { RelationList } from './RelationList';
-import { YearStrip } from './YearStrip';
+import { PeriodGrid } from './PeriodGrid';
+import { YearGrid } from './YearGrid';
 import { ZiweiBoard } from './ZiweiBoard';
 import type { Relation } from '../bazi/relations';
 import type { ZiweiInput } from '../ziwei/input';
@@ -79,34 +79,25 @@ function Luck({ input, horoscopeDate, onHint, onYear }: Props) {
   const months = useMemo(() => attempt(() => ziweiMonths(input, year), []), [key, year]);
   const decades = useMemo(() => attempt(() => ziweiDecades(input, year), []), [key, year]);
   const yearly = useMemo(() => attempt(() => ziweiYear(input, horoscopeDate), null), [key, horoscopeDate]);
-  const ref = useCenterNow<HTMLDivElement>(decades.find((d) => d.current)?.range[0]);
+  const decade = decades.find((d) => d.current);
   const nowMonth = currentMonthIndex(months.map((m) => m.start), year);
   const muts = (xs: { star: string; m: string; palace: string }[]) => xs.map((x) => `${x.star}化${x.m}入${x.palace}`).join('，');
   if (!decades.length) return <p className="hint">这个日期排不出紫微盘，检查一下农历日期和闰月。</p>;
+  const showDecade = (d: (typeof decades)[number]) => {
+    const [first, ...rest] = d.relations;
+    onHint({ title: `大限 ${d.range[0]}–${d.range[1]} 岁 · ${d.stem}${d.branch}`, lines: [first.text, `大限四化：${muts(d.mutagens)}。`], related: rest });
+  };
   return (
     <section className="block chart-block">
       <div className="chart">
-        <h3 className="chart-h">大限 <small>虚岁，走到本命哪一宫</small></h3>
-        <div className="dayun" data-hscroll ref={ref}>
-          {decades.map((d) => (
-            <button
-              type="button"
-              key={d.range[0]}
-              className={d.current ? 'now' : ''}
-              onClick={() => {
-                if (!d.current) return onYear(birthYear + d.range[0] - 1);
-                const [first, ...rest] = d.relations;
-                onHint({ title: `大限 ${d.range[0]}–${d.range[1]} 岁 · ${d.stem}${d.branch}`, lines: [first.text, `大限四化：${muts(d.mutagens)}。`], related: rest });
-              }}
-            >
-              <small>{d.range[0]}–{d.range[1]}</small>
-              <span className="g">{d.palace}</span>
-              {d.tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
-            </button>
-          ))}
-        </div>
-
-        <YearStrip year={year} birthYear={birthYear} onPick={onYear} />
+        <PeriodGrid
+          title="大限"
+          extra="走到本命哪一宫，再点一下看解释"
+          cols={6}
+          items={decades.map((d) => ({ key: d.range[0], top: [`${d.range[0]}–${d.range[1]}`, `${d.stem}${d.branch}`], main: d.palace, tags: d.tags, on: d.current }))}
+          onPick={(i) => (decades[i].current ? showDecade(decades[i]) : onYear(birthYear + decades[i].range[0] - 1))}
+        />
+        <YearGrid from={decade ? birthYear + decade.range[0] - 1 : birthYear} to={decade ? birthYear + decade.range[1] - 1 : birthYear + decades[0].range[0] - 2} year={year} birthYear={birthYear} onPick={onYear} />
         {yearly && (
           <button
             type="button"
@@ -121,26 +112,19 @@ function Luck({ input, horoscopeDate, onHint, onYear }: Props) {
             <span className="more">看详情 ›</span>
           </button>
         )}
-
-        <h3 className="chart-h">{year} 年流月 <small>农历月，流月命宫落本命哪宫</small></h3>
-        <div className="liuyue">
-          {months.map((m, k) => (
-            <button
-              type="button"
-              key={m.label}
-              className={k === nowMonth ? 'now' : ''}
-              onClick={() => {
-                const [first, ...rest] = m.relations;
-                onHint({ title: `${m.label}（${m.start}起）· 流月${m.stem}${m.branch}`, lines: [first.text, `流月四化：${muts(m.mutagens)}。`], related: rest });
-              }}
-            >
-              <span className="g">{m.label}</span>
-              <small>{m.start} 起</small>
-              <small>{m.palace === '命宫' ? '命宫' : `${m.palace}宫`}</small>
-              {m.tags.map((t) => <em key={t} className="yue-tag">{t}</em>)}
-            </button>
-          ))}
-        </div>
+        {months.length > 0 && (
+          <PeriodGrid
+            title="流月"
+            extra="农历月，命宫落本命哪宫，点开看"
+            cols={6}
+            items={months.map((m, k) => ({ key: m.label, top: [m.label, m.start], main: m.palace, tags: m.tags, today: k === nowMonth }))}
+            onPick={(k) => {
+              const m = months[k];
+              const [first, ...rest] = m.relations;
+              onHint({ title: `${m.label}（${m.start}起）· 流月${m.stem}${m.branch}`, lines: [first.text, `流月四化：${muts(m.mutagens)}。`], related: rest });
+            }}
+          />
+        )}
       </div>
     </section>
   );

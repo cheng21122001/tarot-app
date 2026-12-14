@@ -24,13 +24,11 @@
 .v-table em.up { color: var(--wood); border-color: currentColor; }
 .v-table em.down { color: var(--fire); border-color: currentColor; }
 
-.vedic .dayun .g { font-size: 24px; }
 .v-list { list-style: none; margin: 0; padding: 0; }
 .v-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-top: 1px solid var(--rule); font-size: 14px; }
 .v-list li span { font-family: var(--kai); font-size: 16px; white-space: nowrap; }
 .v-list li small { color: var(--ink-2); font-size: 12px; text-align: right; }
 .v-list li.now span { color: var(--cinnabar); }
-.vedic .liuyue .g { font-size: 17px; }
 
 .place-show { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
 .place-show strong { font-weight: 500; }
@@ -44,3 +42,8 @@
 .place-manual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .place-manual input:first-child { grid-column: 1 / -1; }
 .v-table td.vargo { color: var(--wood); }
+
+.vedic > .si-chart { margin: 16px 16px 0; }
+.vedic > .v-table { width: calc(100% - 32px); margin-inline: 16px; margin-bottom: 12px; }
+.vedic > .hint, .vedic > .chart-h, .vedic > .v-list { margin-inline: 16px; }
+.vedic > .v-list { margin-bottom: 16px; }

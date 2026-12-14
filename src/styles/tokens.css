@@ -2,6 +2,7 @@
 :root {
   --paper: #eef0eb;
   --sheet: #f8f9f6;
+  --band: #eff1ec;
   --ink: #1f2622;
   --ink-2: #5d6761;
   --ink-3: #6f7973;
@@ -22,6 +23,7 @@
   :root {
     --paper: #151a1c;
     --sheet: #1d2427;
+    --band: #232b2e;
     --ink: #e4e7e1;
     --ink-2: #a3aca6;
     --ink-3: #8a948f;
