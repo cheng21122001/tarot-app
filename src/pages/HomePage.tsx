@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { today } from '../bazi/chart';
 import { ClientList } from '../components/ClientList';
-import { Gz } from '../components/Gz';
 import type { Client } from '../domain/types';
 
 export function Today() {
@@ -12,7 +11,7 @@ export function Today() {
       <div className="today-gz">
         {day.ganZhi.map((g, i) => (
           <span key={i}>
-            <Gz text={g} />
+            {g}
             <small>{'年月日'[i]}</small>
           </span>
         ))}
@@ -39,8 +38,8 @@ export function HomePage(props: {
     <div className={props.pane ? 'client-pane' : 'page home'}>
       <Today />
       <div className="home-tools">
-        <input type="search" aria-label="搜命主" placeholder={`搜称呼、备注、干支${clients.length ? `（${clients.length} 位）` : ''}`} value={query} onChange={(e) => setQuery(e.target.value)} />
-        <button type="button" className="btn go" onClick={props.onNewClient}>添加</button>
+        <input type="search" aria-label="搜命主" placeholder={`搜称呼、备注、干支`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <button type="button" className="btn" onClick={props.onNewClient}>添加</button>
       </div>
       {recent.length > 0 && (
         <div className="recent">

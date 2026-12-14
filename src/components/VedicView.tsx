@@ -129,6 +129,7 @@ export function VedicLuckView({ chart: c, onYear, onSpec }: { chart: VedicChart;
         title="太阳月"
         extra="太阳走到哪个星座，点开看"
         cols={6}
+        wide={12}
         items={months.map((m, k) => ({ key: m.start, top: [m.start, `第${m.house}宫`], main: SIGNS[m.sign], tags: m.tags, today: k === nowMonth }))}
         onPick={(k) => onSpec(`vd-sunmonth|${k}`)}
       />

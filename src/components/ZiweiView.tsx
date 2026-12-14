@@ -94,6 +94,7 @@ function Luck({ input, horoscopeDate, onHint, onYear }: Props) {
           title="大限"
           extra="走到本命哪一宫，再点一下看解释"
           cols={6}
+          wide={12}
           items={decades.map((d) => ({ key: d.range[0], top: [`${d.range[0]}–${d.range[1]}`, `${d.stem}${d.branch}`], main: d.palace, tags: d.tags, on: d.current }))}
           onPick={(i) => (decades[i].current ? showDecade(decades[i]) : onYear(birthYear + decades[i].range[0] - 1))}
         />
@@ -117,6 +118,7 @@ function Luck({ input, horoscopeDate, onHint, onYear }: Props) {
             title="流月"
             extra="农历月，命宫落本命哪宫，点开看"
             cols={6}
+            wide={12}
             items={months.map((m, k) => ({ key: m.label, top: [m.label, m.start], main: m.palace, tags: m.tags, today: k === nowMonth }))}
             onPick={(k) => {
               const m = months[k];

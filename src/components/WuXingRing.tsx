@@ -1,4 +1,4 @@
-import { shiShen, wxKey, WU_XING_ORDER, type BaziChart, type WuXing } from '../bazi/chart';
+import { shiShen, WU_XING_ORDER, type BaziChart, type WuXing } from '../bazi/chart';
 import { weights } from '../bazi/columns';
 
 const GAN_OF: Record<WuXing, string> = { 木: '甲乙', 火: '丙丁', 土: '戊己', 金: '庚辛', 水: '壬癸' };
@@ -59,7 +59,7 @@ export function ShiShenBars({ chart }: { chart: BaziChart }) {
       {rows.map((r) => (
         <div key={r.name} data-hint={`bz-ss|${r.name}|`} className={r.pct ? '' : 'zero'}>
           <span>{r.name}</span>
-          <i><b className={`bg-${wxKey(GAN_OF[r.wx][0])}`} style={{ width: `${(r.pct / max) * 100}%` }} /></i>
+          <i><b style={{ width: `${(r.pct / max) * 100}%` }} /></i>
           <span className="v">{r.pct}%</span>
         </div>
       ))}

@@ -5,7 +5,6 @@ import { monthTags } from '../bazi/months';
 import { riZhuStrength } from '../bazi/strength';
 import { PILLAR, SHI_SHEN } from '../hints/bazi';
 import { currentMonthIndex, yearGanZhi } from '../lib/months';
-import { Gz } from './Gz';
 import { RelationItems } from './HintCard';
 import { PeriodGrid } from './PeriodGrid';
 import { PillarTable } from './PillarTable';
@@ -25,14 +24,15 @@ export function ChartView({ chart: c }: { chart: BaziChart }) {
     <div className="chart">
       <PillarTable cols={cols} />
       <dl className="facts">
-        <div data-hint="bz-fact|日主"><dt>日主</dt><dd><Gz text={c.dayMaster.slice(0, 1)} />{c.dayMaster.slice(1)}</dd></div>
-        <div data-hint="bz-fact|月令"><dt>月令</dt><dd><Gz text={c.yueLing.slice(0, 1)} /> {c.yueLing.slice(3)}</dd></div>
-        <div data-hint="bz-fact|空亡"><dt>空亡</dt><dd><Gz text={c.kongWang} /></dd></div>
-        <div data-hint="bz-fact|胎元"><dt>胎元</dt><dd><Gz text={c.taiYuan} /></dd></div>
-        {c.mingGong && <div data-hint="bz-fact|命宫"><dt>命宫</dt><dd><Gz text={c.mingGong} /></dd></div>}
+        <div data-hint="bz-fact|日主"><dt>日主</dt><dd>{c.dayMaster}</dd></div>
+        <div data-hint="bz-fact|月令"><dt>月令</dt><dd>{c.yueLing.slice(0, 1)} {c.yueLing.slice(3)}</dd></div>
+        <div data-hint="bz-fact|空亡"><dt>空亡</dt><dd>{c.kongWang}</dd></div>
+        <div data-hint="bz-fact|胎元"><dt>胎元</dt><dd>{c.taiYuan}</dd></div>
+        {c.mingGong && <div data-hint="bz-fact|命宫"><dt>命宫</dt><dd>{c.mingGong}</dd></div>}
         <div data-hint="bz-fact|起运"><dt>起运</dt><dd>{c.startYun.replace('起运', '')}</dd></div>
       </dl>
 
+      <div className="sec-pair">
       <section className="sec">
         <h3>五行 <span>日主{c.dayMaster}，{riZhuStrength(c).level}</span></h3>
         <WuXingRing chart={c} />
@@ -41,6 +41,7 @@ export function ChartView({ chart: c }: { chart: BaziChart }) {
         <h3>十神占比 <span>含藏干，月令加重</span></h3>
         <ShiShenBars chart={c} />
       </section>
+      </div>
       <section className="sec" onClick={(e) => e.stopPropagation()}>
         <h3>逐个位置 <span>地支按本气论</span></h3>
         <RelationItems items={spots} />
@@ -112,19 +113,17 @@ export function LuckView({ chart: c, birthYear, onYear }: { chart: BaziChart; bi
       </div>
       <PeriodGrid
         title="流月"
-        extra="红字是和四柱的冲合"
+        extra={<button type="button" className="link" data-hint={`bz-yue|${c.liuYue[month].ganZhi}|${c.liuYue[month].shiShen}|${c.liuYue[month].jie}`}>{c.liuYue[month].ganZhi}月和四柱的冲合</button>}
         cols={6}
-        items={c.liuYue.map((m, k) => ({ key: m.start, top: [`${m.jie} ${m.start}`], main: m.ganZhi, side: side(m.ganZhi), tags: monthTags(c, m), on: k === month, today: k === nowMonth }))}
+        wide={12}
+        items={c.liuYue.map((m, k) => ({ key: m.start, top: [m.jie, m.start], main: m.ganZhi, side: side(m.ganZhi), tags: monthTags(c, m), on: k === month, today: k === nowMonth }))}
         onPick={(k) => setPick({ year: c.year, month: k, day: null })}
       />
-      <div className="pick-more" data-hint={`bz-yue|${c.liuYue[month].ganZhi}|${c.liuYue[month].shiShen}|${c.liuYue[month].jie}`}>
-        <button type="button" className="link">{c.liuYue[month].ganZhi}月和四柱的牵连</button>
-      </div>
       <div onClick={(e) => e.stopPropagation()}>
         <PeriodGrid
           title="流日"
-          extra={`${days[0].label} 到 ${days[days.length - 1].label}`}
           cols={10}
+          wide={15}
           items={days.map((d, i) => ({ key: d.label, top: [d.label], main: d.gz, side: side(d.gz), on: i === dayIdx, today: i === todayIdx }))}
           onPick={(i) => setPick({ year: c.year, month, day: i })}
         />

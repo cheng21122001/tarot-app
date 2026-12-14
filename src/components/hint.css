@@ -24,19 +24,26 @@ body:has(.hint-card) .page { padding-bottom: calc(46vh + var(--nav-h) + 40px); }
 .rel-list { list-style: none; margin: 0; padding: 0; }
 .rel-list li { border-bottom: 1px solid var(--rule); }
 .rel-list li:last-child { border-bottom: 0; }
-.rel-list button { width: 100%; border: 0; background: none; padding: 9px 0; text-align: left; display: flex; flex-direction: column; gap: 2px; }
-.rel-list strong { font-family: var(--kai); font-weight: 400; font-size: 18px; line-height: 1.35; color: var(--ink); }
+.rel-list button { width: 100%; border: 0; background: none; padding: 12px 0; text-align: left; display: flex; flex-direction: column; gap: 2px; }
+.rel-list strong { font-weight: 600; font-size: 15px; line-height: 1.5; color: var(--ink); }
 .rel-list span { font-size: 14px; line-height: 1.65; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .rel-list button.open span { display: block; }
 .rel-block h2 { display: flex; align-items: baseline; gap: 8px; font-size: 16px; color: var(--ink); letter-spacing: 0; margin-bottom: 2px; }
 .rel-block h2 small { font-size: 12px; font-weight: 400; color: var(--ink-3); }
 .rel-block h2 .link { margin-left: auto; font-size: 13px; font-weight: 400; }
 
-/* 宽屏：卡片放在右栏最上面，不盖住盘 */
+/* 列表够宽时标题一列、说明一列 */
+.rel-list { container-type: inline-size; }
+@container (min-width: 560px) { .rel-list button { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 14px 0; } }
+
+/* 宽屏：卡片浮在右下角；奇门、塔罗的在右栏里 */
 @media (min-width: 1080px) {
-  .hint-card { position: static; transform: none; width: auto; max-height: none; overflow: visible; margin-bottom: 20px; box-shadow: none; animation: none; }
-  .hint-head { position: static; }
-  body:has(.hint-card) .page { padding-bottom: 48px; }
+  .hint-card { left: auto; right: 24px; bottom: 24px; transform: none; width: 380px; max-height: 62vh; padding: 14px 20px 18px; animation: none; }
+  .hint-card.at-left { right: auto; left: calc(var(--rail) + var(--pane) + 24px); }
+  .hint-head { top: -14px; margin: -14px -20px 0; padding: 14px 20px 4px; }
+  .side .hint-card { position: static; width: auto; max-height: none; overflow: visible; margin-bottom: 20px; box-shadow: none; }
+  .side .hint-head { position: static; }
+  body:has(.hint-card) .page { padding-bottom: 64px; }
 }
 
 /* 看不懂的词 */

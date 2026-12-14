@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { findTerms } from '../hints/glossary';
 import type { Hint } from '../hints/resolve';
 import './hint.css';
@@ -16,6 +16,12 @@ export function HintCard({ hint, onClose }: { hint: Hint | null; onClose: () => 
     return () => window.removeEventListener('keydown', onKey);
   }, [hint, onClose]);
   const ref = useRef<HTMLElement>(null);
+  // 宽屏时点的字在右半边，卡片就放左边，不盖住它
+  const [left, setLeft] = useState(false);
+  useLayoutEffect(() => {
+    if (!hint || !lastTap?.isConnected || ref.current?.contains(lastTap)) return;
+    setLeft(lastTap.getBoundingClientRect().right > window.innerWidth - 420);
+  }, [hint]);
   useEffect(() => {
     const card = ref.current;
     if (!hint || !card) return;
@@ -27,12 +33,14 @@ export function HintCard({ hint, onClose }: { hint: Hint | null; onClose: () => 
     if (!lastTap?.isConnected || card.contains(lastTap)) return;
     // 用布局高度算，不受升起动画影响
     const top = window.innerHeight - parseFloat(getComputedStyle(card).bottom) - card.offsetHeight;
-    const over = lastTap.getBoundingClientRect().bottom + 12 - top;
-    if (over > 0) window.scrollBy({ top: over, behavior: 'smooth' });
+    const tap = lastTap.getBoundingClientRect();
+    const over = tap.bottom + 12 - top;
+    const box = card.getBoundingClientRect();
+    if (over > 0 && tap.right > box.left && tap.left < box.right) window.scrollBy({ top: over, behavior: 'smooth' });
   }, [hint]);
   if (!hint) return null;
   return (
-    <aside ref={ref} className="hint-card" role="dialog" aria-label={hint.title}>
+    <aside ref={ref} className={`hint-card${left ? ' at-left' : ''}`} role="dialog" aria-label={hint.title}>
       <div className="hint-head">
         <strong>{hint.title}</strong>
         <button type="button" className="link" onClick={onClose}>收起</button>

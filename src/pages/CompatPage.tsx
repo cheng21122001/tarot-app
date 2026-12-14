@@ -54,7 +54,7 @@ export default function CompatPage({ a, b, onBack }: { a: Client; b: Client; onB
         </div>
       )}
 
-      <div className="seg system-tabs">
+      <div className="system-tabs">
         {(Object.keys(LABELS) as View[]).map((v) => (
           <button type="button" key={v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{LABELS[v]}</button>
         ))}

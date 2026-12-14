@@ -2,7 +2,6 @@ import { memo, useMemo } from 'react';
 import { birthSolar, buildChart } from '../bazi/chart';
 import type { Client } from '../domain/types';
 import { groupByInitial } from '../lib/initial';
-import { Gz } from './Gz';
 
 const THIS_YEAR = new Date().getFullYear();
 
@@ -29,7 +28,7 @@ export const ClientList = memo(function ClientList({ clients, query, current, on
                     {born !== undefined && <small>{c.birth.gender === 'male' ? '男' : '女'} {born}</small>}
                   </span>
                   {pillars ? (
-                    <span className="row-gz">{pillars.map((p, i) => <Gz key={i} text={p} />)}</span>
+                    <span className="row-gz">{pillars.join(' ')}</span>
                   ) : (
                     <span className="row-sub">没填完</span>
                   )}

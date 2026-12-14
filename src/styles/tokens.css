@@ -1,12 +1,14 @@
-/* 宣纸、墨、朱砂，加五行五色。朱砂只给「下一步」按钮、当前大运和落款印章用。 */
+/* 白纸、墨、朱砂，加五行五色。paper 是正文底，band 是名单栏和选中底。
+   五行色只给盘上的干支大字和选中的格子；朱砂只给冲合批注和「下一步」按钮。其余一律墨色，分组靠留白。 */
 :root {
-  --paper: #eef0eb;
-  --sheet: #f8f9f6;
-  --band: #eff1ec;
+  --paper: #fcfcfa;
+  --sheet: #ffffff;
+  --band: #f3f4f0;
+  --raised: #ffffff;
   --ink: #1f2622;
   --ink-2: #5d6761;
-  --ink-3: #6f7973;
-  --rule: #d5dad3;
+  --ink-3: #737c76;
+  --rule: #e4e7e1;
   --cinnabar: #a8322b;
   --on-cinnabar: #fbf7f4;
   --wood: #2e7a57;
@@ -22,8 +24,9 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #151a1c;
-    --sheet: #1d2427;
-    --band: #232b2e;
+    --sheet: #1b2124;
+    --band: #1f2629;
+    --raised: #3a4448;
     --ink: #e4e7e1;
     --ink-2: #a3aca6;
     --ink-3: #8a948f;

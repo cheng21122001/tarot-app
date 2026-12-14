@@ -17,7 +17,6 @@ import { RelationList } from '../components/RelationList';
 import { lookup, withRelated, type Hint } from '../hints/resolve';
 import { useAutosave } from '../lib/useAutosave';
 import { usePersist } from '../lib/usePersist';
-import { useWide } from '../lib/useMedia';
 import { buildVedicChart } from '../vedic/chart';
 import { toZiweiInput } from '../ziwei/input';
 
@@ -25,7 +24,7 @@ const ZiweiView = lazy(() => import('../components/ZiweiView'));
 const VIEWS = ['bazi', 'vedic', 'ziwei'] as const;
 type View = (typeof VIEWS)[number];
 const VIEW_LABELS: Record<View, string> = { bazi: '八字', vedic: '吠陀', ziwei: '紫微' };
-// 每套盘分三块看，手机上一次一块；宽屏的要点常驻右栏，只剩前两块。
+// 每套盘分三块看，一次一块，手机电脑一样。
 const PARTS = ['natal', 'luck', 'points'] as const;
 type Part = (typeof PARTS)[number];
 const PART_LABELS: Record<Part, string> = { natal: '本命', luck: '岁运', points: '要点' };
@@ -54,10 +53,8 @@ export function ClientPage(props: {
   }, [year]);
   const baziRels = useMemo(() => (chart ? baziRelations(chart) : []), [birthKey, Boolean(chart), year]);
   const vedicRels = useMemo(() => (vedic ? vedicRelations(vedic) : []), [vedic]);
-  const wide = useWide();
   const [view, setView] = usePersist<View>('guan-view', VIEWS);
-  const [savedPart, setPart] = usePersist<Part>('guan-part', PARTS);
-  const part: Part = wide && savedPart === 'points' ? 'natal' : savedPart;
+  const [part, setPart] = usePersist<Part>('guan-part', PARTS);
   const [picking, setPicking] = useState<'compat' | 'switch' | null>(null);
   // 换盘、换块时，如果已经往下滚过，就回到这一块的开头。
   const top = useRef<HTMLDivElement>(null);
@@ -107,14 +104,14 @@ export function ClientPage(props: {
   const body = (p: Part) => {
     if (!chart) return null;
     if (view === 'ziwei') {
-      if (!ziwei) return p === 'points' && wide ? null : toEdit('紫微要用出生时辰来排命宫。', '去填出生时间');
+      if (!ziwei) return toEdit('紫微要用出生时辰来排命宫。', '去填出生时间');
       return (
         <Suspense fallback={<p className="hint">载入紫微盘…</p>}>
           <ZiweiView input={ziwei} horoscopeDate={horoDate} part={p} onHint={setHint} onYear={pickYear} />
         </Suspense>
       );
     }
-    if (view === 'vedic' && !vedic) return p === 'points' && wide ? null : toEdit('吠陀星盘要用出生地来定上升和宫位。', '去填出生地');
+    if (view === 'vedic' && !vedic) return toEdit('吠陀星盘要用出生地来定上升和宫位。', '去填出生地');
     if (p === 'points') return <RelationList items={view === 'vedic' ? vedicRels : baziRels} note={view === 'bazi' ? `含 ${year} 年大运流年` : undefined} />;
     return (
       <section className="block chart-block" onClick={onChartClick}>
@@ -170,24 +167,19 @@ export function ClientPage(props: {
         <>
           <div ref={top} />
           <div className="view-bar">
-            <div className="seg system-tabs">
+            <div className="system-tabs">
               {VIEWS.map((v) => (
                 <button type="button" key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => show(() => setView(v))}>{VIEW_LABELS[v]}</button>
               ))}
             </div>
-            <div className="part-tabs">
-              {PARTS.filter((p) => !wide || p !== 'points').map((p) => (
+            <div className="seg part-tabs">
+              {PARTS.map((p) => (
                 <button type="button" key={p} className={part === p ? 'on' : ''} aria-pressed={part === p} onClick={() => show(() => setPart(p))}>{PART_LABELS[p]}</button>
               ))}
             </div>
           </div>
-          <div className="two-col">
-            <div className="main-col">{body(part)}</div>
-            <aside className="side">
-              <HintCard hint={hint} onClose={closeHint} />
-              {wide && body('points')}
-            </aside>
-          </div>
+          {body(part)}
+          <HintCard hint={hint} onClose={closeHint} />
         </>
       ) : (
         <p className="hint">{c.birth.date.replace(/-/g, '') ? '这个日期不存在，请检查（农历注意闰月和小月）。' : '填好出生日期，这里会自动排出命盘。'}</p>
