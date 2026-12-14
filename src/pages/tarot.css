@@ -21,3 +21,7 @@ img.reversed { transform: rotate(180deg); }
 .picker-grid span { font-size: 12px; text-align: center; line-height: 1.3; }
 .picker-grid button:disabled { opacity: .3; }
 @media (min-width: 1080px) { .slots { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } }
+
+.tarot-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0; }
+.tarot-bar .hint-tip { margin: 0; }
+.tarot-bar .btn { flex: none; min-height: 40px; padding: 6px 14px; }

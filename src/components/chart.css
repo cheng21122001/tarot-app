@@ -103,3 +103,10 @@
 .chart-h .ln { font-family: var(--kai); font-size: 20px; font-weight: 400; }
 .chart-h small { font-weight: 400; }
 
+
+/* 试时辰 */
+.time-try { margin: 4px 0 12px; }
+.time-try-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 0 8px; font-size: 14px; color: var(--ink-2); }
+.time-try-foot .link { font-size: 14px; }
+@media (min-width: 1080px) { .time-try-foot { padding-left: calc(var(--label) + 8px); } }
+.rel-block .rel-next { margin-top: 28px; }

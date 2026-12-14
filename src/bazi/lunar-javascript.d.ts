@@ -9,6 +9,8 @@ declare module 'lunar-javascript' {
     getHour(): number;
     getMinute(): number;
     getLunar(): Lunar;
+    getWeek(): number; // 0 周日
+    getFestivals(): string[];
   }
   export class Lunar {
     static fromYmdHms(y: number, m: number, d: number, h: number, mi: number, s: number): Lunar;
@@ -25,6 +27,11 @@ declare module 'lunar-javascript' {
     getMonthInChinese(): string;
     getDayInChinese(): string;
     getPrevJie(): JieQi;
+    getYearInGanZhiByLiChun(): string;
+    getMonthInGanZhi(): string; // 交节当天整天算新的月
+    getJieQi(): string; // 当天交的节气，没有是空字符串
+    getJieQiTable(): Record<string, Solar>;
+    getFestivals(): string[];
   }
   export class JieQi {
     getName(): string;
@@ -32,6 +39,7 @@ declare module 'lunar-javascript' {
   }
   type P = 'Year' | 'Month' | 'Day' | 'Time';
   export type EightChar = {
+    setSect(sect: 1 | 2): void; // 1：23 点起算第二天；2：0 点换日
     getDayGan(): string;
     getDayXunKong(): string;
     getMingGong(): string;

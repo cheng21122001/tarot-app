@@ -14,7 +14,12 @@ import { sunMonths } from '../vedic/months';
 import { vedicLookup } from '../vedic/hint';
 import { vedicRelations } from '../vedic/relations';
 import { RelationList } from '../components/RelationList';
+import { TopicList } from '../components/TopicList';
+import { baziTopic } from '../topics/bazi';
+import { vedicTopic } from '../topics/vedic';
 import { lookup, withRelated, type Hint } from '../hints/resolve';
+import { TimeTry, hourOf, withHour } from '../components/TimeTry';
+import { hm } from '../bazi/suntime';
 import { useAutosave } from '../lib/useAutosave';
 import { usePersist } from '../lib/usePersist';
 import { buildVedicChart } from '../vedic/chart';
@@ -42,10 +47,14 @@ export function ClientPage(props: {
   // 看哪一年的流年；三套盘一起跟着这个年份走。
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(thisYear);
-  const chart = buildChart(c.birth, year);
-  const birthKey = JSON.stringify(c.birth);
-  const vedic = useMemo(() => buildVedicChart(c.birth, year), [birthKey, year]);
-  const ziwei = useMemo(() => toZiweiInput(c.birth), [birthKey]);
+  // 试时辰：tried 是正在试看的时辰，三套盘都按它排；只有点了「就用」才写进资料。
+  const [trying, setTrying] = useState(false);
+  const [tried, setTried] = useState<number | null>(null);
+  const birth = tried === null ? c.birth : withHour(c.birth, tried);
+  const chart = buildChart(birth, year);
+  const birthKey = JSON.stringify(birth);
+  const vedic = useMemo(() => buildVedicChart(birth, year), [birthKey, year]);
+  const ziwei = useMemo(() => toZiweiInput(birth), [birthKey]);
   // 紫微的运限日期：今年用今天，别的年份用那一年的同月同日。
   const horoDate = useMemo(() => {
     const now = new Date();
@@ -65,6 +74,11 @@ export function ClientPage(props: {
     if (window.scrollY > y) window.scrollTo(0, y);
   };
   const [hint, setHint] = useState<Hint | null>(null);
+  const endTry = () => {
+    setTrying(false);
+    setTried(null);
+    setHint(null);
+  };
   const closeHint = useCallback(() => setHint(null), []);
   const pickYear = useCallback((y: number) => {
     setYear(y);
@@ -98,7 +112,7 @@ export function ClientPage(props: {
   const toEdit = (text: string, action: string) => (
     <p className="hint">
       {text}
-      <button type="button" className="link" onClick={() => { setEditing(true); window.scrollTo(0, 0); }}>{action}</button>
+      <button type="button" className="link" onClick={() => { endTry(); setEditing(true); window.scrollTo(0, 0); }}>{action}</button>
     </p>
   );
   const body = (p: Part) => {
@@ -112,7 +126,11 @@ export function ClientPage(props: {
       );
     }
     if (view === 'vedic' && !vedic) return toEdit('吠陀星盘要用出生地来定上升和宫位。', '去填出生地');
-    if (p === 'points') return <RelationList items={view === 'vedic' ? vedicRels : baziRels} note={view === 'bazi' ? `含 ${year} 年大运流年` : undefined} />;
+    if (p === 'points') {
+      const note = view === 'bazi' ? `含 ${year} 年大运流年` : undefined;
+      const rels = view === 'vedic' ? vedicRels : baziRels;
+      return <TopicList rels={rels} note={note} all={<RelationList items={rels} note={note} />} view={(t) => (view === 'vedic' && vedic ? vedicTopic(vedic, t, c.birth.gender === 'female') : baziTopic(chart, t))} />;
+    }
     return (
       <section className="block chart-block" onClick={onChartClick}>
         {view === 'vedic' && vedic
@@ -149,7 +167,8 @@ export function ClientPage(props: {
           <div className="client-title">
             <h1>{c.name}</h1>
             <div className="client-actions">
-              <button type="button" className="link" onClick={() => setEditing(true)}>改资料</button>
+              <button type="button" className="link" onClick={() => { endTry(); setEditing(true); }}>改资料</button>
+              {chart && <button type="button" className="link" aria-expanded={trying} onClick={() => (trying ? endTry() : setTrying(true))}>试时辰</button>}
               {props.others.length > 0 && <button type="button" className="link" onClick={() => setPicking('compat')}>合盘</button>}
             </div>
           </div>
@@ -157,10 +176,24 @@ export function ClientPage(props: {
             <span>{chart?.genderText}</span>
             <span>{chart?.solarText.replace('公历 ', '')}</span>
             <span>{chart?.lunarText}</span>
+            {chart?.sun && <span>真太阳时 {hm(chart.sun)}</span>}
             {c.birth.place && <span>{c.birth.place.name || '手填坐标'}</span>}
           </p>
           {c.note.trim() && <p className="note">{c.note.trim()}</p>}
         </header>
+      )}
+      {trying && !editing && (
+        <TimeTry
+          birth={c.birth}
+          tried={tried}
+          onTry={(i) => { setTried(i); setHint(null); }}
+          onUse={() => {
+            // 自己选定了时辰，就不再按真太阳时换算，免得又跳到别的时辰
+            if (tried !== null) change({ birth: { ...c.birth, time: hourOf(tried), trueSolar: false, ziNext: false } });
+            endTry();
+          }}
+          onClose={endTry}
+        />
       )}
 
       {chart ? (

@@ -6,7 +6,9 @@ export interface BirthInfo {
   leapMonth: boolean;
   time: string | null; // HH:mm，null 为时辰不详
   gender: 'male' | 'female';
-  place?: BirthPlace | null; // 出生地，吠陀星盘排上升和宫位要用；八字不用
+  place?: BirthPlace | null; // 出生地，吠陀星盘排上升和宫位要用；八字只在按真太阳时排时用
+  trueSolar?: boolean; // 八字、紫微按真太阳时定时辰；吠陀始终用钟表时间换算
+  ziNext?: boolean; // 八字 23 点起日柱算第二天；默认到 0 点才换
 }
 
 export interface BirthPlace {

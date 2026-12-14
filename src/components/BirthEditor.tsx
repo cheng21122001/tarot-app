@@ -1,4 +1,5 @@
-import { switchCalendar } from '../bazi/chart';
+import { birthSun, switchCalendar } from '../bazi/chart';
+import { hm, shiChenOf } from '../bazi/suntime';
 import type { BirthInfo } from '../domain/types';
 import { PlaceEditor } from './PlaceEditor';
 
@@ -11,9 +12,8 @@ const LUNAR_DAYS = Array.from({ length: 30 }, (_, i) => {
   if (d < 30) return `廿${'一二三四五六七八九'[d - 21]}`;
   return '三十';
 });
-const ZHI = '子丑寅卯辰巳午未申酉戌亥';
 // 0 点、23 点都是子时，1–2 点丑时，依此类推。
-const shiChen = (h: number) => `${ZHI[Math.floor(((h + 1) % 24) / 2)]}时`;
+const shiChen = (h: number) => `${shiChenOf(h)}时`;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 // 年份直接输入、月日时分用下拉，比系统日期滚轮和 AM/PM 时间框快。
@@ -26,6 +26,7 @@ export function BirthEditor({ birth: b, onChange }: { birth: BirthInfo; onChange
     parts[part] = value;
     set({ date: parts.join('-') });
   };
+  const sun = birthSun(b);
   const [hh, mm] = b.time ? b.time.split(':').map(Number) : [null, 0];
 
   return (
@@ -80,6 +81,29 @@ export function BirthEditor({ birth: b, onChange }: { birth: BirthInfo; onChange
         </div>
       </div>
       <PlaceEditor place={b.place} onChange={(place) => set({ place })} />
+      {b.time && (
+        <div className="field">
+          <span>排盘方式</span>
+          <label className="check-row">
+            <input type="checkbox" disabled={!sun} checked={Boolean(b.trueSolar && sun)} onChange={(e) => set({ trueSolar: e.target.checked })} />
+            <span>
+              按真太阳时定时辰
+              <small>
+                {sun
+                  ? `钟表 ${b.time} ${shiChen(hh!)}，真太阳时 ${hm(sun)} ${shiChen(sun.h)}。${shiChenOf(hh!) === shiChenOf(sun.h) ? '时辰不变。' : '时辰不一样。'}${sun.dst ? '出生时当地在用夏令时，钟表拨快了，已扣掉。' : ''}`
+                  : '填了出生地才能算。'}
+                只影响八字和紫微。
+              </small>
+            </span>
+          </label>
+          {(hh === 23 || (b.trueSolar && sun?.h === 23) || b.ziNext) && (
+            <label className="check-row">
+              <input type="checkbox" checked={Boolean(b.ziNext)} onChange={(e) => set({ ziNext: e.target.checked })} />
+              <span>八字 23 点起算第二天<small>不勾的话，到 0 点才换日柱。</small></span>
+            </label>
+          )}
+        </div>
+      )}
     </>
   );
 }

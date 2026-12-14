@@ -152,3 +152,4 @@ export const SHENSHA_NOTE = '神煞只作旁证，论命以日主旺衰、格局
 export function shenShaText(name: string): string | undefined {
   return MEANING[name];
 }
+export const shenShaEntries = (): [string, string][] => Object.entries(MEANING);

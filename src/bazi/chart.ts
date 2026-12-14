@@ -1,5 +1,6 @@
 import { Lunar, Solar } from 'lunar-javascript';
 import type { BirthInfo } from '../domain/types';
+import { trueSolar, type SunTime } from './suntime';
 
 export type WuXing = '木' | '火' | '土' | '金' | '水';
 const WU_XING: WuXing[] = ['木', '火', '土', '金', '水'];
@@ -77,6 +78,7 @@ export interface BaziChart {
   lunarText: string;
   genderText: string;
   timeKnown: boolean;
+  sun: SunTime | null; // 按真太阳时排时，用的是哪个时间
   pillars: Pillar[];
   dayMaster: string; // 如「戊土」
   wuXing: Record<WuXing, number>;
@@ -122,6 +124,12 @@ export function birthSolar(b: BirthInfo): { y: number; m: number; d: number; h: 
   return s ? { y: s.getYear(), m: s.getMonth(), d: s.getDay(), h: s.getHour(), mi: s.getMinute() } : null;
 }
 
+// 出生时间对应的真太阳时；没填时间或出生地时为 null。
+export function birthSun(b: BirthInfo): SunTime | null {
+  const s = birthSolar(b);
+  return s && b.time ? trueSolar(s, b.place) : null;
+}
+
 const period = (dayGan: string, ganZhi: string): Period => ({ ganZhi, shiShen: shiShen(dayGan, ganZhi[0]) });
 
 // 流月以节为界：每个公历月 15 日一定已过当月的节，取那天的月干支和它之前的节。
@@ -140,7 +148,9 @@ export function buildChart(b: BirthInfo, year: number): BaziChart | null {
   const solar = toSolar(b);
   if (!solar) return null;
   const lunar = solar.getLunar();
-  const ec = lunar.getEightChar();
+  const sun = b.trueSolar ? birthSun(b) : null;
+  const ec = (sun ? Solar.fromYmdHms(sun.y, sun.m, sun.d, sun.h, sun.mi, 0).getLunar() : lunar).getEightChar();
+  if (b.ziNext) ec.setSect(1);
   const timeKnown = b.time !== null;
   const dayGan = ec.getDayGan();
 
@@ -178,6 +188,7 @@ export function buildChart(b: BirthInfo, year: number): BaziChart | null {
     lunarText: `农历 ${lunar.getYearInChinese()}年${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`,
     genderText: b.gender === 'male' ? '男' : '女',
     timeKnown,
+    sun,
     pillars,
     dayMaster: `${dayGan}${ganWuXing(dayGan)}`,
     wuXing,

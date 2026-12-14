@@ -6,7 +6,9 @@ import { withRelated, ziweiLookup, type Hint } from '../hints/resolve';
 import { ziweiDecades, ziweiMonths, ziweiYear } from '../ziwei/months';
 import { ziweiRelations } from '../ziwei/relations';
 import './chart.css';
+import { ziweiTopic } from '../topics/ziwei';
 import { RelationList } from './RelationList';
+import { TopicList } from './TopicList';
 import { PeriodGrid } from './PeriodGrid';
 import { YearGrid } from './YearGrid';
 import { ZiweiBoard } from './ZiweiBoard';
@@ -35,7 +37,10 @@ interface Props {
 export default function ZiweiView(props: Props) {
   const key = JSON.stringify(props.input);
   const rels = useMemo(() => attempt(() => ziweiRelations(props.input), []), [key]);
-  if (props.part === 'points') return <RelationList items={rels} />;
+  if (props.part === 'points') {
+    const board = attempt(() => ziweiBoard(props.input, props.horoscopeDate), null);
+    return <TopicList rels={rels} all={<RelationList items={rels} />} view={(t) => (board ? ziweiTopic(board, t) : { items: [], keys: [] })} />;
+  }
   if (props.part === 'luck') return <Luck {...props} />;
   return <Natal key={key} {...props} rels={rels} />;
 }

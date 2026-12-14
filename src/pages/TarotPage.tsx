@@ -4,6 +4,7 @@ import { HintCard } from '../components/HintCard';
 import { RelationList } from '../components/RelationList';
 import { withRelated, type Hint } from '../hints/resolve';
 import { COURT_INFO, MEANINGS, NUMBER_INFO, SUIT_INFO } from '../tarot/meanings';
+import { drawRest } from '../tarot/draw';
 import { tarotRelations, type Drawn } from '../tarot/relations';
 import { customSpread, SPREADS, type Spread } from '../tarot/spreads';
 import { useWide } from '../lib/useMedia';
@@ -81,7 +82,10 @@ export function TarotPage() {
       )}
       <div className="two-col">
       <div className="main-col">
-      <p className="hint-tip">点空位选牌；点牌看牌义和牵连。</p>
+      <div className="tarot-bar">
+        <p className="hint-tip">点空位选牌；点牌看牌义和牵连。</p>
+        {state.draws.some((d) => !d) && <button type="button" className="btn" onClick={() => { setHint(null); setState((cur) => ({ ...cur, draws: drawRest(cur.draws) })); }}>{state.draws.some(Boolean) ? '抽完剩下的' : '随机抽牌'}</button>}
+      </div>
 
       <ol className="slots">
         {spread.positions.map((p, i) => {
@@ -104,7 +108,7 @@ export function TarotPage() {
       </ol>
 
       {state.draws.some(Boolean) && (
-        <button type="button" className="link" onClick={() => { setHint(null); setState({ ...state, draws: spread.positions.map(() => null) }); }}>清空重抽</button>
+        <button type="button" className="link" onClick={() => { setHint(null); setState({ ...state, draws: spread.positions.map(() => null) }); }}>清空</button>
       )}
 
       {!wide && <RelationList items={rels} />}

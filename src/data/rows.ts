@@ -91,6 +91,8 @@ function normaliseBirth(b: unknown): BirthInfo | null {
     time: typeof o.time === 'string' && o.time ? o.time : null,
     gender: o.gender === 'male' ? 'male' : 'female',
     ...(place ? { place } : {}),
+    ...(o.trueSolar === true ? { trueSolar: true } : {}),
+    ...(o.ziNext === true ? { ziNext: true } : {}),
   };
 }
 

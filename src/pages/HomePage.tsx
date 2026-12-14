@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { today } from '../bazi/chart';
-import { ClientList } from '../components/ClientList';
+import { ClientList, GROUPS, type GroupBy } from '../components/ClientList';
 import type { Client } from '../domain/types';
+import { usePersist } from '../lib/usePersist';
 
-export function Today() {
+export function Today({ onClick }: { onClick: () => void }) {
   const day = useMemo(() => today(), []);
   return (
-    <header className="today">
+    <button type="button" className="today" aria-label="打开万年历" onClick={onClick}>
       <span className="today-lunar">今天{' '}<br />{day.lunar}</span>
       <div className="today-gz">
         {day.ganZhi.map((g, i) => (
@@ -16,7 +17,7 @@ export function Today() {
           </span>
         ))}
       </div>
-    </header>
+    </button>
   );
 }
 
@@ -28,17 +29,19 @@ export function HomePage(props: {
   pane?: boolean;
   onOpenClient: (id: string) => void;
   onNewClient: () => void;
+  onToday: () => void;
 }) {
   const { clients } = props;
   const [query, setQuery] = useState('');
+  const [group, setGroup] = usePersist<GroupBy>('guan-group', GROUPS);
   // 人少时名单一眼看完，不用再列最近看过的。
   const recent = clients.length > 8 && !query.trim() ? props.recent.map((id) => clients.find((c) => c.id === id)).filter((c): c is Client => Boolean(c)).slice(0, 6) : [];
 
   return (
     <div className={props.pane ? 'client-pane' : 'page home'}>
-      <Today />
+      <Today onClick={props.onToday} />
       <div className="home-tools">
-        <input type="search" aria-label="搜命主" placeholder={`搜称呼、备注、干支`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" aria-label="搜命主" placeholder="搜称呼、干支、属相" value={query} onChange={(e) => setQuery(e.target.value)} />
         <button type="button" className="btn" onClick={props.onNewClient}>添加</button>
       </div>
       {recent.length > 0 && (
@@ -47,7 +50,12 @@ export function HomePage(props: {
           {recent.map((c) => <button type="button" key={c.id} className="kai" onClick={() => props.onOpenClient(c.id)}>{c.name || '未填称呼'}</button>)}
         </div>
       )}
-      <ClientList clients={clients} query={query} current={props.current} onOpen={props.onOpenClient} />
+      {clients.length > 1 && (
+        <div className="group-by" role="group" aria-label="名单怎么分组">
+          {GROUPS.map((g) => <button type="button" key={g} className={g === group ? 'on' : ''} aria-pressed={g === group} onClick={() => setGroup(g)}>{g}</button>)}
+        </div>
+      )}
+      <ClientList clients={clients} query={query} group={group} current={props.current} onOpen={props.onOpenClient} />
     </div>
   );
 }

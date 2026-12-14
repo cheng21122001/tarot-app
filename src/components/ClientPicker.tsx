@@ -13,7 +13,7 @@ export function ClientPicker(props: { title: string; clients: Client[]; onPick: 
           <button type="button" className="link" onClick={props.onClose}>取消</button>
         </div>
         <div className="sheet-body">
-          <input type="search" placeholder="搜称呼、备注或干支" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" placeholder="搜称呼、干支、属相" value={query} onChange={(e) => setQuery(e.target.value)} />
           <ClientList clients={props.clients} query={query} onOpen={props.onPick} />
         </div>
       </div>

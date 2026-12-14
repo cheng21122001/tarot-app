@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from './data/supabase';
 import { LOCAL_USER, useDocs } from './data/useDocs';
-import { newClient, type Client } from './domain/types';
+import { newClient, type BirthInfo, type Client } from './domain/types';
 import { useHashRoute } from './lib/useHashRoute';
 import { useWide } from './lib/useMedia';
 import { readPref, writePref } from './lib/usePersist';
@@ -14,6 +14,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { TarotPage } from './pages/TarotPage';
 
 const QimenPage = lazy(() => import('./pages/QimenPage'));
+const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const CompatPage = lazy(() => import('./pages/CompatPage'));
 import './pages/pages.css';
 
@@ -33,11 +34,12 @@ export default function App() {
   return <Shell userId={session.user.id} email={session.user.email} />;
 }
 
-type Tab = 'clients' | 'tarot' | 'qimen' | 'settings';
+type Tab = 'clients' | 'tarot' | 'qimen' | 'tools' | 'settings';
 const TABS: { id: Tab; label: string; hash: string }[] = [
   { id: 'clients', label: '命主', hash: '#/' },
   { id: 'tarot', label: '塔罗', hash: '#/tarot' },
   { id: 'qimen', label: '奇门', hash: '#/qimen' },
+  { id: 'tools', label: '工具', hash: '#/tools' },
   { id: 'settings', label: '设置', hash: '#/settings' },
 ];
 
@@ -79,8 +81,8 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
     window.scrollTo(0, scrollMemory.current.get(hash) ?? 0);
   }, [hash]);
 
-  const createClient = () => {
-    const c = newClient();
+  const createClient = (birth?: BirthInfo) => {
+    const c = { ...newClient(), ...(birth ? { birth } : {}) };
     drafts.current.set(c.id, c);
     go(`#/c/${c.id}`);
   };
@@ -127,13 +129,13 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
       );
     }
   } else {
-    clientsPage = wide ? <p className="pick-one">从左边选一位命主</p> : <HomePage clients={clients} recent={recent} onOpenClient={openClient} onNewClient={createClient} />;
+    clientsPage = wide ? <p className="pick-one">从左边选一位命主</p> : <HomePage clients={clients} recent={recent} onOpenClient={openClient} onNewClient={() => createClient()} onToday={() => go('#/tools')} />;
   }
 
   return (
     <>
       {!synced && <div className="sync-badge">未同步</div>}
-      {tab === 'clients' && wide && <HomePage pane clients={clients} recent={recent} current={openId ?? heRoute?.[1]} onOpenClient={openClient} onNewClient={createClient} />}
+      {tab === 'clients' && wide && <HomePage pane clients={clients} recent={recent} current={openId ?? heRoute?.[1]} onOpenClient={openClient} onNewClient={() => createClient()} onToday={() => go('#/tools')} />}
       {tab === 'clients' && <div className={wide ? 'beside-pane' : undefined}>{clientsPage}</div>}
       {visited.has('tarot') && (
         <div hidden={tab !== 'tarot'}>
@@ -144,6 +146,13 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
         <div hidden={tab !== 'qimen'}>
           <Suspense fallback={<p className="empty">载入奇门…</p>}>
             <QimenPage />
+          </Suspense>
+        </div>
+      )}
+      {visited.has('tools') && (
+        <div hidden={tab !== 'tools'}>
+          <Suspense fallback={<p className="empty">载入…</p>}>
+            <ToolsPage clients={clients} onOpen={openClient} onCreate={createClient} />
           </Suspense>
         </div>
       )}
@@ -167,5 +176,6 @@ function TabIcon({ id }: { id: Tab }) {
   if (id === 'clients') return <svg {...common}><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" /></svg>;
   if (id === 'tarot') return <svg {...common}><rect x="6" y="3.5" width="12" height="17" rx="1.8" /><path d="M12 8.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" /></svg>;
   if (id === 'qimen') return <svg {...common}><rect x="4" y="4" width="16" height="16" rx="1.5" /><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16" /></svg>;
+  if (id === 'tools') return <svg {...common}><rect x="4" y="5.5" width="16" height="14.5" rx="1.8" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 13.5h2M14 13.5h2M8 16.8h2" /></svg>;
   return <svg {...common}><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6" /></svg>;
 }
