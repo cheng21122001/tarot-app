@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildChart } from './chart';
-import { daysOf, HIDDEN, natalColumns, stageOf, weights } from './columns';
+import { daysOf, HIDDEN, natalColumns, stageOf, weights, wuXingRank } from './columns';
 import { shaOf, shenShaText } from './shensha';
 
 const c = buildChart({ calendar: 'solar', date: '2000-08-16', leapMonth: false, time: '04:30', gender: 'female' }, 2026)!;
@@ -41,4 +41,16 @@ it('占比加起来约等于 100', () => {
   near(Object.values(w.wuXing).reduce((a, b) => a + b, 0));
   near(w.shiShen.reduce((a, b) => a + b.pct, 0));
   expect(w.shiShen).toHaveLength(10);
+});
+
+it('全盘五行排序：从大到小，八个字的个数加起来是 8，至少标一个最大', () => {
+  const r = wuXingRank(c);
+  expect(r).toHaveLength(5);
+  for (let i = 1; i < 5; i++) expect(r[i - 1].pct).toBeGreaterThanOrEqual(r[i].pct);
+  expect(r.reduce((a, b) => a + b.count, 0)).toBe(8);
+  expect(r[0].top).toBe(true);
+  expect(r.slice(2).every((x) => !x.top)).toBe(true);
+  // 和生克图用同一套分值
+  const w = weights(c).wuXing;
+  for (const x of r) expect(x.pct).toBe(w[x.wx]);
 });

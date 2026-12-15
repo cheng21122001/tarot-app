@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { BaziChart } from '../bazi/chart';
-import { columnOf, daysOf, natalColumns, shortSs, zhiSs } from '../bazi/columns';
+import { columnOf, daysOf, natalColumns, shortSs, wuXingRank, zhiSs } from '../bazi/columns';
+import { wxKey } from '../bazi/chart';
 import { monthTags } from '../bazi/months';
 import { riZhuStrength } from '../bazi/strength';
 import { PILLAR, SHI_SHEN } from '../hints/bazi';
@@ -34,7 +35,8 @@ export function ChartView({ chart: c }: { chart: BaziChart }) {
 
       <div className="sec-pair">
       <section className="sec">
-        <h3>五行 <span>日主{c.dayMaster}，{riZhuStrength(c).level}</span></h3>
+        <h3>五行 <span>日主{riZhuStrength(c).level}</span></h3>
+        <WuXingSummary chart={c} />
         <WuXingRing chart={c} />
       </section>
       <section className="sec">
@@ -47,6 +49,38 @@ export function ChartView({ chart: c }: { chart: BaziChart }) {
         <RelationItems items={spots} />
       </section>
     </div>
+  );
+}
+
+const WX_CLASS: Record<string, string> = { 木: 'wood', 火: 'fire', 土: 'earth', 金: 'metal', 水: 'water' };
+
+// 日主属什么、全盘哪种五行最旺，分成两行各看各的。
+function WuXingSummary({ chart: c }: { chart: BaziChart }) {
+  const rows = wuXingRank(c);
+  const me = c.pillars[2].gan;
+  const yang = '甲丙戊庚壬'.includes(me);
+  const tops = rows.filter((r) => r.top);
+  const none = rows.filter((r) => r.count === 0);
+  return (
+    <dl className="wxsum">
+      <div data-hint="bz-fact|日主">
+        <dt>日主</dt>
+        <dd><b className={`wx-${wxKey(me)}`}>{me}{c.dayMaster[1]}</b><span>{yang ? '阳' : '阴'}{c.dayMaster[1]}，代表命主自己</span></dd>
+      </div>
+      <div data-hint="bz-fact|全盘五行">
+        <dt>全盘</dt>
+        <dd>
+          <span className="rank">
+            {rows.map((r) => (
+              <span key={r.wx} className={r.top ? 'top' : r.pct === 0 ? 'zero' : ''}>
+                <b className={r.top ? `wx-${WX_CLASS[r.wx]}` : ''}>{r.wx}</b>{r.pct}%<small>{r.count}字</small>
+              </span>
+            ))}
+          </span>
+          <span>{tops.map((r) => r.wx).join('、')}势力最大{none.length ? `；${none.map((r) => r.wx).join('、')}在八个字面上没有${none.some((r) => r.pct > 0) ? '，只藏在地支里' : ''}` : ''}</span>
+        </dd>
+      </div>
+    </dl>
   );
 }
 

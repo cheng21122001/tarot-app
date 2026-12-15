@@ -34,6 +34,19 @@
 .sec h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 15px; font-weight: 600; }
 .sec h3 span { font-size: 12px; font-weight: 400; color: var(--ink-3); text-align: right; }
 
+/* 日主 / 全盘五行 */
+.wxsum { margin: 12px 0 0; display: grid; gap: 10px; }
+.wxsum > div { display: grid; grid-template-columns: 36px 1fr; gap: 8px; align-items: baseline; }
+.wxsum dt { font-size: 12px; color: var(--ink-3); }
+.wxsum dd { margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.wxsum dd > span:last-child { font-size: 12px; color: var(--ink-2); }
+.wxsum dd > b, .wxsum .rank b { font-family: var(--kai); font-size: 20px; font-weight: 400; }
+.wxsum .rank { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 6px; max-width: 340px; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wxsum .rank b { font-size: 16px; margin-right: 2px; }
+.wxsum .rank .top { color: var(--ink); font-weight: 600; }
+.wxsum .rank .zero { color: var(--ink-3); }
+.wxsum .rank small { display: block; font-size: 11px; color: var(--ink-3); font-weight: 400; }
+
 /* 五行生克图 */
 .ring { display: block; width: 100%; max-width: 400px; margin: 8px auto 0; }
 .ring path { fill: none; stroke: var(--ink-3); }

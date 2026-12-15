@@ -68,6 +68,29 @@ export function daysOf(c: BaziChart, k: number): { date: Date; label: string; gz
   return out;
 }
 
+const ZHI_WX: Record<string, WuXing> = { 子: '水', 亥: '水', 寅: '木', 卯: '木', 巳: '火', 午: '火', 申: '金', 酉: '金', 辰: '土', 戌: '土', 丑: '土', 未: '土' };
+
+export interface WuXingRankRow { wx: WuXing; pct: number; count: number; top: boolean }
+
+// 全盘五行按力量从大到小排（分值和 weights 一样，含藏干、月令加重）。
+// count 是八个字面上的个数（天干＋地支本气）。最大的一个标 top，第二名和它差不到 5 个百分点也一起标。
+export function wuXingRank(c: BaziChart): WuXingRankRow[] {
+  const raw = Object.fromEntries(WU_XING_ORDER.map((w) => [w, 0])) as Record<WuXing, number>;
+  const count = { ...raw };
+  for (const p of c.pillars) {
+    raw[ganWuXing(p.gan)] += 1;
+    count[ganWuXing(p.gan)] += 1;
+    count[ZHI_WX[p.zhi]] += 1;
+    p.hidden.forEach((h, i) => (raw[ganWuXing(h.gan)] += i > 0 ? 0.5 : p.label === '月柱' ? 3 : 1.5));
+  }
+  const total = Object.values(raw).reduce((a, b) => a + b, 0);
+  const rows = WU_XING_ORDER.map((wx) => ({ wx, score: raw[wx], pct: Math.round((raw[wx] / total) * 100), count: count[wx], top: false }))
+    .sort((a, b) => b.score - a.score);
+  rows[0].top = true;
+  if (rows[0].pct - rows[1].pct < 5) rows[1].top = true;
+  return rows.map(({ wx, pct, count: n, top }) => ({ wx, pct, count: n, top }));
+}
+
 // 五行和十神的占比。天干每个 1 分，地支本气 1.5 分（月令加倍），中气余气各 0.5 分，和身强弱用的是同一套分值。
 export function weights(c: BaziChart): { wuXing: Record<WuXing, number>; shiShen: { name: string; wx: WuXing; pct: number }[] } {
   const day = c.pillars[2].gan;
