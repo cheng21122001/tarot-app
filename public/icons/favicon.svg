@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#161d31"/>
-  <rect x="14" y="5" width="36" height="54" rx="4" fill="#161d33" stroke="#d8bb74" stroke-width="3.5"/>
-  <path d="M0 -15 C0.648 -6.75 1.9800000000000002 -3.24 3.6 0 C1.9800000000000002 3.24 0.648 6.75 0 15 C-0.648 6.75 -1.9800000000000002 3.24 -3.6 0 C-1.9800000000000002 -3.24 -0.648 -6.75 0 -15 Z" transform="translate(32 34)" fill="#e2c784"/>
-  <path d="M0 -15 C0.648 -6.75 1.9800000000000002 -3.24 3.6 0 C1.9800000000000002 3.24 0.648 6.75 0 15 C-0.648 6.75 -1.9800000000000002 3.24 -3.6 0 C-1.9800000000000002 -3.24 -0.648 -6.75 0 -15 Z" transform="translate(32 34) rotate(90)" fill="#e2c784"/>
-  <path d="M30.5 11.5a4 4 0 1 0 4.5 5.2a3.2 3.2 0 1 1 -4.5 -5.2Z" fill="#d8bb74"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#f4f0e6"/>
+<defs><clipPath id="e"><path d="M24 256 Q256 60 488 256 Q256 452 24 256 Z"/></clipPath></defs>
+<circle cx="256" cy="256" r="112" fill="none" stroke="#1f2622" stroke-width="30" clip-path="url(#e)"/>
+<path d="M24 256 Q256 -10 488 256 Q256 522 24 256 Z M24 256 Q256 60 488 256 Q256 452 24 256 Z" fill-rule="evenodd" fill="#1f2622"/>
+<circle cx="256" cy="256" r="52" fill="#a8322b"/>
 </svg>
