@@ -3,7 +3,7 @@
 :root {
   --paper: #f2f4f1;
   --sheet: #fbfcfa;
-  --band: #1e3142;
+  --band: #e2e8eb;
   --raised: #ffffff;
   --ink: #1b2630;
   --ink-2: #53616c;
@@ -11,10 +11,10 @@
   --rule: #d9dfdc;
   --cinnabar: #b0362b;
   --on-cinnabar: #fbf5f2;
-  /* 侧栏是靛青布面，字用月白 */
-  --pane-ink: #e8eef0;
-  --pane-ink-2: #9fb2c0;
-  --pane-line: #33495c;
+  /* 侧栏是淡靛灰，比纸面深一点 */
+  --pane-ink: #1b2630;
+  --pane-ink-2: #5d6b76;
+  --pane-line: #cfd8dc;
   /* 朱丝栏：命书里分列的红线 */
   --zhusi: rgba(176, 54, 43, .28);
   --wood: #2e7a57;
@@ -31,7 +31,9 @@
   :root {
     --paper: #131b22;
     --sheet: #18222b;
-    --band: #0d141a;
+    --band: #18232c;
+    --pane-ink: #e4e9ea;
+    --pane-ink-2: #93a2ab;
     --raised: #2c3a46;
     --ink: #e4e9ea;
     --ink-2: #a2b0b8;
