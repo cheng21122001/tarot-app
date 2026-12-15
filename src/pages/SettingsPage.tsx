@@ -18,6 +18,7 @@ export function SettingsPage({ email, synced, onSignOut }: { email?: string; syn
 
       <section className="block">
         <h2>外观</h2>
+        <p className="settings-row">白天和夜间配色跟着手机或电脑的系统设置自动切换。</p>
       </section>
     </div>
   );
