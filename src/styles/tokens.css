@@ -1,22 +1,16 @@
 /* 白纸、墨、朱砂，加五行五色。paper 是正文底，band 是名单栏和选中底。
    五行色只给盘上的干支大字和选中的格子；朱砂只给冲合批注和「下一步」按钮。其余一律墨色，分组靠留白。 */
 :root {
-  --paper: #f2f4f1;
-  --sheet: #fbfcfa;
-  --band: #e2e8eb;
+  --paper: #fcfcfa;
+  --sheet: #ffffff;
+  --band: #f3f4f0;
   --raised: #ffffff;
-  --ink: #1b2630;
-  --ink-2: #53616c;
-  --ink-3: #6f7b84;
-  --rule: #d9dfdc;
-  --cinnabar: #b0362b;
-  --on-cinnabar: #fbf5f2;
-  /* 侧栏是淡靛灰，比纸面深一点 */
-  --pane-ink: #1b2630;
-  --pane-ink-2: #5d6b76;
-  --pane-line: #cfd8dc;
-  /* 朱丝栏：命书里分列的红线 */
-  --zhusi: rgba(176, 54, 43, .28);
+  --ink: #1f2622;
+  --ink-2: #5d6761;
+  --ink-3: #737c76;
+  --rule: #e4e7e1;
+  --cinnabar: #a8322b;
+  --on-cinnabar: #fbf7f4;
   --wood: #2e7a57;
   --fire: #c94a2a;
   --earth: #8b5a2b;
@@ -24,23 +18,19 @@
   --water: #2b4c7c;
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --kai: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
-  --radius: 4px;
+  --radius: 10px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #131b22;
-    --sheet: #18222b;
-    --band: #18232c;
-    --pane-ink: #e4e9ea;
-    --pane-ink-2: #93a2ab;
-    --raised: #2c3a46;
-    --ink: #e4e9ea;
-    --ink-2: #a2b0b8;
-    --ink-3: #85939c;
-    --rule: #26333d;
-    --pane-line: #22303b;
-    --zhusi: rgba(224, 96, 79, .3);
+    --paper: #151a1c;
+    --sheet: #1b2124;
+    --band: #1f2629;
+    --raised: #3a4448;
+    --ink: #e4e7e1;
+    --ink-2: #a3aca6;
+    --ink-3: #8a948f;
+    --rule: #2e383b;
     --cinnabar: #e0604f;
     --on-cinnabar: #1a1110;
     --wood: #63b48e;

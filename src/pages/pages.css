@@ -144,12 +144,3 @@ button.today { width: 100%; border: 0; background: none; text-align: left; color
 /* 登录页 */
 .page.login { max-width: 380px; padding-top: 18vh; }
 .login-logo { display: block; border-radius: 16px; margin-bottom: 14px; }
-
-/* 命主页标题和切换 */
-.system-tabs button.on::after { background: var(--cinnabar); }
-.client-title h1 { letter-spacing: .08em; }
-/* 手机首页：今日干支印成一条靛青题签 */
-@media (max-width: 1079px) {
-  .page > .today { width: calc(100% + 32px); border: 0; text-align: left; background: var(--band); color: var(--pane-ink); margin: calc(-1 * max(20px, env(safe-area-inset-top))) -16px 14px; padding: calc(18px + env(safe-area-inset-top)) 16px 16px; }
-  .page > .today .today-lunar, .page > .today .today-gz small { color: var(--pane-ink-2); }
-}
