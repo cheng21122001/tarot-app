@@ -1,4 +1,5 @@
 import type { Hint } from '../hints/resolve';
+import { panchang, PANCHANG_NOTE } from './panchang';
 import { D9, DASHA, HOUSES, NAK_INFO, PLANETS } from '../hints/vedic';
 import { DASHA_ORDER, dignity, NAKSHATRAS, PLANET_NAMES, saturnFromMoon, SIGNS, signLord, subPeriods, ymd, type Dasha, type PlanetId, type VedicChart } from './chart';
 
@@ -96,6 +97,10 @@ export function vedicLookup(c: VedicChart, spec: string): Hint | null {
         ],
         keys: [`vd:planet:${N(ad.lord)}`],
       };
+    }
+    case 'vd-pc': {
+      const it = panchang(c).find((x) => x.label === a);
+      return it ? { title: `${it.label} · ${it.value}`, lines: [it.text, PANCHANG_NOTE] } : null;
     }
     case 'vd-tr': {
       const id = a as 'jupiter' | 'saturn' | 'rahu' | 'ketu';

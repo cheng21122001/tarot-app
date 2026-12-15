@@ -1,3 +1,4 @@
+import { panchang } from '../vedic/panchang';
 import { dashaText, formatDeg, md, NAKSHATRAS, PLANET_NAMES, PLANET_SHORT, saturnFromMoon, SIGNS, subPeriods, ymd, type VedicChart } from '../vedic/chart';
 import { sunMonths } from '../vedic/months';
 import { currentMonthIndex } from '../lib/months';
@@ -73,6 +74,12 @@ export function VedicView({ chart: c }: { chart: VedicChart }) {
           ))}
         </tbody>
       </table>
+      <h3 className="pc-title" data-hint="vd-term|Panchang">出生 Panchang</h3>
+      <dl className="pc-list">
+        {panchang(c).map((x) => (
+          <div key={x.label} data-hint={`vd-pc|${x.label}`}><dt>{x.label}</dt><dd>{x.value}</dd></div>
+        ))}
+      </dl>
     </div>
   );
 }

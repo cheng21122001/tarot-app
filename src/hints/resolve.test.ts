@@ -33,7 +33,8 @@ describe('吠陀解释', () => {
   it('简称、星座、宫位都能查', () => {
     const h = lookup('vd-planet|木|射手/9')!;
     expect(h.title).toBe('木星');
-    expect(h.lines).toHaveLength(3);
+    expect(h.lines).toHaveLength(4);
+    expect(h.lines[3]).toContain('木星落第9宫');
     expect(lookup('vd-sign|天蝎|8')!.lines[1]).toContain('第8宫');
     expect(lookup('vd-term|入旺')).toBeTruthy();
   });

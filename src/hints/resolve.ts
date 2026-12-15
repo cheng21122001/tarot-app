@@ -2,6 +2,9 @@ import type { Relation } from '../bazi/relations';
 import { SHENSHA_NOTE, shenShaText } from '../bazi/shensha';
 import { DI_SHI, FACTS, GAN, PILLAR, SHI_SHEN, WU_XING, ZHI } from './bazi';
 import { HOUSES, PLANETS, PLANET_SHORT, SIGNS, TERMS } from './vedic';
+import { NAYIN } from './nayin';
+import { planetInHouse } from './vedic-house';
+import { starInPalace } from './ziwei-palace';
 import { ADJ, BRIGHTNESS, comboOf, GROUPS, horoStar, MAJOR, MINOR, MUTAGEN, PALACES, SCOPES } from './ziwei';
 
 export interface Hint {
@@ -46,6 +49,8 @@ export function lookup(spec: string): Hint | null {
       return DI_SHI[term] ? { title: `星运 · ${term}`, lines: [DI_SHI[term]] } : null;
     case 'bz-fact':
       return FACTS[term] ? { title: term, lines: [FACTS[term]], keys: term === '日主' ? ['bz:日柱:gan'] : [] } : PILLAR[term] ? { title: term, lines: [PILLAR[term]] } : null;
+    case 'bz-nayin':
+      return NAYIN[term] ? { title: `纳音 · ${term}`, lines: [NAYIN[term], '纳音是把六十甲子两两一组配上五行和物象，共三十种，古法用年柱纳音看一个人的「本命」五行。'] } : null;
     case 'bz-wx':
       return WU_XING[term] ? { title: `五行 · ${term}`, lines: [WU_XING[term]] } : null;
     case 'bz-sha': {
@@ -65,6 +70,8 @@ export function lookup(spec: string): Hint | null {
       const lines = [PLANETS[name]];
       if (sign && SIGNS[sign]) lines.push(`落在${sign}：${SIGNS[sign]}`);
       if (house && HOUSES[Number(house)]) lines.push(`在${HOUSES[Number(house)]}`);
+      const inHouse = house ? planetInHouse(name, Number(house)) : undefined;
+      if (inHouse) lines.push(`${name}落第${house}宫：${inHouse}`);
       return { title: name, lines, keys: [`vd:planet:${name}`] };
     }
     case 'vd-sign': {
@@ -89,7 +96,8 @@ export function ziweiStarHint(name: string, palace: string, mates: string[]): Hi
   const text = MAJOR[name] ?? MINOR[name] ?? ADJ[name] ?? '杂曜，影响较小，看盘以主星为主。';
   const mate = MAJOR[name] ? mates.find((m) => m !== name) : undefined;
   const combo = mate ? comboOf(name, mate) : undefined;
-  return { title: name, lines: [text, ...(combo ? [`和${mate}同宫：${combo}`] : []), ...where], keys: [`zw:star:${name}`] };
+  const sp = starInPalace(name, palace);
+  return { title: name, lines: [text, ...(sp ? [`${name}在${palaceKey(palace)}：${sp}`] : []), ...(combo ? [`和${mate}同宫：${combo}`] : []), ...where], keys: [`zw:star:${name}`] };
 }
 export function ziweiPalaceHint(palace: string, isBody: boolean, details: string[]): Hint {
   return {
@@ -130,7 +138,8 @@ export function ziweiLookup(target: HTMLElement): Hint | null {
       const majors = [...(palace?.querySelectorAll('.iztro-star-major .star-with-mutagen') ?? [])].map((e) => e.textContent?.trim() ?? '');
       const mate = MAJOR[name] ? majors.find((m) => m && m !== name) : undefined;
       const combo = mate ? comboOf(name, mate) : undefined;
-      return { title: name, lines: [text, ...(combo ? [`和${mate}同宫：${combo}`] : []), ...where], keys: [`zw:star:${name}`] };
+      const sp = starInPalace(name, palaceName);
+      return { title: name, lines: [text, ...(sp ? [`${name}在${palaceKey(palaceName)}：${sp}`] : []), ...(combo ? [`和${mate}同宫：${combo}`] : []), ...where], keys: [`zw:star:${name}`] };
     }
     const horo = horoStar(name);
     if (horo) return { title: horo.title, lines: [horo.body] };

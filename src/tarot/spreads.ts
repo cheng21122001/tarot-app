@@ -60,6 +60,56 @@ export const SPREADS: Spread[] = [
       { name: '结果', desc: '照目前的方向发展下去的结果。' },
     ],
   },
+  {
+    id: 'body-mind',
+    name: '身心灵',
+    positions: [
+      { name: '身体', desc: '身体和现实层面的状态。' },
+      { name: '心理', desc: '想法和情绪的状态。' },
+      { name: '灵性', desc: '更深一层、关于意义和方向的状态。' },
+    ],
+  },
+  {
+    id: 'elements',
+    name: '四元素',
+    positions: [
+      { name: '火 · 行动', desc: '做事的劲头和正在推的事。' },
+      { name: '水 · 感情', desc: '情绪、关系和内心感受。' },
+      { name: '风 · 想法', desc: '思路、沟通和要做的决定。' },
+      { name: '土 · 现实', desc: '钱、身体、具体的物质条件。' },
+    ],
+  },
+  {
+    id: 'lovers',
+    name: '恋人金字塔',
+    positions: [
+      { name: '你', desc: '你在这段关系里的想法。' },
+      { name: '对方', desc: '对方的想法。' },
+      { name: '现状', desc: '两人之间现在的样子。' },
+      { name: '走向', desc: '照现在的方向，关系接下来的样子。' },
+    ],
+  },
+  {
+    id: 'horseshoe',
+    name: '马蹄',
+    positions: [
+      { name: '过去', desc: '这件事的来由。' },
+      { name: '现在', desc: '眼下的状态。' },
+      { name: '隐藏的影响', desc: '还没看到、但在起作用的东西。' },
+      { name: '阻碍', desc: '卡住的地方。' },
+      { name: '周围', desc: '身边的人和外部环境。' },
+      { name: '建议', desc: '可以怎么做。' },
+      { name: '结果', desc: '照目前的方向发展下去的样子。' },
+    ],
+  },
+  {
+    id: 'year',
+    name: '十二个月',
+    positions: [
+      { name: '全年', desc: '这一年的主题。' },
+      ...[...Array(12)].map((_, i) => ({ name: `${i + 1}月`, desc: `这一年第${i + 1}个月的主题。` })),
+    ],
+  },
 ];
 
 export function customSpread(n: number): Spread {

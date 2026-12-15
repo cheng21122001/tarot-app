@@ -34,7 +34,7 @@ export function PillarTable({ cols, split = 0 }: { cols: Column[]; split?: numbe
         )), 'first')}
         {row('地势', (c) => <span data-hint={`bz-dishi|${c.stage}`}>{c.stage}</span>, 'first')}
         {row('自坐', (c) => <span data-hint={`bz-dishi|${c.self}`}>{c.self}</span>)}
-        {row('纳音', (c) => c.naYin)}
+        {row('纳音', (c) => c.naYin && <span data-hint={`bz-nayin|${c.naYin}`}>{c.naYin}</span>)}
         {row('神煞', (c) => c.sha.map((s) => <span key={s} className="sha" data-hint={`bz-sha|${s}|${c.label}`}>{s === '天乙贵人' ? '天乙' : s === '十恶大败' ? '十恶' : s}</span>), 'first')}
       </tbody>
     </table>

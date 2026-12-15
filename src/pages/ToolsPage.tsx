@@ -5,6 +5,7 @@ import { Gz } from '../components/Gz';
 import { RelationItems } from '../components/HintCard';
 import type { BirthInfo, Client } from '../domain/types';
 import { DICT_KINDS, searchDict, type DictKind } from '../hints/dictionary';
+import { JIEQI } from '../hints/nayin';
 import { usePersist } from '../lib/usePersist';
 import './tools.css';
 
@@ -69,7 +70,7 @@ function Almanac({ clients, onOpen }: { clients: Client[]; onOpen: (id: string) 
             </button>
           ))}
         </div>
-        <p className="alm-jie">{info.jie.map((j) => `${j.name} ${j.at}`).join('　')}</p>
+        <div className="alm-jie"><RelationItems key={`${at.y}-${at.m}`} items={info.jie.map((j) => ({ title: `${j.name} ${j.at}`, text: JIEQI[j.name] ?? '' }))} /></div>
       </section>
 
       <section className="alm-day">

@@ -48,3 +48,9 @@
 .vedic > .v-table { margin-top: 24px; }
 @media (max-width: 759px) { .vedic > :not(.pg) { margin-inline: 8px; } .vedic > .v-table { width: calc(100% - 16px); } }
 @media (min-width: 1080px) { .vedic > .si-chart { grid-template-rows: repeat(4, minmax(96px, auto)); } .si-planets { font-size: 22px; } }
+
+.pc-title { margin: 22px 0 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 18px; margin: 0; }
+.pc-list > div { display: flex; gap: 8px; align-items: baseline; cursor: pointer; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.pc-list dt { color: var(--ink-3); font-size: 12px; min-width: 44px; }
+.pc-list dd { margin: 0; font-size: 14px; }

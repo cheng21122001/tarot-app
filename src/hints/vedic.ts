@@ -53,6 +53,7 @@ export const TERMS: Record<string, string> = {
   R: '逆行。行星看起来往回走，作用偏向内在、反复。',
   上升: '出生那一刻东方地平线上升起的星座，就是第1宫，决定整张盘的宫位，最看个人特质。',
   升: '上升所在的星座，就是第1宫。',
+  Panchang: 'Panchang 是印度历书的五个要素：星期（Vara）、月相日（Tithi）、月亮星宿（Nakshatra）、日月合（Yoga）、半月相日（Karana）。星宿在上面的表里，这里列另外四项。点开看每项的来历。',
 };
 
 // 二十七星宿：主星（决定从这里起的大运）、守护神、象征、性情。顺序同 vedic/chart.ts 的 NAKSHATRAS。

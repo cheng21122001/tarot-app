@@ -3,6 +3,7 @@ import { cardImageUrl, getCard, GROUP_LABELS, searchCards } from '../cards/deck'
 import { HintCard } from '../components/HintCard';
 import { RelationList } from '../components/RelationList';
 import { withRelated, type Hint } from '../hints/resolve';
+import { correspondence } from '../tarot/correspond';
 import { COURT_INFO, MEANINGS, NUMBER_INFO, SUIT_INFO } from '../tarot/meanings';
 import { drawRest } from '../tarot/draw';
 import { tarotRelations, type Drawn } from '../tarot/relations';
@@ -49,7 +50,7 @@ export function TarotPage() {
     const p = spread.positions[i];
     const [up, down] = MEANINGS[d.id];
     const n = Number(d.id.slice(-2));
-    const extra = c.group === 'major' ? `大阿卡纳第 ${n} 张。` : `${GROUP_LABELS[c.group]}（${SUIT_INFO[c.group].el}）：${SUIT_INFO[c.group].area}。${n <= 10 ? `数字 ${n}：${NUMBER_INFO[n]}。` : `${COURT_INFO[n]}。`}`;
+    const extra = (c.group === 'major' ? `大阿卡纳第 ${n} 张。` : `${GROUP_LABELS[c.group]}（${SUIT_INFO[c.group].el}）：${SUIT_INFO[c.group].area}。${n <= 10 ? `数字 ${n}：${NUMBER_INFO[n]}。` : `${COURT_INFO[n]}。`}`) + correspondence(d.id);
     setHint(
       withRelated(
         {
