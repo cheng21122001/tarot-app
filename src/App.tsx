@@ -134,7 +134,6 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
 
   return (
     <>
-      {!synced && <div className="sync-badge">未同步</div>}
       {tab === 'clients' && wide && <HomePage pane clients={clients} recent={recent} current={openId ?? heRoute?.[1]} onOpenClient={openClient} onNewClient={() => createClient()} onToday={() => go('#/tools')} />}
       {tab === 'clients' && <div className={wide ? 'beside-pane' : undefined}>{clientsPage}</div>}
       {visited.has('tarot') && (
@@ -156,12 +155,13 @@ function Shell({ userId, email }: { userId: string; email?: string }) {
           </Suspense>
         </div>
       )}
-      {tab === 'settings' && <SettingsPage email={email} onSignOut={() => void supabase.auth.signOut()} />}
+      {tab === 'settings' && <SettingsPage email={email} synced={synced} onSignOut={() => void supabase.auth.signOut()} />}
 
       <nav className="tab-bar" aria-label="主导航">
         {TABS.map((t) => (
           <button type="button" key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id ? 'page' : undefined} onClick={() => go(t.hash)}>
             <TabIcon id={t.id} />
+            {t.id === 'settings' && !synced && <i className="unsynced-dot" aria-label="有改动未同步" />}
             <span>{t.label}</span>
           </button>
         ))}

@@ -40,11 +40,12 @@ export function VedicView({ chart: c }: { chart: VedicChart }) {
           <small>恒星黄道 · Lahiri</small>
         </div>
       </div>
+      <p className="si-legend">字色：<span className="up">绿＝入旺</span>　<span className="down">红＝落陷</span>　R＝逆行</p>
       {!c.timeKnown && <p className="hint">时辰不详：没有上升，宫位从月亮所在星座数起。</p>}
 
       <table className="v-table">
         <thead>
-          <tr><th>星</th><th>星座</th><th>宫</th><th>星宿</th><th>D9</th><th /></tr>
+          <tr><th>星</th><th>星座</th><th>宫</th><th>星宿</th><th>D9</th><th>状态</th></tr>
         </thead>
         <tbody>
           {c.lagna && (
@@ -53,7 +54,7 @@ export function VedicView({ chart: c }: { chart: VedicChart }) {
               <td>{SIGNS[c.lagna.sign]} <small>{formatDeg(c.lagna.deg)}</small></td>
               <td>1</td>
               <td data-hint={`vd-nak|${c.lagna.nak}|${c.lagna.pada}|上升`}>{NAKSHATRAS[c.lagna.nak][1]}<small>{c.lagna.pada}</small></td>
-              <td />
+              <td>{SIGNS[(c.lagna.nak * 4 + c.lagna.pada - 1) % 12]}</td>
               <td />
             </tr>
           )}
@@ -95,6 +96,14 @@ export function VedicLuckView({ chart: c, onYear, onSpec }: { chart: VedicChart;
         year={c.year}
         birthYear={c.birthYear}
         realAge
+        note="格子里是那年年中走的小运"
+        mainOf={(y) => {
+          const t = Date.UTC(y, 6, 1);
+          const inside = (d: { start: Date; end: Date }) => d.start.getTime() <= t && t < d.end.getTime();
+          const big = c.mahadashas.find(inside);
+          const ad = big && subPeriods(big).find(inside);
+          return ad ? PLANET_NAMES[ad.lord] : '';
+        }}
         onPick={onYear}
       />
 

@@ -17,7 +17,8 @@ export function Login() {
   };
 
   return (
-    <div className="page">
+    <div className="page login">
+      <img className="login-logo" src={`${import.meta.env.BASE_URL}icons/favicon.svg`} alt="" width={72} height={72} />
       <h1 className="brand">觀</h1>
       <p className="hint">用邮箱和密码登录</p>
       <form onSubmit={submit}>

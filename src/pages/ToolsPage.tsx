@@ -15,6 +15,7 @@ export default function ToolsPage(props: { clients: Client[]; onOpen: (id: strin
   const [tool, setTool] = usePersist<(typeof TOOLS)[number]>('guan-tool', TOOLS);
   return (
     <div className="page tools">
+      <h1 className="tool-title">工具</h1>
       <div className="system-tabs tools-tabs">
         {TOOLS.map((t) => <button type="button" key={t} className={t === tool ? 'on' : ''} aria-pressed={t === tool} onClick={() => setTool(t)}>{t}</button>)}
       </div>

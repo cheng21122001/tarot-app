@@ -40,7 +40,7 @@ export default function CompatPage({ a, b, onBack }: { a: Client; b: Client; onB
   };
 
   return (
-    <div className="page">
+    <div className="page compat">
       <PageBar crumbs={[{ label: pa.name, onClick: onBack }]} status={null} />
       <h1 className="tool-title">{pa.name} × {pb.name}</h1>
       {ca && cb && (

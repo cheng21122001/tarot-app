@@ -25,7 +25,6 @@ export function ChartView({ chart: c }: { chart: BaziChart }) {
     <div className="chart">
       <PillarTable cols={cols} />
       <dl className="facts">
-        <div data-hint="bz-fact|日主"><dt>日主</dt><dd>{c.dayMaster}</dd></div>
         <div data-hint="bz-fact|月令"><dt>月令</dt><dd>{c.yueLing.slice(0, 1)} {c.yueLing.slice(3)}</dd></div>
         <div data-hint="bz-fact|空亡"><dt>空亡</dt><dd>{c.kongWang}</dd></div>
         <div data-hint="bz-fact|胎元"><dt>胎元</dt><dd>{c.taiYuan}</dd></div>

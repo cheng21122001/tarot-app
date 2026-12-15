@@ -10,7 +10,7 @@
 .pt .stem td, .pt .branch td { padding: 0; }
 .pt .star td { padding: 6px 0 16px; }
 .pt .star th { padding-bottom: 10px; }
-.pt .first > * { border-top: 1px solid var(--rule); padding-top: 14px; vertical-align: top; }
+.pt .first > * { border-top: 1px solid var(--line); padding-top: 14px; vertical-align: top; }
 .pt .first th { padding-top: 16px; }
 .pt tbody tr:has(+ .first):not(.star) > * { padding-bottom: 14px; }
 .pt tbody tr:last-child > * { padding-bottom: 20px; }
@@ -24,14 +24,14 @@
 .pt.dense .hid b { font-size: 13px; margin-right: 1px; }
 .pt.dense .sha { font-size: 12px; }
 
-.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin: 0; padding: 16px 8px; border-top: 1px solid var(--rule); }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 12px; margin: 0; padding: 16px 8px; border-top: 1px solid var(--line); }
 .facts div { display: flex; align-items: baseline; gap: 8px; }
 .facts dt { font-size: 12px; color: var(--ink-3); }
 .facts dd { margin: 0; font-size: 15px; white-space: nowrap; }
 
 /* 大表下面的每一段：标题靠左，说明靠右 */
-.sec { padding: 20px 8px; border-top: 1px solid var(--rule); }
-.sec h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 15px; font-weight: 600; }
+.sec { padding: 20px 8px; border-top: 1px solid var(--line); }
+.sec h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 15px; font-weight: 400; letter-spacing: .1em; }
 .sec h3 span { font-size: 12px; font-weight: 400; color: var(--ink-3); text-align: right; }
 
 /* 日主 / 全盘五行 */
@@ -43,17 +43,18 @@
 .wxsum dd > b, .wxsum .rank b { font-family: var(--kai); font-size: 20px; font-weight: 400; }
 .wxsum .rank { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 6px; max-width: 340px; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wxsum .rank b { font-size: 16px; margin-right: 2px; }
-.wxsum .rank .top { color: var(--ink); font-weight: 600; }
+.wxsum .rank .top { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .wxsum .rank .zero { color: var(--ink-3); }
 .wxsum .rank small { display: block; font-size: 11px; color: var(--ink-3); font-weight: 400; }
 
 /* 五行生克图 */
 .ring { display: block; width: 100%; max-width: 400px; margin: 8px auto 0; }
-.ring path { fill: none; stroke: var(--ink-3); }
-.ring marker path { fill: var(--ink-3); stroke: none; }
+.ring path { fill: none; stroke: var(--ink); }
+.ring marker path { fill: var(--ink); stroke: none; }
 .ring .sheng { stroke-width: 2; }
 .ring .ke { stroke-width: 1; stroke-dasharray: 3 3; opacity: .7; }
-.ring circle { fill: color-mix(in srgb, currentColor 12%, var(--sheet)); stroke: currentColor; stroke-width: 1.5; }
+.ring circle { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.ring .node { color: var(--ink); }
 .ring text { fill: currentColor; text-anchor: middle; font-family: var(--sans); }
 .ring .n { font-family: var(--kai); font-size: 22px; }
 .ring .p { font-size: 12px; }
@@ -64,29 +65,29 @@
 /* 十神占比 */
 .ssb { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; font-size: 14px; }
 .ssb > div { display: grid; grid-template-columns: 2.4em 1fr 2.6em; align-items: center; gap: 12px; min-height: 26px; }
-.ssb i { height: 6px; border-radius: 3px; overflow: hidden; }
-.ssb b { display: block; height: 100%; border-radius: 3px; background: var(--ink-2); }
+.ssb i { height: 6px; border-radius: 0; overflow: hidden; border-bottom: 1px solid var(--rule); }
+.ssb b { display: block; height: 100%; border-radius: 0; background: var(--ink); }
 .ssb .v { text-align: right; color: var(--ink-2); }
 .ssb .zero { color: var(--ink-3); }
 
 /* 大运、流年、流月、流日：三套盘同一种格子，两个字竖排，按列对齐 */
-.pg { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding: 16px 0 12px; border-top: 1px solid var(--rule); }
+.pg { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding: 16px 0 12px; border-top: 1px solid var(--line); }
 .chart > .pg:first-child { border-top: 0; padding-top: 4px; }
-.pg h3 { margin: 0; padding-left: 8px; font-size: 15px; font-weight: 600; }
+.pg h3 { margin: 0; padding-left: 8px; font-size: 15px; font-weight: 400; letter-spacing: .1em; }
 .pg-note { font-size: 12px; color: var(--ink-3); padding-right: 8px; }
 .pg-note .link { padding: 0; font-size: 12px; }
 .pg-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); row-gap: 8px; margin-top: 8px; }
-.pg-grid button { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border: 0; border-radius: 8px; background: none; padding: 6px 0; color: var(--ink); }
+.pg-grid button { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border: 1px solid transparent; border-radius: 0; background: none; padding: 6px 0; color: var(--ink); }
 .pg-grid small { font-size: 11px; line-height: 1.45; color: var(--ink-3); white-space: nowrap; }
 .pg-main { display: flex; flex-direction: column; margin: 3px 0; }
 .pg-ch { line-height: 1.2; }
 .pg-ch b { font-family: var(--kai); font-weight: 400; font-size: 20px; }
 .pg-ch i { font-style: normal; font-size: 11px; color: var(--ink-3); margin-left: 1px; }
 .pg-grid em, .yue-tag { font-style: normal; font-size: 11px; line-height: 1.45; color: var(--cinnabar); white-space: nowrap; }
-.pg-grid .is-today small:first-child { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.pg-grid .on { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.pg-grid .is-today small:first-child { color: var(--ink); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.pg-grid .on { background: var(--band); border-color: var(--line); }
 .pg-grid .on small { color: var(--ink); }
-@media (hover: hover) { .pg-grid button:not(.on):hover { background: color-mix(in srgb, var(--ink) 4%, transparent); } }
+@media (hover: hover) { .pg-grid button:not(.on):hover { border-color: var(--rule); } }
 
 :root { --label: 40px; }
 @media (max-width: 759px) { .pt.dense tr > th:first-child { width: 34px; padding-left: 4px; } }
@@ -108,11 +109,11 @@
   .pg-note { grid-column: 2; grid-row: 2; padding: 6px 0 0 8px; }
   .facts { grid-template-columns: repeat(6, auto); justify-content: space-between; padding-block: 18px; }
   .sec { padding: 28px 0; }
-  .sec-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; border-top: 1px solid var(--rule); }
+  .sec-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; border-top: 1px solid var(--line); }
   .sec-pair .sec { border-top: 0; }
 }
 
-.chart-h { font-size: 13px; font-weight: 600; color: var(--ink-2); margin: 20px 0 8px; display: flex; align-items: baseline; gap: 6px; }
+.chart-h { font-size: 13px; font-weight: 400; letter-spacing: .08em; color: var(--ink-2); margin: 20px 0 8px; display: flex; align-items: baseline; gap: 6px; }
 .chart-h .ln { font-family: var(--kai); font-size: 20px; font-weight: 400; }
 .chart-h small { font-weight: 400; }
 

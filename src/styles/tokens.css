@@ -1,48 +1,34 @@
-/* 白纸、墨、朱砂，加五行五色。paper 是正文底，band 是名单栏和选中底。
-   五行色只给盘上的干支大字和选中的格子；朱砂只给冲合批注和「下一步」按钮。其余一律墨色，分组靠留白。 */
+/* 犬舍同款比亚兹莱黑白：黑底孔雀翎纹、象牙纸、墨线、宋体。
+   五行色只给盘上的干支大字和选中的格子（见文末），其余一律黑、象牙、灰。 */
 :root {
-  --paper: #fcfcfa;
-  --sheet: #ffffff;
-  --band: #f3f4f0;
-  --raised: #ffffff;
-  --ink: #1f2622;
-  --ink-2: #5d6761;
-  --ink-3: #737c76;
-  --rule: #e4e7e1;
-  --cinnabar: #a8322b;
-  --on-cinnabar: #fbf7f4;
+  --paper: #f2eee4;
+  --sheet: #f2eee4;
+  --band: #e4dfd3;
+  --raised: #f2eee4;
+  --ink: #111;
+  --ink-2: #4a4a4a;
+  --ink-3: #666;
+  --rule: #b4ae9f;
+  --line: #111;
+  --night: #000;
+  --cinnabar: #111;
+  --on-cinnabar: #f2eee4;
   --wood: #2e7a57;
   --fire: #c94a2a;
   --earth: #8b5a2b;
   --metal: #a87f0a;
   --water: #2b4c7c;
-  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --kai: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
-  --radius: 10px;
+  --sans: "Songti SC", "STSong", "Noto Serif SC", serif;
+  --kai: "Songti SC", "STSong", "Noto Serif SC", serif;
+  --radius: 0;
+  --frame: 0 0 0 5px var(--paper), 0 0 0 6px var(--night), 0 0 0 7px var(--paper);
+  --peacock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='60'%3E%3Cg fill='none' stroke='%23f2eee4' stroke-width='.7' opacity='.08'%3E%3Cpath d='M20 0V60'/%3E%3Cellipse cx='20' cy='30' rx='8' ry='12'/%3E%3Cellipse cx='20' cy='32' rx='3.5' ry='5.5'/%3E%3C/g%3E%3C/svg%3E");
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #151a1c;
-    --sheet: #1b2124;
-    --band: #1f2629;
-    --raised: #3a4448;
-    --ink: #e4e7e1;
-    --ink-2: #a3aca6;
-    --ink-3: #8a948f;
-    --rule: #2e383b;
-    --cinnabar: #e0604f;
-    --on-cinnabar: #1a1110;
-    --wood: #63b48e;
-    --fire: #ef7b5c;
-    --earth: #c08a5a;
-    --metal: #f0c43c;
-    --water: #7fa5dc;
-    color-scheme: dark;
-  }
-}
-.wx-wood { color: var(--wood); }
-.wx-fire { color: var(--fire); }
-.wx-earth { color: var(--earth); }
-.wx-metal { color: var(--metal); }
-.wx-water { color: var(--water); }
+
+/* 五行色：只在八字大表的干支大字、岁运格子里选中的那一格、万年历四柱大字上出现 */
+:is(.pt .glyph, .pg-grid, .alm-pillars) .wx-wood, .pt .glyph.wx-wood { color: var(--wood); }
+:is(.pt .glyph, .pg-grid, .alm-pillars) .wx-fire, .pt .glyph.wx-fire { color: var(--fire); }
+:is(.pt .glyph, .pg-grid, .alm-pillars) .wx-earth, .pt .glyph.wx-earth { color: var(--earth); }
+:is(.pt .glyph, .pg-grid, .alm-pillars) .wx-metal, .pt .glyph.wx-metal { color: var(--metal); }
+:is(.pt .glyph, .pg-grid, .alm-pillars) .wx-water, .pt .glyph.wx-water { color: var(--water); }
