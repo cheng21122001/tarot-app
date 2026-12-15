@@ -123,3 +123,9 @@
 .time-try-foot .link { font-size: 14px; }
 @media (min-width: 1080px) { .time-try-foot { padding-left: calc(var(--label) + 8px); } }
 .rel-block .rel-next { margin-top: 28px; }
+
+/* 朱丝栏：四柱之间的红竖线，表头柱名用朱砂 */
+.pt thead th:not(:first-child):not(.gap) { color: var(--cinnabar); letter-spacing: .3em; }
+.pt td:not(.gap), .pt thead th:not(:first-child):not(.gap) { border-left: 1px solid var(--zhusi); }
+.pt td:not(.gap):last-child, .pt thead th:last-child { border-right: 1px solid var(--zhusi); }
+.pt .first > td { border-top-color: var(--rule); }

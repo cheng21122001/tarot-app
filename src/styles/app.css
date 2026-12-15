@@ -83,3 +83,31 @@ button, .row { transition: background-color .15s ease, color .15s ease, border-c
   .side { position: sticky; top: 68px; max-height: calc(100dvh - 84px); overflow-y: auto; }
   .narrow-only, .client > .page-bar { display: none; }
 }
+
+/* —— 命书样式：靛青侧栏、月白纸面、朱丝栏分列 —— */
+.seg { background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 3px; }
+.seg button { border-radius: 2px; }
+.seg button.on { background: var(--ink); color: var(--paper); box-shadow: none; }
+.btn { border-color: color-mix(in srgb, var(--ink) 22%, transparent); }
+h1 { letter-spacing: .04em; }
+@media (min-width: 1080px) {
+  .tab-bar { background: var(--band); border-right: 1px solid var(--pane-line); }
+  .tab-bar button { color: var(--pane-ink-2); }
+  .tab-bar button.on { color: var(--pane-ink); }
+  .tab-bar button.on::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; background: var(--cinnabar); }
+  .client-pane { color: var(--pane-ink); border-right: 1px solid var(--pane-line); }
+  .client-pane .today-lunar, .client-pane .today-gz small, .client-pane .recent small, .client-pane .row-gz, .client-pane .row-sub { color: var(--pane-ink-2); }
+  .client-pane .home-tools input { background: color-mix(in srgb, #fff 8%, transparent); border-color: var(--pane-line); color: var(--pane-ink); }
+  .client-pane .home-tools input::placeholder { color: var(--pane-ink-2); }
+  .client-pane .home-tools .btn { background: var(--cinnabar); border-color: var(--cinnabar); color: var(--on-cinnabar); }
+  .client-pane .row.on { background: color-mix(in srgb, #fff 10%, transparent); box-shadow: inset 3px 0 0 var(--cinnabar); }
+  .client-pane .rows small, .client-pane h3, .client-pane .group-head { color: var(--pane-ink-2); }
+}
+@media (min-width: 1080px) and (hover: hover) { .client-pane .row:not(.on):hover { background: color-mix(in srgb, #fff 5%, transparent); } }
+/* 手机：底部导航也是靛青 */
+@media (max-width: 1079px) {
+  .tab-bar { background: color-mix(in srgb, var(--band) 96%, transparent); border-top-color: var(--pane-line); }
+  .tab-bar button { color: var(--pane-ink-2); }
+  .tab-bar button.on { color: var(--pane-ink); }
+  .tab-bar button.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; background: var(--cinnabar); }
+}
