@@ -111,3 +111,10 @@ h1 { letter-spacing: .04em; }
   .tab-bar button.on { color: var(--pane-ink); }
   .tab-bar button.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; background: var(--cinnabar); }
 }
+/* 侧栏里的小按钮和排序：深底上改成浅字 */
+@media (min-width: 1080px) {
+  .client-pane .recent button { background: color-mix(in srgb, #fff 9%, transparent); border-color: var(--pane-line); color: var(--pane-ink); }
+  .client-pane .group-by, .client-pane .group-by button { color: var(--pane-ink-2); }
+  .client-pane .group-by button.on { color: var(--pane-ink); box-shadow: inset 0 -2px 0 var(--cinnabar); }
+  .client-pane .row-title { color: var(--pane-ink); }
+}
